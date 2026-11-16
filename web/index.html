@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heurystyka</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <header>
+      <h1>HEURYSTYKA</h1>
+      <div id="hud">Etap <span id="step">0</span>/<span id="total">0</span></div>
+    </header>
+
+    <section id="intro" class="card">
+      <p>Jesteś wędrownym kupcem. Po drodze spotkasz handlarzy, kowali i hazardzistów.
+         Każdą decyzję podejmij tak, jak naprawdę byś to zrobił.</p>
+      <p class="muted">Na końcu zobaczysz, jak myślisz pod presją.</p>
+      <button id="start">Wyrusz</button>
+    </section>
+
+    <section id="scene" class="card" hidden>
+      <h2 id="title"></h2>
+      <p id="text"></p>
+      <form id="numeric" hidden>
+        <input id="number" type="text" inputmode="decimal" autocomplete="off" required>
+        <button>Dalej</button>
+      </form>
+      <div id="choices"></div>
+    </section>
+
+    <section id="result" class="card" hidden>
+      <h2>Twój profil poznawczy</h2>
+      <div id="profile"></div>
+      <button id="again">Jeszcze raz</button>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
