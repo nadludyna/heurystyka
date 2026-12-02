@@ -62,6 +62,10 @@ Testy:
 go test ./...
 ```
 
+Nowe wydanie: dopisz opis w `.github/release-notes/vX.Y.Z.md`, potem
+`git tag vX.Y.Z && git push origin vX.Y.Z`. GitHub Actions uruchomi testy,
+zbuduje programy (`scripts/release.sh`) i opublikuje je w Releases.
+
 ## API
 
 | Metoda | Ścieżka | Co robi |
