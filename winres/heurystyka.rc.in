@@ -1,0 +1,29 @@
+// Windows resources: the icon and what "Properties → Details" shows.
+// The icon is number 3: that is where Wails looks for the window icon.
+3 ICON "icon.ico"
+
+1 VERSIONINFO
+FILEVERSION     @MAJOR@,@MINOR@,@PATCH@,0
+PRODUCTVERSION  @MAJOR@,@MINOR@,@PATCH@,0
+FILEOS          0x40004
+FILETYPE        0x1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "041504B0"
+    BEGIN
+      VALUE "CompanyName",      "nadludyna"
+      VALUE "FileDescription",  "Heurystyka"
+      VALUE "FileVersion",      "@VERSION@"
+      VALUE "InternalName",     "heurystyka"
+      VALUE "LegalCopyright",   "nadludyna, MIT License"
+      VALUE "OriginalFilename", "heurystyka.exe"
+      VALUE "ProductName",      "Heurystyka"
+      VALUE "ProductVersion",   "@VERSION@"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x415, 1200
+  END
+END

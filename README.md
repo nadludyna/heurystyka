@@ -5,13 +5,13 @@
 <h1 align="center">HEURYSTYKA</h1>
 
 <p align="center">
-  <b>A browser game that quietly measures your cognitive biases.</b><br><br>
+  <b>A road game about a travelling merchant that measures your cognitive biases.</b><br><br>
   <a href="https://github.com/nadludyna/heurystyka/releases/latest"><b>Download and play →</b></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/nadludyna/heurystyka/releases/latest"><img src="https://img.shields.io/github/v/release/nadludyna/heurystyka?style=flat-square&label=release&labelColor=101510&color=b77ff0" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/GO_%C2%B7_STDLIB_ONLY-101510?style=flat-square" alt="Go, standard library only">
+  <img src="https://img.shields.io/badge/WINDOWS_%C2%B7_LINUX-101510?style=flat-square" alt="Windows and Linux">
   <img src="https://img.shields.io/badge/GAME_IN_POLISH-101510?style=flat-square" alt="The game is in Polish">
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-101510?style=flat-square" alt="License: MIT"></a>
 </p>
@@ -22,7 +22,7 @@ You play a travelling merchant: you haggle, take bets, save a village and decide
 > At every crossroads there are two roads, fast and slow. The game watches which one you take.
 
 <p align="center">
-  <img src="docs/screenshot.png" width="640" alt="Stage 7 of 23: the ferryman offers a coin toss, win 150 or lose 100, with a line drawing of his boat and the buttons Gram and Nie gram">
+  <img src="docs/screenshot.png" width="640" alt="Stop 12 of 23: the ferryman offers a coin toss, drawn as a coin with two branches, heads +150 and tails −100, with the answers Gram and Nie gram">
 </p>
 
 ---
@@ -30,8 +30,8 @@ You play a travelling merchant: you haggle, take bets, save a village and decide
 ### // Get started
 
 1. Download the archive for your system from [Releases](https://github.com/nadludyna/heurystyka/releases/latest) and unpack it.
-2. Run `heurystyka` (`heurystyka.exe` on Windows). The game opens in your browser by itself.
-3. Go through 23 situations on the road. At the end you get your profile; everyone's results are at `/stats.html`.
+2. Run `heurystyka.exe` on Windows or `heurystyka` on Linux. The game opens in a window of its own.
+3. Go through 23 stops on the road. At the end you get your profile; the **Wyniki graczy** button shows everyone's results.
 
 ---
 
@@ -44,7 +44,7 @@ You play a travelling merchant: you haggle, take bets, save a village and decide
 - **Loss aversion.** Five coin tosses, each risking 100 coins against a bigger win. The smallest win you still accept says how much more a loss hurts than a gain pleases (prospect theory, Kahneman and Tversky 1979; mixed gambles after Tom et al. 2007).
 - **Sunk costs.** Three chances to throw good money after bad (Arkes and Blumer 1985).
 - **A different game every time.** The order of situations and the anchors are drawn for each player, so the results can be compared between groups.
-- **A profile, not a grade.** The result names your archetype, puts each measure on a scale against the other players' average and says plainly that this is a game, not a diagnosis.
+- **A profile at the end.** The result names your archetype, puts each measure on a scale against the other players' average and says plainly that this is a game, not a diagnosis.
 
 Formulas, sources and limitations are in [docs/metodologia.md](docs/metodologia.md) (in Polish).
 
@@ -52,10 +52,11 @@ Formulas, sources and limitations are in [docs/metodologia.md](docs/metodologia.
 
 ### // Good to know
 
-- **Where results go.** Into `data/results.jsonl` in the folder the program runs from, one line per game. Nothing identifies the player: no IP, no names, no cookies. Delete the file to start the statistics from zero.
-- **What it talks to.** Nothing on the internet. The program is a small server on your computer, at <http://localhost:8080> (another port if that one is taken). Other people on the same network can play at your computer's address, and their games land in the same statistics; that's handy for collecting a group's results.
-- **First launch.** Windows SmartScreen may warn about an unknown publisher: "More info" → "Run anyway". On macOS the program isn't signed, so open it the first time with right click → "Open".
-- **To stop it,** close the console window.
+- **Where results go.** Into the `heurystyka-data` folder next to the program: `results.jsonl` holds one line per game, `heurystyka.log` what the program did. Nothing identifies the player: no IP, no names, no cookies. Delete `results.jsonl` to start the statistics from zero. The folder travels with the program, so a copy on a USB stick keeps its own results.
+- **The window.** On Windows it is a native window (WebView2, which Windows 10 and 11 already have). On Linux it is an app window of Chrome, Chromium, Brave, Edge or Vivaldi, whichever is installed, with its own profile in `heurystyka-data/browser`; without any of them the game opens in your default browser. Closing the window ends the game.
+- **What it talks to.** Nothing on the internet, and nobody else on your network either: the game listens only on your own computer.
+- **A whole group on one computer's statistics.** Start it with `heurystyka -serve`. It then runs as a server at port 8080 (another one if that is taken), and anyone on the same network can play at `http://<your computer's address>:8080`. Their games land in the same `results.jsonl`. Stop it with Ctrl+C.
+- **First launch.** Windows SmartScreen may warn about an unknown publisher: "More info" → "Run anyway".
 - **Sound** is synthesized in the browser and can be turned off with the button in the corner. Every answer makes the same click, so the sound can't nudge you toward any option.
 
 ---
@@ -68,15 +69,16 @@ Needs [Go](https://go.dev/dl/) 1.27+.
 go run ./cmd/heurystyka
 ```
 
-It opens <http://localhost:8080>. The page files are embedded in the program, so restart it after changing anything in `web/`. Tests: `go test ./...`. Settings: `ADDR` (default `:8080`), `DATA_DIR` (default `data`), `NO_BROWSER` (set to anything to keep the browser closed).
+It opens the game window, with the data in `heurystyka-data` in the current folder. The page files are embedded in the program, so restart it after changing anything in `web/`. Tests: `go test ./...`. Settings: `DATA_DIR` (another data folder), `ADDR` (address for `-serve`, default `:8080`), `NO_BROWSER` (with `-serve`, don't open a browser), `HEURYSTYKA_BROWSER` (on Linux, the browser to open the window with).
 
 | | |
 |---|---|
-| `cmd/heurystyka/` | the server: `/api/run`, `/api/results`, `/api/stats`, saving results |
+| `cmd/heurystyka/` | the program: the window (`window_windows.go`, `window_other.go`), the API (`/api/run`, `/api/results`, `/api/stats`, `/api/info`), saving results |
 | `internal/game/` | the 23 situations, drawing a run, computing the profile and the statistics |
 | `web/` | the game, sound, scene drawings and the statistics page |
 | `docs/` | methodology, defence notes (both in Polish), screenshot and cover |
-| `scripts/release.sh` | builds the archives for Windows, macOS and Linux |
+| `winres/` | the Windows icon and version info, compiled into the `.syso` files |
+| `scripts/release.sh` | builds the archives for Windows and Linux, x64 and ARM |
 
 A new release: write `.github/release-notes/vX.Y.Z.md`, then Actions → Release → Run workflow → enter `vX.Y.Z`. It runs the tests, builds the programs and publishes them on the Releases page.
 
@@ -86,8 +88,8 @@ A new release: write `.github/release-notes/vX.Y.Z.md`, then Actions → Release
 
 Built for the course *Projekt w wybranym zakresie kształcenia* at university, with Claude as the coding agent. The tasks are adaptations of published experiments; the Polish versions are mine and not validated, which the methodology says too.
 
-- No libraries: Go's standard library on the server, plain HTML, CSS and JavaScript in the browser.
-- Sound is synthesized with the Web Audio API, the drawings are hand-written SVG (`web/art.js`). No outside assets.
+- One dependency: [Wails](https://wails.io) for the window on Windows. Everything else is Go's standard library and plain HTML, CSS and JavaScript.
+- Sound is synthesized with the Web Audio API, the drawings are hand-written SVG (`web/art.js`), and the font is [Onest](https://github.com/googlefonts/onest) (SIL OFL), bundled in `web/fonts`.
 - Research the game is built on: the bibliography in [docs/metodologia.md](docs/metodologia.md#bibliografia).
 
 ---

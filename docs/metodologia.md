@@ -35,9 +35,15 @@ na pomiar:
 - Dźwięk jest syntetyzowany w przeglądarce (Web Audio API, struna szarpana
   algorytmem Karplusa–Stronga), bez plików i cudzych licencji. Można go
   wyłączyć przyciskiem, wybór jest zapamiętywany.
-- Rysunki dwóch wersji tej samej pary ramowania są celowo zupełnie różne
-  (np. moździerz zielarza i pusta miska), żeby gracz nie rozpoznał drugiej
-  wersji tego samego problemu.
+- Każdy rysunek pokazuje to, o co pyta scena, i nic ponad to. Zagadki CRT
+  mają na rysunku tylko dane z treści (np. miecz i pochwę z klamrą „110
+  razem”), nigdy rozwiązanie. Zakłady to moneta z dwiema gałęziami: 50%,
+  +wygrana i −100. Wyceny pokazują przedmiot z pustą metką „?”, bez kotwicy.
+  Utopione koszty zestawiają to, co już zapłacone, z tym, co jest do wyboru.
+- Rysunki ramowania pokazują tylko sytuację, bez wyników, a obie wersje tej
+  samej pary wyglądają zupełnie inaczej (domy i flakony medyka przy zarazie,
+  pusty worek i miska przy głodzie), żeby gracz nie rozpoznał drugiej wersji
+  tego samego problemu.
 
 ## Wskaźniki
 
@@ -77,8 +83,8 @@ Pytania CRT dobrze się do tego nadają, bo błędna odpowiedź intuicyjna
 Trzy wyceny: dywan, koń, pierścień. Każdy gracz dostaje **każdy wariant
 dokładnie raz**, na losowo wybranym przedmiocie:
 
-- **wysoka kotwica**: „Dałbyś za niego więcej niż 900 monet?”,
-- **niska kotwica**: „…więcej niż 60 monet?”,
+- **wysoka kotwica**: „Jest wart więcej czy mniej niż 900 monet?”,
+- **niska kotwica**: „…więcej czy mniej niż 60 monet?”,
 - **grupa kontrolna**: samo pytanie o cenę, bez liczby.
 
 Na poziomie grupy liczymy **indeks zakotwiczenia** (Jacowitz i Kahneman, 1995):
@@ -159,7 +165,7 @@ Jacowitza i Kahnemana, krzywą przyjmowania zakładów i wyniki każdego pytania
 
 ## Dane i prywatność
 
-Każda zakończona gra to jeden wiersz w `data/results.jsonl`: czas, ziarno,
+Każda zakończona gra to jeden wiersz w `heurystyka-data/results.jsonl`: czas, ziarno,
 warianty kotwic, odpowiedzi i obliczony profil. Serwer nie zapisuje adresu IP,
 nazwy, ciasteczek ani żadnego identyfikatora gracza. Profile w statystykach są
 przeliczane od nowa z aktualnymi wartościami odniesienia, więc stare i nowe gry

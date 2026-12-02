@@ -7,7 +7,9 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
+	"io"
 	"io/fs"
 	"log"
 	"net"
@@ -17,6 +19,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -28,25 +31,81 @@ import (
 var version = "dev"
 
 func main() {
-	st, err := openStore(envOr("DATA_DIR", "data"))
+	serve := flag.Bool("serve", false, "tylko serwer HTTP (ADDR, domyślnie :8080), żeby grać z innych komputerów w sieci")
+	flag.Parse()
+
+	dir := dataDir()
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		log.Fatal(err)
+	}
+	logTo(dir)
+	st, err := openStore(dir)
 	if err != nil {
 		log.Fatal(err)
 	}
+	log.Printf("Heurystyka %s, dane w %s (zapisanych gier: %d)", version, dir, len(st.snapshot()))
+	h := newServer(st, heurystyka.Web())
+	if *serve {
+		log.Fatal(serveHTTP(h))
+	}
+	if err := runWindow(h, dir); err != nil {
+		log.Fatal(err)
+	}
+}
+
+// dataDir is where the results, the log and the window's browser files go:
+// DATA_DIR if set, else a heurystyka-data folder next to the program, so the
+// game is portable and its results are easy to find. Under "go run" the
+// program lives in a temporary folder, so the folder is made in the current
+// one instead.
+func dataDir() string {
+	if d := os.Getenv("DATA_DIR"); d != "" {
+		return d
+	}
+	const name = "heurystyka-data"
+	exe, err := os.Executable()
+	if err == nil {
+		exe, err = filepath.EvalSymlinks(exe)
+	}
+	if err != nil || strings.Contains(exe, string(filepath.Separator)+"go-build") {
+		return name
+	}
+	return filepath.Join(filepath.Dir(exe), name)
+}
+
+// logTo writes the log to heurystyka.log in dir as well as to the console:
+// the Windows program has no console. A log over 1 MB starts over.
+func logTo(dir string) {
+	path := filepath.Join(dir, "heurystyka.log")
+	if fi, err := os.Stat(path); err == nil && fi.Size() > 1<<20 {
+		os.Remove(path)
+	}
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	if err != nil {
+		return
+	}
+	// The file goes first: io.MultiWriter stops at the first writer that
+	// fails, and a program without a console fails to write to it.
+	log.SetOutput(io.MultiWriter(f, os.Stderr))
+}
+
+// serveHTTP serves the game on ADDR (by default :8080, or any free port if
+// that one is taken), so it can be played from other computers on the
+// network, and opens it in the browser unless NO_BROWSER is set.
+func serveHTTP(h http.Handler) error {
 	ln, err := listen()
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	url := "http://localhost:" + portOf(ln.Addr())
-	log.Printf("Heurystyka %s: %s (zapisanych gier: %d)", version, url, len(st.snapshot()))
-	log.Print("Zamknij to okno albo naciśnij Ctrl+C, żeby wyłączyć grę.")
+	log.Printf("Gra działa pod %s. Inni gracze w tej sieci: adres tego komputera i port %s.", url, portOf(ln.Addr()))
+	log.Print("Naciśnij Ctrl+C, żeby wyłączyć serwer.")
 	if os.Getenv("NO_BROWSER") == "" {
 		openBrowser(url)
 	}
-	log.Fatal(http.Serve(ln, newServer(st, heurystyka.Web())))
+	return http.Serve(ln, h)
 }
 
-// listen opens ADDR, by default :8080. If the default port is taken (for
-// example by a second copy of the game), it falls back to any free port.
 func listen() (net.Listener, error) {
 	if addr := os.Getenv("ADDR"); addr != "" {
 		return net.Listen("tcp", addr)
@@ -67,8 +126,7 @@ func portOf(a net.Addr) string {
 	return port
 }
 
-// openBrowser shows the game in the default browser, so a double-clicked
-// program opens the game instead of just a console window.
+// openBrowser shows url in the default browser.
 func openBrowser(url string) {
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
@@ -95,6 +153,7 @@ func newServer(st *store, web fs.FS) http.Handler {
 	mux.HandleFunc("GET /api/run", s.run)
 	mux.HandleFunc("POST /api/results", s.results)
 	mux.HandleFunc("GET /api/stats", s.stats)
+	mux.HandleFunc("GET /api/info", s.info)
 	return mux
 }
 
@@ -141,6 +200,12 @@ func (s *server) results(w http.ResponseWriter, r *http.Request) {
 		log.Printf("save: %v", err) // the player still gets their profile
 	}
 	writeJSON(w, http.StatusOK, resultsResponse{Profile: p, Others: others.Average, Players: others.Players})
+}
+
+// info is what the start screen shows: the version and how many games
+// were played here so far.
+func (s *server) info(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{"version": version, "games": len(s.store.snapshot())})
 }
 
 func (s *server) stats(w http.ResponseWriter, _ *http.Request) {
@@ -213,11 +278,4 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(v)
-}
-
-func envOr(k, def string) string {
-	if v := os.Getenv(k); v != "" {
-		return v
-	}
-	return def
 }
