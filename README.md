@@ -77,3 +77,7 @@ docs/             metodologia, ściąga na obronę, obrazek projektu
 - [ ] Ramowanie w planie międzyosobowym (każdy gracz widzi jedną wersję pary)
 - [ ] Eksport wyników do CSV
 - [ ] Dźwięk i pełna mapa podróży
+
+## Licencja
+
+[MIT](LICENSE)
