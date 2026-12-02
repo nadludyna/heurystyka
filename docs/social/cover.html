@@ -86,12 +86,32 @@
       <text x="14" y="52" fill="var(--line)" stroke="none" font-size="12" font-weight="800" letter-spacing="1.5"
             font-family="Manrope, Inter, sans-serif">WOLNO</text>
     </g>
-    <!-- caravan wagon -->
-    <g transform="translate(860 558)">
-      <path d="M0 26h70v-20h-70z"/>
-      <path d="M4 6c0-30 62-30 62 0"/>
-      <circle cx="16" cy="36" r="10"/><circle cx="56" cy="36" r="10"/>
-      <path d="M70 18h26"/>
+    <!-- covered wagon of the merchant, heading for the signpost; ground at y=0 -->
+    <g transform="translate(812 600) scale(.84)" stroke="#a274d4" stroke-width="2.6">
+      <!-- canvas cover: bowed top, ends flaring out past the body -->
+      <path d="M-6 -50C-2 -74 6 -92 20 -96Q74 -104 128 -96C142 -92 150 -74 154 -50Z"
+            fill="#1d1426"/>
+      <path d="M44 -100V-50M74 -102V-50M104 -100V-50" stroke-width="1.6" opacity=".8"/>
+      <ellipse cx="146" cy="-62" rx="5" ry="11" fill="#0f0c13" stroke-width="1.6"/>
+      <!-- wooden body -->
+      <path d="M4 -50H144L138 -30H10Z" fill="#1a1420"/>
+      <path d="M8 -40H141" stroke-width="1.4" opacity=".7"/>
+      <!-- drawbar -->
+      <path d="M132 -24L192 -30M192 -40V-20" />
+      <!-- rear wheel -->
+      <g transform="translate(36 -24)">
+        <circle r="24" fill="#0f0c13"/>
+        <path d="M0 -24V24M-24 0H24M-17 -17L17 17M-17 17L17 -17" stroke-width="1.5"/>
+        <circle r="4.5" fill="#a274d4"/>
+      </g>
+      <!-- front wheel -->
+      <g transform="translate(116 -18)">
+        <circle r="18" fill="#0f0c13"/>
+        <path d="M0 -18V18M-18 0H18M-12.7 -12.7L12.7 12.7M-12.7 12.7L12.7 -12.7" stroke-width="1.5"/>
+        <circle r="4" fill="#a274d4"/>
+      </g>
+      <!-- dust behind -->
+      <path d="M-14 -6h-18M-10 -16h-12" stroke-width="1.6" opacity=".6"/>
     </g>
     <!-- coins rolling -->
     <g transform="translate(150 584)">
