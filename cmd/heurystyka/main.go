@@ -7,11 +7,15 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"log"
+	"net"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"sync"
 	"time"
@@ -20,14 +24,66 @@ import (
 	"github.com/nadludyna/heurystyka/internal/game"
 )
 
+// version is set at release build time: -ldflags "-X main.version=v1.0.0".
+var version = "dev"
+
 func main() {
-	addr := envOr("ADDR", ":8080")
 	st, err := openStore(envOr("DATA_DIR", "data"))
 	if err != nil {
 		log.Fatal(err)
 	}
-	log.Printf("Heurystyka: http://localhost%s (zapisanych gier: %d)", addr, len(st.snapshot()))
-	log.Fatal(http.ListenAndServe(addr, newServer(st, heurystyka.Web())))
+	ln, err := listen()
+	if err != nil {
+		log.Fatal(err)
+	}
+	url := "http://localhost:" + portOf(ln.Addr())
+	log.Printf("Heurystyka %s: %s (zapisanych gier: %d)", version, url, len(st.snapshot()))
+	log.Print("Zamknij to okno albo naciśnij Ctrl+C, żeby wyłączyć grę.")
+	if os.Getenv("NO_BROWSER") == "" {
+		openBrowser(url)
+	}
+	log.Fatal(http.Serve(ln, newServer(st, heurystyka.Web())))
+}
+
+// listen opens ADDR, by default :8080. If the default port is taken (for
+// example by a second copy of the game), it falls back to any free port.
+func listen() (net.Listener, error) {
+	if addr := os.Getenv("ADDR"); addr != "" {
+		return net.Listen("tcp", addr)
+	}
+	ln, err := net.Listen("tcp", ":8080")
+	if err != nil {
+		log.Printf("port 8080 jest zajęty, wybieram inny")
+		return net.Listen("tcp", ":0")
+	}
+	return ln, nil
+}
+
+func portOf(a net.Addr) string {
+	if t, ok := a.(*net.TCPAddr); ok {
+		return fmt.Sprint(t.Port)
+	}
+	_, port, _ := net.SplitHostPort(a.String())
+	return port
+}
+
+// openBrowser shows the game in the default browser, so a double-clicked
+// program opens the game instead of just a console window.
+func openBrowser(url string) {
+	var cmd *exec.Cmd
+	switch runtime.GOOS {
+	case "windows":
+		cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", url)
+	case "darwin":
+		cmd = exec.Command("open", url)
+	default:
+		cmd = exec.Command("xdg-open", url)
+	}
+	if err := cmd.Start(); err != nil {
+		log.Printf("otwórz grę w przeglądarce: %s", url)
+		return
+	}
+	go cmd.Wait()
 }
 
 type server struct{ store *store }

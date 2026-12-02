@@ -25,7 +25,19 @@ każdego gracza. Gracze, którzy dostali pytanie bez kotwicy, tworzą grupę
 kontrolną, z której serwer sam kalibruje wartości odniesienia.
 Wzory, źródła i ograniczenia: [docs/metodologia.md](docs/metodologia.md).
 
-## Uruchomienie
+## Pobierz i zagraj
+
+Gotowe programy dla Windows, macOS i Linuksa są w
+[Releases](https://github.com/nadludyna/heurystyka/releases/latest).
+Pobierz archiwum, rozpakuj i uruchom `heurystyka` (na Windows `heurystyka.exe`).
+Gra sama otworzy się w przeglądarce. Żeby ją wyłączyć, zamknij okno konsoli.
+
+- **Windows:** przy pierwszym uruchomieniu SmartScreen może ostrzec o nieznanym
+  wydawcy: „Więcej informacji” → „Uruchom mimo to”.
+- **macOS:** program nie jest podpisany, więc za pierwszym razem otwórz go przez
+  prawy klik → „Otwórz”.
+
+## Uruchomienie ze źródeł
 
 Wymagany Go 1.27+. Bez zewnętrznych zależności.
 
@@ -33,7 +45,8 @@ Wymagany Go 1.27+. Bez zewnętrznych zależności.
 go run ./cmd/heurystyka
 ```
 
-Gra działa pod http://localhost:8080, wyniki wszystkich graczy pod
+Gra otwiera się w przeglądarce sama, pod http://localhost:8080 (jeśli port jest
+zajęty, wybiera inny i wypisuje adres). Wyniki wszystkich graczy są pod
 http://localhost:8080/stats.html. Wyniki zapisują się anonimowo
 (bez IP i identyfikatorów) do `data/results.jsonl`.
 
@@ -41,6 +54,7 @@ http://localhost:8080/stats.html. Wyniki zapisują się anonimowo
 |---|---|---|
 | `ADDR` | `:8080` | adres serwera |
 | `DATA_DIR` | `data` | katalog z wynikami |
+| `NO_BROWSER` | (puste) | ustaw na cokolwiek, żeby nie otwierać przeglądarki |
 
 Testy:
 
