@@ -78,7 +78,7 @@ It opens <http://localhost:8080>. The page files are embedded in the program, so
 | `docs/` | methodology, defence notes (both in Polish), screenshot and cover |
 | `scripts/release.sh` | builds the archives for Windows, macOS and Linux |
 
-A new release: write `.github/release-notes/vX.Y.Z.md`, then push the tag `vX.Y.Z` or publish a release with that new tag on GitHub. GitHub Actions runs the tests, builds the programs and attaches them to the release.
+A new release: write `.github/release-notes/vX.Y.Z.md`, then Actions → Release → Run workflow → enter `vX.Y.Z`. It runs the tests, builds the programs and publishes them on the Releases page.
 
 ---
 

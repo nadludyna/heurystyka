@@ -1,21 +1,15 @@
-# Builds the programs and attaches them to a GitHub release. Two ways in:
-# - push a version tag: git tag v1.0.0 && git push origin v1.0.0
-# - or publish a release with a new v* tag on github.com (Releases → Draft a
-#   new release); the archives are then added to that release.
-# Runs the tests, builds the archives with scripts/release.sh and attaches
-# them. Release text comes from .github/release-notes/<tag>.md if it exists.
+# Making a release: Actions → Release → Run workflow → enter a version, e.g. v1.0.0.
+# Runs the tests, builds Heurystyka for Windows, macOS and Linux and puts the
+# archives on the Releases page. Release text comes from
+# .github/release-notes/<version>.md if it exists.
 name: Release
 
 on:
-  push:
-    tags: ["v*"]
-  release:
-    types: [published]
-
-# A release made on github.com can fire both events; run them one at a time.
-concurrency:
-  group: release-${{ github.ref_name }}
-  cancel-in-progress: false
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, e.g. v1.0.0"
+        required: true
 
 permissions:
   contents: write
@@ -28,25 +22,33 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+
+      - name: Check the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! echo "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::The version must look like v1.0.0 (got \"$VERSION\")"; exit 1
+          fi
+
       - name: Test
         run: |
           go vet ./...
           go test ./...
+
       - name: Build
-        run: ./scripts/release.sh "$GITHUB_REF_NAME"
+        env:
+          VERSION: ${{ inputs.version }}
+        run: ./scripts/release.sh "$VERSION"
+
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
         run: |
-          tag="$GITHUB_REF_NAME"
-          notes=".github/release-notes/$tag.md"
-          if gh release view "$tag" > /dev/null 2>&1; then
-            gh release upload "$tag" dist/* --clobber
-            if [ -f "$notes" ]; then
-              gh release edit "$tag" --title "Heurystyka $tag" --notes-file "$notes"
-            fi
-          elif [ -f "$notes" ]; then
-            gh release create "$tag" dist/* --title "Heurystyka $tag" --notes-file "$notes"
+          notes=".github/release-notes/$VERSION.md"
+          if [ -f "$notes" ]; then
+            gh release create "$VERSION" dist/* --target "$GITHUB_SHA" --title "Heurystyka $VERSION" --notes-file "$notes"
           else
-            gh release create "$tag" dist/* --title "Heurystyka $tag" --generate-notes
+            gh release create "$VERSION" dist/* --target "$GITHUB_SHA" --title "Heurystyka $VERSION" --generate-notes
           fi
