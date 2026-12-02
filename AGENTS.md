@@ -1,0 +1,50 @@
+# Rules for AI agents working on Heurystyka
+
+Heurystyka is a game for a university course (*Projekt w wybranym zakresie kształcenia*): the
+player is a travelling merchant, and 23 stops on the road measure six cognitive biases. One Go
+program with its own window (Wails and WebView2 on Windows, a Chromium app window on Linux) serves
+an embedded page (`web/`). Releases are Windows and Linux, x64 only. The game and its docs
+(`docs/`) are in Polish; code, comments, commits, PRs and the README are in English.
+
+## Engineering Workflow & Agent Execution Protocol
+
+### Base
+- **Ask first.** Before any work, find out what is being done and why; repeat it back in a sentence and wait for a yes. Never act on a guess about the task.
+- Never write production code while domain terminology, data models, or UX flows remain ambiguous. Resolve open questions upfront so implementation becomes deterministic execution rather than guesswork.
+- Always approach requirements from the underlying problem (**why**) before committing to an implementation (**what**).
+- **Reproduce Before Fixing:** For UI or behavioral bugs, first build a deterministic reproduction (a Go test, or a Playwright check against `heurystyka -serve`) that fails on the bug, then apply the fix and re-run the exact same check to verify.
+- **No Comment Fig Leaves:** Do not write inline comments to excuse workarounds, explain obvious logic, or leave notes for future sessions. Refactor so the workaround is unnecessary, or encode the edge case in a descriptive test name.
+- **Merging is the maintainer's.** A PR is merged, or set to auto-merge, only when the maintainer says so for that PR. Green CI shows nothing broke, not that the right thing was done; decisions and rules still need a human.
+- **Ratcheting Rule:** Never introduce new lint, type, or architectural violations. A touched file leaves no worse than it came.
+- **Shared kit.** The README layout, repo settings, topics, description and social preview follow the profile repo, [nadludyna/nadludyna](https://github.com/nadludyna/nadludyna); read its `AGENTS.md` before changing any of them.
+
+### Measurement
+- `docs/metodologia.md` is the record of decisions: every task, formula and source, and why the game does what it does. Read it before changing a scenario, a metric or anything the player sees during a run; a change there gets its line in the same PR.
+- Nothing may hint at an answer. The answer key, the task kind and the anchor variant stay on the server (`TestAnswerKeyNotSentToClient`); a scene's drawing shows the givens, never the solution or the anchor; every answer makes the same sound; the two scenes of a framing pair must not look alike.
+- The scenarios are adaptations of published experiments. Keep their numbers and structure; reword only so the meaning stays the same, and say in the PR what changed.
+
+### Words
+- The player is addressed as *ty*, gender-neutral (no *dałbyś*, *zrobiłeś*). Answers carry the choice on the button (*Na pewno uratujesz 200 osób*), never *Opcja A*.
+- Use the game's terms: *przystanek* (a stop), *gracz*, *profil*, *Wyniki graczy*; in code and English text, *scene*, *run*, *seed*, *anchor*, *frame pair*.
+
+### Data
+- `heurystyka-data/results.jsonl` is append-only: one line per finished game, nothing that identifies the player. Old lines stay readable (`TestStoreSkipsOldAndBrokenLines`); a format change adds fields, it never rewrites or drops lines. The data is deleted only by the person, by deleting the file.
+- The program writes only to `heurystyka-data` next to it (results, log, the window's browser profile). Nothing in AppData, `~/.config` or the registry.
+
+### I/O
+- The page talks to the server only at `/api/run`, `/api/results`, `/api/stats` and `/api/info`, and shows every failure in plain Polish with what to do next.
+
+### Context
+- Hand searches, logs and self-contained tasks to sub-agents. Write decisions into the repo before `/compact`.
+
+## Checks
+
+```sh
+gofmt -l .                                  # must print nothing
+go vet ./... && GOOS=windows go vet ./...   # part of the code is Windows-only
+go test ./...
+```
+
+Then look at the result as a player: `go run ./cmd/heurystyka -serve` and Playwright at 760×880, the
+whole run, the result and `stats.html`, dark and light, narrow (~420 px), keyboard only. The
+Windows window can only be checked on Windows: say so in the PR when it wasn't.
