@@ -21,6 +21,24 @@ wskaźnik, jak go liczymy i gdzie są ograniczenia.
   wcześniejsze wygrane zmieniałyby jego skłonność do ryzyka (efekt „pieniędzy
   kasyna”, Thaler i Johnson, 1990).
 
+### Dźwięk i ilustracje
+
+Gra ma dźwięk i rysunek do każdej sceny, ale żadne z nich nie może wpływać
+na pomiar:
+
+- **Po każdej odpowiedzi słychać ten sam neutralny stuk**, niezależnie od
+  wyboru. Nie ma dźwięku wygranej ani przegranej. Gdyby „Gram” brzmiało jak
+  brzęk monet, gra nagradzałaby jedną z odpowiedzi i zawyżała skłonność do
+  ryzyka, czyli psuła pomiar awersji do straty.
+- Melodia podróży zależy tylko od numeru etapu (kolejna nuta skali doryckiej),
+  a nie od treści sceny ani od odpowiedzi.
+- Dźwięk jest syntetyzowany w przeglądarce (Web Audio API, struna szarpana
+  algorytmem Karplusa–Stronga), bez plików i cudzych licencji. Można go
+  wyłączyć przyciskiem, wybór jest zapamiętywany.
+- Rysunki dwóch wersji tej samej pary ramowania są celowo zupełnie różne
+  (np. moździerz zielarza i pusta miska), żeby gracz nie rozpoznał drugiej
+  wersji tego samego problemu.
+
 ## Wskaźniki
 
 ### 1. Refleksja (Cognitive Reflection Test)

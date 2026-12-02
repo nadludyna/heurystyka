@@ -16,6 +16,7 @@ function only(...ids) {
 }
 
 function fail(message, again) {
+  Sound.error();
   $("error-text").textContent = message;
   retry = again;
   only("error");
@@ -32,6 +33,7 @@ async function start() {
   }
   answers = [];
   i = 0;
+  Sound.start();
   $("total").textContent = run.steps.length;
   $("hud").hidden = false;
   $("road").hidden = false;
@@ -49,6 +51,9 @@ function show() {
   const s = run.steps[i];
   $("step").textContent = i + 1;
   progress(i);
+  Sound.stage(i);
+  const pic = art(s.id);
+  $("scene-art").replaceChildren(...(pic ? [pic] : []));
   $("title").textContent = s.title;
   $("text").textContent = s.text;
   const scene = $("scene");
@@ -87,6 +92,7 @@ function askConfidence(value) {
 }
 
 function answer({ value, confidence }) {
+  Sound.click();
   const a = { id: run.steps[i].id, value: String(value) };
   if (confidence !== undefined) a.confidence = confidence;
   answers.push(a);
@@ -97,6 +103,7 @@ function answer({ value, confidence }) {
 
 async function finish() {
   progress(run.steps.length);
+  Sound.finish();
   let out;
   try {
     const res = await fetch("api/results", {
@@ -221,6 +228,12 @@ function renderProfile(p, others, players) {
     : "Jesteś pierwszym graczem, więc nie ma jeszcze z kim porównać.";
 }
 
+const soundButton = $("sound");
+soundButton.setAttribute("aria-pressed", String(Sound.on));
+soundButton.onclick = () => soundButton.setAttribute("aria-pressed", String(Sound.toggle()));
+$("intro-art").replaceChildren(art("intro"));
+$("result-art").replaceChildren(art("result"));
+
 $("start").onclick = start;
 $("again").onclick = start;
 $("retry").onclick = () => retry && retry();
@@ -228,6 +241,9 @@ $("numeric").onsubmit = (e) => {
   e.preventDefault();
   const v = $("number").value.trim().replace(/\s/g, "").replace(",", ".");
   if (v === "" || !Number.isFinite(Number(v))) return;
-  if (run.steps[i].confidence) askConfidence(v);
+  if (run.steps[i].confidence) {
+    Sound.click();
+    askConfidence(v);
+  }
   else answer({ value: v });
 };

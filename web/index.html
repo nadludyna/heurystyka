@@ -11,11 +11,17 @@
   <main id="app">
     <header>
       <h1>HEURYSTYKA</h1>
-      <div id="hud" hidden>Etap <span id="step">0</span>/<span id="total">0</span></div>
+      <div class="header-right">
+        <div id="hud" hidden>Etap <span id="step">0</span>/<span id="total">0</span></div>
+        <button id="sound" type="button" aria-pressed="true" aria-label="Dźwięk" title="Dźwięk">
+          <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg>
+        </button>
+      </div>
     </header>
     <div id="road" hidden><div class="track"></div><div class="done"></div><div class="wagon"></div></div>
 
     <section id="intro" class="card">
+      <div id="intro-art"></div>
       <p>Jesteś wędrownym kupcem. Po drodze spotkasz handlarzy, kowali, hazardzistów
          i kilka nieszczęść. Każdą decyzję podejmij tak, jak naprawdę byś to zrobił.</p>
       <p class="muted">Podróż trwa około 5 minut. Nie ma dobrych ani złych wyborów
@@ -31,6 +37,7 @@
     </section>
 
     <section id="scene" class="card" hidden>
+      <div id="scene-art"></div>
       <h2 id="title"></h2>
       <p id="text"></p>
       <form id="numeric" hidden>
@@ -45,10 +52,13 @@
     </section>
 
     <section id="result" class="card" hidden>
-      <div class="archetype">
-        <div class="label">Twój profil poznawczy</div>
-        <div class="name" id="arch-name"></div>
-        <div class="muted" id="arch-text"></div>
+      <div class="archetype-wrap">
+        <div id="result-art"></div>
+        <div class="archetype">
+          <div class="label">Twój profil poznawczy</div>
+          <div class="name" id="arch-name"></div>
+          <div class="muted" id="arch-text"></div>
+        </div>
       </div>
       <div class="scale-legend"><span><span class="dot"></span>ty</span><span><span class="tick"></span>średnia graczy</span></div>
       <div id="profile"></div>
@@ -59,6 +69,8 @@
       <a href="stats.html" class="small">Wyniki wszystkich graczy</a>
     </section>
   </main>
+  <script src="sound.js"></script>
+  <script src="art.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
