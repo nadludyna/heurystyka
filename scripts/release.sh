@@ -1,22 +1,26 @@
 #!/bin/sh
-# Builds the release archives for one version into dist/:
-# Windows, macOS (Apple silicon and Intel) and Linux, plus SHA256SUMS.txt.
+# Builds the release archives for one version into dist/: Windows and Linux,
+# each for x64 and ARM, plus SHA256SUMS.txt.
+# The Windows program gets the version stamped into its properties first
+# (winres/make.sh, needs llvm-windres) and is built without a console window.
 # Usage: scripts/release.sh v1.0.0
 set -eu
-version=${1:?podaj wersję, np. v1.0.0}
+version=${1:?give a version, e.g. v1.0.0}
+winres/make.sh "$version"
 rm -rf dist
 mkdir -p dist/build
-for target in windows/amd64 darwin/arm64 darwin/amd64 linux/amd64; do
+for target in windows/amd64 windows/arm64 linux/amd64 linux/arm64; do
 	os=${target%/*}
 	arch=${target#*/}
-	label=$os
-	[ "$os" = darwin ] && label=macos
-	name="heurystyka-$version-$label-$arch"
+	name="heurystyka-$version-$os-$arch"
 	exe=heurystyka
-	[ "$os" = windows ] && exe=heurystyka.exe
+	flags="-s -w -X main.version=$version"
+	if [ "$os" = windows ]; then
+		exe=heurystyka.exe
+		flags="$flags -H=windowsgui"
+	fi
 	mkdir -p "dist/build/$name"
-	CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath \
-		-ldflags="-s -w -X main.version=$version" \
+	CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags="$flags" \
 		-o "dist/build/$name/$exe" ./cmd/heurystyka
 	cp LICENSE README.md "dist/build/$name/"
 	if [ "$os" = windows ]; then

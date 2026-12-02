@@ -1,72 +1,100 @@
 <!doctype html>
-<html lang="pl">
+<html lang="pl" translate="no">
 <head>
   <meta charset="utf-8">
+  <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Heurystyka</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main id="app">
-    <header>
-      <h1>HEURYSTYKA</h1>
-      <div class="header-right">
-        <div id="hud" hidden>Etap <span id="step">0</span>/<span id="total">0</span></div>
-        <button id="sound" type="button" aria-pressed="true" aria-label="Dźwięk" title="Dźwięk">
-          <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg>
+    <header class="top">
+      <a class="brand" href="./" aria-label="Heurystyka, ekran startowy">
+        <img class="logo" src="icon.svg" alt="">
+        <span class="title"><small id="version"></small><h1>HEURYSTYKA</h1></span>
+      </a>
+      <div class="end">
+        <span class="count" id="count" hidden><span class="word">Przystanek </span><b id="step">1</b> z <span id="total">23</span></span>
+        <button class="ibtn" id="sound" type="button" aria-pressed="true" title="Dźwięk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg>
         </button>
       </div>
     </header>
-    <div id="road" hidden><div class="track"></div><div class="done"></div><div class="wagon"></div></div>
+
+    <div class="road" id="road" aria-hidden="true">
+      <div class="track"></div><div class="done"></div>
+      <div class="wagon"><svg viewBox="0 0 34 26">
+        <path class="cover" d="M7 16V10Q7 4 13 4H21Q27 4 27 10V16Z"/>
+        <path d="M13 4.5V16M21 4.5V16"/>
+        <path d="M4 16H30V19H4Z"/>
+        <path d="M30 17.5L33 15"/>
+        <circle class="wheel" cx="10" cy="21" r="3.6"/><circle class="wheel" cx="24" cy="21" r="3.6"/>
+      </svg></div>
+    </div>
 
     <section id="intro" class="card">
       <div id="intro-art"></div>
-      <p>Jesteś wędrownym kupcem. Po drodze spotkasz handlarzy, kowali, hazardzistów
-         i kilka nieszczęść. Każdą decyzję podejmij tak, jak naprawdę byś to zrobił.</p>
-      <p class="muted">Podróż trwa około 5 minut. Nie ma dobrych ani złych wyborów
-         w handlu, ale na końcu zobaczysz, jak myślisz, gdy nikt nie patrzy.
-         Odpowiedzi zapisują się anonimowo.</p>
-      <button id="start" class="primary">Wyrusz</button>
-      <a href="stats.html" class="small">Wyniki wszystkich graczy</a>
+      <h2>Jesteś wędrownym kupcem</h2>
+      <p class="lead">Po drodze spotkasz handlarzy, kowali, hazardzistów i kilka nieszczęść.
+        Część pytań to zagadki z jedną dobrą odpowiedzią, reszta to wybory, w których liczy się
+        tylko twoje zdanie. Na końcu zobaczysz, jak myślisz, gdy nikt nie patrzy.</p>
+      <ul class="facts">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>23 przystanki, około 5 minut</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Odpowiedzi zostają anonimowo na tym komputerze</li>
+      </ul>
+      <div class="actions">
+        <button id="start" class="btn primary" type="button">Wyrusz w drogę</button>
+        <a href="stats.html" class="btn">Wyniki graczy</a>
+      </div>
+      <p class="fine" id="games" hidden></p>
     </section>
 
     <section id="error" class="card error" hidden>
-      <p id="error-text"></p>
-      <button id="retry">Spróbuj ponownie</button>
+      <h2>Coś poszło nie tak</h2>
+      <p class="text" id="error-text"></p>
+      <div class="actions"><button id="retry" class="btn primary" type="button">Spróbuj jeszcze raz</button></div>
     </section>
 
     <section id="scene" class="card" hidden>
       <div id="scene-art"></div>
       <h2 id="title"></h2>
-      <p id="text"></p>
-      <form id="numeric" hidden>
-        <input id="number" type="text" inputmode="decimal" autocomplete="off" required aria-label="Twoja odpowiedź">
-        <button>Dalej</button>
+      <p class="text" id="text"></p>
+      <form class="numeric" id="numeric" hidden autocomplete="off">
+        <label class="field">
+          <input id="number" type="text" inputmode="decimal" placeholder="Twoja odpowiedź" aria-label="Twoja odpowiedź">
+          <span class="unit" id="unit"></span>
+        </label>
+        <button class="btn primary" id="next" type="submit" disabled>Dalej</button>
       </form>
       <div id="confidence" hidden>
-        <p>Jaka jest szansa, że twoja odpowiedź jest poprawna?</p>
-        <div id="conf-choices"></div>
+        <div class="given">Twoja odpowiedź: <b id="given"></b><button class="link" id="change" type="button">Zmień</button></div>
+        <p class="ask" id="ask">Jaka jest szansa, że to dobra odpowiedź?</p>
+        <div class="seg" id="conf" role="group" aria-labelledby="ask"></div>
+        <p class="hint">Możesz też nacisnąć klawisz od 1 do 5.</p>
       </div>
-      <div id="choices"></div>
+      <div class="choices" id="choices"></div>
     </section>
 
     <section id="result" class="card" hidden>
-      <div class="archetype-wrap">
+      <div class="hero">
         <div id="result-art"></div>
-        <div class="archetype">
-          <div class="label">Twój profil poznawczy</div>
+        <div>
+          <div class="label">Twój profil</div>
           <div class="name" id="arch-name"></div>
-          <div class="muted" id="arch-text"></div>
+          <p id="arch-text"></p>
         </div>
       </div>
-      <div class="scale-legend"><span><span class="dot"></span>ty</span><span><span class="tick"></span>średnia graczy</span></div>
-      <div id="profile"></div>
-      <p class="muted small" id="players"></p>
-      <p class="muted small">To gra, nie diagnoza. Jeden wynik z kilku pytań mówi o tym,
-         jak odpowiedziałeś dziś, a nie jaki jesteś zawsze.</p>
-      <button id="again" class="primary">Jeszcze raz</button>
-      <a href="stats.html" class="small">Wyniki wszystkich graczy</a>
+      <div class="legend-you" id="legend"><span><i class="dot"></i>Ty</span><span><i class="tick"></i>Średnia innych graczy</span></div>
+      <div class="profile" id="profile"></div>
+      <p class="fine" id="players"></p>
+      <p class="fine">To gra, nie diagnoza: 23 pytania mówią tylko o tym, jak odpowiadasz dziś.</p>
+      <div class="actions">
+        <button id="again" class="btn primary" type="button">Zagraj jeszcze raz</button>
+        <a href="stats.html" class="btn">Wyniki graczy</a>
+      </div>
     </section>
   </main>
   <script src="sound.js"></script>

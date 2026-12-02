@@ -1,26 +1,33 @@
 <!doctype html>
-<html lang="pl">
+<html lang="pl" translate="no">
 <head>
   <meta charset="utf-8">
+  <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Heurystyka: wyniki graczy</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="wide">
-    <header>
-      <h1><a href="./">HEURYSTYKA</a></h1>
-      <a href="./">Zagraj</a>
+    <header class="top">
+      <a class="brand" href="./" aria-label="Heurystyka, ekran startowy">
+        <img class="logo" src="icon.svg" alt="">
+        <span class="title"><small></small><h1>HEURYSTYKA</h1></span>
+      </a>
+      <div class="end"><a class="btn" href="./">Wróć do gry</a></div>
     </header>
 
-    <section class="card">
-      <h2>Wyniki wszystkich graczy</h2>
-      <p class="muted" id="summary">Ładowanie…</p>
+    <section class="card enter">
+      <h2>Wyniki graczy</h2>
+      <p class="dim" id="summary">Wczytuję wyniki…</p>
       <div class="tiles" id="tiles"></div>
+    </section>
 
-      <h3>Ramowanie: ten sam wybór, inne słowa</h3>
-      <p class="muted small">Odsetek graczy, którzy wybrali pewną opcję A. W klasycznym badaniu
+    <section class="card enter" id="sections">
+      <h2>Ramowanie: ten sam wybór, inne słowa</h2>
+      <p class="dim small">Odsetek graczy, którzy wybrali pewną opcję. W klasycznym badaniu
         epidemii (Tversky i Kahneman, 1981) było to 72% przy opisie zysków i 22% przy opisie strat;
         para „pieniądze cechu” pochodzi z teorii perspektywy (Kahneman i Tversky, 1979).</p>
       <div class="legend">
@@ -29,35 +36,42 @@
       </div>
       <div class="chart" id="frames"></div>
       <details><summary>Tabela</summary><table id="frames-table"></table></details>
+    </section>
 
-      <h3>Zakotwiczenie: wycena po wysokiej i niskiej liczbie</h3>
-      <p class="muted small">Indeks zakotwiczenia (Jacowitz i Kahneman, 1995): różnica median
-        wycen po wysokiej i niskiej kotwicy podzielona przez różnicę kotwic. 0 = brak efektu,
-        1 = wyceny przesuwają się tak samo jak kotwica. Grupa kontrolna widzi pytanie bez liczby;
+    <section class="card enter">
+      <h2>Zakotwiczenie: wycena po wysokiej i niskiej liczbie</h2>
+      <p class="dim small">Indeks zakotwiczenia (Jacowitz i Kahneman, 1995): różnica median
+        wycen po wysokiej i niskiej kotwicy podzielona przez różnicę kotwic. 0 to brak efektu,
+        1 to wyceny przesuwające się tak samo jak kotwica. Grupa kontrolna widzi pytanie bez liczby;
         jej mediana staje się wartością odniesienia, gdy zbierze się co najmniej 10 odpowiedzi.</p>
       <table id="anchors"></table>
+    </section>
 
-      <h3>Awersja do straty: kto przyjmuje zakład 50/50</h3>
-      <p class="muted small">Stawka przegranej to zawsze 100 monet. Gracz obojętny na ryzyko
+    <section class="card enter">
+      <h2>Awersja do straty: kto przyjmuje zakład 50/50</h2>
+      <p class="dim small">Przegrana to zawsze 100 monet. Gracz obojętny na ryzyko
         przyjmuje każdy zakład z wygraną powyżej 100.</p>
       <div class="chart" id="gambles"></div>
       <details><summary>Tabela</summary><table id="gambles-table"></table></details>
+    </section>
 
-      <h3>Pytania-pułapki (CRT)</h3>
+    <section class="card enter">
+      <h2>Zagadki (CRT)</h2>
       <div class="legend">
-        <span><span class="swatch" style="background:var(--series-1)"></span>poprawna</span>
-        <span><span class="swatch" style="background:var(--series-2)"></span>intuicyjna, błędna</span>
+        <span><span class="swatch" style="background:var(--series-1)"></span>dobra odpowiedź</span>
+        <span><span class="swatch" style="background:var(--series-2)"></span>intuicyjna pomyłka</span>
         <span><span class="swatch" style="background:var(--series-rest)"></span>inna</span>
       </div>
       <div class="chart" id="crt"></div>
       <details><summary>Tabela</summary><table id="crt-table"></table></details>
+    </section>
 
-      <h3>Utopione koszty</h3>
-      <p class="muted small">Odsetek graczy, którzy dalej płacili za przegraną sprawę.</p>
+    <section class="card enter">
+      <h2>Utopione koszty</h2>
+      <p class="dim small">Odsetek graczy, którzy zostali przy czymś tylko dlatego, że było już opłacone.</p>
       <div class="chart" id="sunk"></div>
       <details><summary>Tabela</summary><table id="sunk-table"></table></details>
-
-      <p class="muted small"><a href="api/stats">Surowe dane (JSON)</a></p>
+      <p class="fine"><a href="api/stats">Surowe dane (JSON)</a></p>
     </section>
   </main>
   <div id="tip" hidden></div>

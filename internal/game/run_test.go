@@ -62,7 +62,7 @@ func TestEveryPlayerGetsEachAnchorVariantOnce(t *testing.T) {
 				seen[st.ID] = map[string]bool{}
 			}
 			seen[st.ID][st.Variant] = true
-			hasNumber := strings.Contains(st.Text, "więcej niż")
+			hasNumber := strings.Contains(st.Text, "czy mniej niż")
 			if (st.Variant == VariantControl) == hasNumber {
 				t.Fatalf("seed %d %s (%s): text %q", seed, st.ID, st.Variant, st.Text)
 			}
@@ -119,4 +119,22 @@ func ids(steps []Step) []string {
 		out[i] = s.ID
 	}
 	return out
+}
+
+// The text names the choice on the buttons themselves: no button may say just
+// "Opcja A", and the text must not repeat what the buttons say.
+func TestOptionsCarryTheChoice(t *testing.T) {
+	for _, s := range Scenarios {
+		for _, o := range s.Options {
+			if strings.HasPrefix(o.Label, "Opcja") {
+				t.Errorf("%s: option %q says nothing about the choice", s.ID, o.Label)
+			}
+			if len(o.Label) > 8 && strings.Contains(s.Text, o.Label) {
+				t.Errorf("%s: the text repeats option %q", s.ID, o.Label)
+			}
+		}
+		if len(s.Options) == 0 && s.Unit == "" {
+			t.Errorf("%s: a numeric item needs a unit", s.ID)
+		}
+	}
 }

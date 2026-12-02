@@ -10,11 +10,11 @@ const el = (tag, cls, text) => {
   return e;
 };
 
-// Polish plural of "osoba".
-function people(n) {
-  if (n === 1) return "osoba";
+// Polish plural of "gra".
+function games(n) {
+  if (n === 1) return "gra";
   const d = n % 10, h = n % 100;
-  return d >= 2 && d <= 4 && (h < 12 || h > 14) ? "osoby" : "osób";
+  return d >= 2 && d <= 4 && (h < 12 || h > 14) ? "gry" : "gier";
 }
 
 // One horizontal bar with its value at the end. share is 0..1.
@@ -46,7 +46,7 @@ function tiles(s) {
     ["Nadmierna pewność", a.overconfidence, (x) => (x > 0 ? "+" : "") + Math.round(x * 100) + " pp"],
     ["Zakotwiczenie", a.anchoring, pct],
     ["Ramowanie", a.framing, pct],
-    ["Awersja do straty (mediana)", a.lossAversion, (x) => "×" + x.toFixed(1)],
+    ["Awersja do straty (mediana)", a.lossAversion, (x) => "×" + x.toFixed(1).replace(".", ",")],
     ["Utopione koszty", a.sunkCost, pct],
   ];
   $("tiles").replaceChildren(...items.map(([name, v, f]) => {
@@ -79,7 +79,7 @@ function anchors(s) {
       `${fmt(a.high)} / ${fmt(a.low)}`,
       ...variants.map(([v]) => `${fmt(a.median[v])} (n=${a.n[v]})`),
       `${fmt(a.reference)} ${a.calibrated ? "(z danych)" : "(wstępne)"}`,
-      a.index == null ? "–" : (Math.abs(a.index) < 0.005 ? 0 : a.index).toFixed(2),
+      a.index == null ? "–" : (Math.abs(a.index) < 0.005 ? 0 : a.index).toFixed(2).replace(".", ","),
     ]));
 }
 
@@ -102,8 +102,8 @@ function crt(s) {
     const stack = el("div", "stack");
     const other = Math.max(0, 1 - q.correct - q.intuitive);
     for (const [share, color, what] of [
-      [q.correct, "var(--series-1)", "poprawna"],
-      [q.intuitive, "var(--series-2)", "intuicyjna, błędna"],
+      [q.correct, "var(--series-1)", "dobra odpowiedź"],
+      [q.intuitive, "var(--series-2)", "intuicyjna pomyłka"],
       [other, "var(--series-rest)", "inna"],
     ]) {
       if (share <= 0) continue;
@@ -116,7 +116,7 @@ function crt(s) {
     if (q.n === 0) stack.append(el("span", "val muted", "brak odpowiedzi"));
     c.append(el("div", "label", q.title), stack);
   }
-  table("crt-table", ["Pytanie", "Poprawna", "Intuicyjna", "Średnia pewność", "n"],
+  table("crt-table", ["Zagadka", "Dobra", "Intuicyjna pomyłka", "Średnia pewność", "n"],
     s.crt.map((q) => [q.title, pct(q.correct), pct(q.intuitive), q.confidence == null ? "–" : pct(q.confidence), q.n]));
 }
 
@@ -125,9 +125,9 @@ function sunk(s) {
   c.replaceChildren();
   for (const q of s.sunk) {
     c.append(el("div", "label", q.title),
-      bar(q.share, "var(--series-1)", `${q.title}: ${pct(q.share)} dalej płaciło (n=${q.n})`));
+      bar(q.share, "var(--series-1)", `${q.title}: ${pct(q.share)} zostało przy opłaconym (n=${q.n})`));
   }
-  table("sunk-table", ["Sytuacja", "Dalej płaci", "n"], s.sunk.map((q) => [q.title, pct(q.share), q.n]));
+  table("sunk-table", ["Sytuacja", "Zostaje przy opłaconym", "n"], s.sunk.map((q) => [q.title, pct(q.share), q.n]));
 }
 
 // Hover tooltip for every mark with data-tip.
@@ -151,12 +151,12 @@ document.addEventListener("mousemove", (e) => {
     if (!res.ok) throw new Error(res.status);
     s = await res.json();
   } catch {
-    $("summary").textContent = "Nie udało się pobrać wyników z serwera.";
+    $("summary").textContent = "Nie udało się wczytać wyników. Odśwież stronę, a jeśli to nie pomoże, uruchom grę ponownie.";
     return;
   }
   $("summary").textContent = s.players === 0
-    ? "Nikt jeszcze nie zagrał. Bądź pierwszy."
-    : `Zagrało: ${s.players} ${people(s.players)}. Średnie liczone są z graczy, którzy odpowiedzieli na dane pytania.`;
+    ? "Na tym komputerze nikt jeszcze nie zagrał. Wyniki pojawią się tu po pierwszej grze."
+    : `Na tym komputerze: ${s.players} ${games(s.players)}. Każda średnia liczy tylko graczy, którzy odpowiedzieli na dane pytanie.`;
   tiles(s);
   frames(s);
   anchors(s);

@@ -1,98 +1,162 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
 let run = null;
 let answers = [];
 let i = 0;
-let pending = null; // numeric answer waiting for its confidence rating
+let pending = null; // a numeric answer waiting for its confidence rating
+let busy = false;   // an answer was given, the next scene is on its way
 let retry = null;
 
-const CONFIDENCE = [
-  [20, "20% (zgaduję)"], [40, "40%"], [60, "60%"], [80, "80%"], [100, "100% (na pewno)"],
-];
+const CONFIDENCE = [[20, "zgaduję"], [40, ""], [60, ""], [80, ""], [100, "na pewno"]];
 
-function only(...ids) {
-  for (const id of ["intro", "scene", "result", "error"]) $(id).hidden = !ids.includes(id);
+// Polish plural: one, few (2-4, not 12-14), many.
+function plural(n, one, few, many) {
+  if (n === 1) return one;
+  const d = n % 10, h = n % 100;
+  return d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+}
+
+function only(id) {
+  for (const s of ["intro", "scene", "result", "error"]) $(s).hidden = s !== id;
+  enter($(id));
+}
+
+// The card's content comes in with a short rise, once per change.
+function enter(el) {
+  el.classList.remove("enter");
+  void el.offsetWidth;
+  el.classList.add("enter");
 }
 
 function fail(message, again) {
   Sound.error();
   $("error-text").textContent = message;
   retry = again;
+  $("count").hidden = true;
   only("error");
+  $("retry").focus();
 }
 
+// ---- the road ----
+
+function road(done, total) {
+  const r = $("road");
+  r.style.setProperty("--p", total ? done / total : 0);
+  r.classList.remove("moving");
+  void r.offsetWidth;
+  r.classList.add("moving");
+}
+
+// ---- the journey ----
+
 async function start() {
-  let res;
   try {
-    res = await fetch("api/run");
+    const res = await fetch("api/run");
     if (!res.ok) throw new Error(res.status);
     run = await res.json();
   } catch {
-    return fail("Nie udało się połączyć z serwerem gry.", start);
+    return fail("Nie udało się zacząć gry. Spróbuj jeszcze raz, a jeśli to nie pomoże, uruchom grę ponownie.", start);
   }
   answers = [];
   i = 0;
   Sound.start();
   $("total").textContent = run.steps.length;
-  $("hud").hidden = false;
-  $("road").hidden = false;
-  only("scene");
+  $("count").hidden = false;
   show();
-}
-
-function progress(done) {
-  const pct = (done / run.steps.length) * 100 + "%";
-  $("road").querySelector(".done").style.width = pct;
-  $("road").querySelector(".wagon").style.left = pct;
 }
 
 function show() {
   const s = run.steps[i];
+  busy = false;
+  pending = null;
   $("step").textContent = i + 1;
-  progress(i);
+  road(i, run.steps.length);
   Sound.stage(i);
   const pic = art(s.id);
   $("scene-art").replaceChildren(...(pic ? [pic] : []));
   $("title").textContent = s.title;
   $("text").textContent = s.text;
-  const scene = $("scene");
-  scene.classList.remove("scene-in");
-  void scene.offsetWidth; // restart the animation
-  scene.classList.add("scene-in");
+  $("confidence").hidden = true;
 
   const numeric = !s.options || s.options.length === 0;
   $("numeric").hidden = !numeric;
-  $("confidence").hidden = true;
-  $("choices").replaceChildren();
+  $("choices").hidden = numeric;
+  $("choices").className = "choices";
   if (numeric) {
     $("number").value = "";
-    $("number").focus();
-    return;
+    $("unit").textContent = s.unit || "";
+    $("next").disabled = true;
+  } else {
+    $("choices").replaceChildren(...s.options.map((o, k) => option(k + 1, o.label, () => choose(o.value, k))));
   }
-  for (const o of s.options) $("choices").append(button(o.label, () => answer({ value: o.value })));
+  only("scene");
+  if (numeric) $("number").focus({ preventScroll: true });
 }
 
-function button(label, onclick) {
+function option(key, label, onclick) {
   const b = document.createElement("button");
   b.type = "button";
-  b.textContent = label;
+  b.className = "opt";
+  const k = document.createElement("span");
+  k.className = "key";
+  k.textContent = key;
+  const l = document.createElement("span");
+  l.textContent = label;
+  b.append(k, l);
   b.onclick = onclick;
   return b;
 }
 
+// The picked answer stays lit for a moment, so the click is seen before the
+// next scene comes.
+function settle(box, k, then) {
+  busy = true;
+  Sound.click();
+  box.classList.add("done");
+  box.children[k].classList.add("picked");
+  setTimeout(then, calm.matches ? 0 : 240);
+}
+
+function choose(value, k) {
+  if (busy) return;
+  settle($("choices"), k, () => answer({ value }));
+}
+
+function number() {
+  const v = $("number").value.trim().replace(/\s/g, "").replace(",", ".");
+  return v !== "" && Number.isFinite(Number(v)) ? v : null;
+}
+
 function askConfidence(value) {
   pending = value;
+  const s = run.steps[i];
+  $("given").textContent = `${value.replace(".", ",")} ${s.unit || ""}`.trim();
   $("numeric").hidden = true;
   $("confidence").hidden = false;
-  const box = $("conf-choices");
-  box.replaceChildren(...CONFIDENCE.map(([c, label]) =>
-    button(label, () => answer({ value: pending, confidence: c }))));
-  box.firstChild.focus();
+  const box = $("conf");
+  box.className = "seg";
+  box.replaceChildren(...CONFIDENCE.map(([c, note], k) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.append(`${c}%`);
+    const sm = document.createElement("small");
+    sm.textContent = note;
+    b.append(sm);
+    b.onclick = () => rate(c, k);
+    return b;
+  }));
+  enter($("confidence"));
+  box.firstChild.focus({ preventScroll: true });
+}
+
+function rate(c, k) {
+  if (busy) return;
+  settle($("conf"), k, () => answer({ value: pending, confidence: c }));
 }
 
 function answer({ value, confidence }) {
-  Sound.click();
   const a = { id: run.steps[i].id, value: String(value) };
   if (confidence !== undefined) a.confidence = confidence;
   answers.push(a);
@@ -102,7 +166,8 @@ function answer({ value, confidence }) {
 }
 
 async function finish() {
-  progress(run.steps.length);
+  road(run.steps.length, run.steps.length);
+  $("count").hidden = true;
   Sound.finish();
   let out;
   try {
@@ -114,57 +179,57 @@ async function finish() {
     if (!res.ok) throw new Error(res.status);
     out = await res.json();
   } catch {
-    return fail("Nie udało się wysłać odpowiedzi. Twoje odpowiedzi czekają, spróbuj jeszcze raz.", finish);
+    return fail("Nie udało się zapisać wyniku. Odpowiedzi są zachowane, spróbuj jeszcze raz.", finish);
   }
-  $("hud").hidden = true;
-  only("result");
   renderProfile(out.profile, out.others, out.players);
+  only("result");
+  $("again").focus({ preventScroll: true });
 }
 
-// ---- result ----
+// ---- the result ----
 
 const pct = (x) => Math.round(x * 100) + "%";
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 
-// Each metric: how to show it and where it sits on a 0..1 scale.
+// Each measure: how to show it and where it sits on a 0..1 scale.
 const METRICS = [
   {
     key: "reflection", name: "Refleksja",
     show: (p) => pct(p.reflection),
     pos: (v) => v,
-    note: (p) => `Pytania-pułapki rozwiązane poprawnie. Szybkie, intuicyjne błędy: ${p.intuitiveErrors}.`,
+    note: (p) => `Zagadki rozwiązane dobrze. Szybkich, intuicyjnych pomyłek: ${p.intuitiveErrors}.`,
   },
   {
     key: "overconfidence", name: "Nadmierna pewność siebie",
     show: (p) => (p.overconfidence > 0 ? "+" : "") + Math.round(p.overconfidence * 100) + " pp",
     pos: (v) => (v + 1) / 2,
-    note: () => "O ile punktów procentowych twoja pewność przewyższa trafność. 0 = idealna kalibracja.",
+    note: () => "O ile punktów procentowych pewność przewyższa trafność. 0 to idealna kalibracja.",
   },
   {
     key: "anchoring", name: "Efekt zakotwiczenia",
     show: (p) => pct(p.anchoring),
     pos: (v) => v,
-    note: () => "Jak mocno pierwsza usłyszana liczba przyciągnęła twoją wycenę. 0% = w ogóle.",
+    note: () => "Jak mocno pierwsza usłyszana liczba przyciągnęła twoją wycenę. 0% to wcale.",
   },
   {
     key: "framing", name: "Efekt ramowania",
     show: (p) => pct(p.framing),
     pos: (v) => v,
-    note: () => "W ilu parach zmieniłeś decyzję, gdy ten sam wybór opisano jako zysk albo stratę.",
+    note: () => "W ilu parach wybór zmienił się tylko przez to, że opisano go jako zysk albo stratę.",
   },
   {
     key: "lossAversion", name: "Awersja do straty",
-    show: (p) => (p.lossAversionAbove ? "> ×" : "×") + p.lossAversion.toFixed(1),
+    show: (p) => (p.lossAversionAbove ? "> ×" : "×") + p.lossAversion.toFixed(1).replace(".", ","),
     pos: (v) => (v - 1) / 2.5,
     note: (p) => p.lossAversionAbove
-      ? "Nie przyjąłeś żadnego zakładu, nawet gdy wygrana była 3 razy większa od straty."
-      : "Ile razy większa musi być wygrana od straty, żebyś zagrał. Typowo około ×2.",
+      ? "Żaden zakład cię nie skusił, nawet z wygraną 3 razy większą od straty."
+      : "Ile razy wygrana musi przewyższać stratę, żeby zakład cię skusił. Zwykle około ×2.",
   },
   {
     key: "sunkCost", name: "Efekt utopionych kosztów",
     show: (p) => pct(p.sunkCost),
     pos: (v) => v,
-    note: () => "Jak często dalej płaciłeś za coś tylko dlatego, że już w to zainwestowałeś.",
+    note: () => "Jak często zostajesz przy czymś tylko dlatego, że to już opłacone.",
   },
 ];
 
@@ -175,7 +240,9 @@ function stat(m, p, others) {
     <div class="scale"><div class="bar"></div></div><div class="note"></div>`;
   d.querySelector(".name").textContent = m.name;
   const v = p[m.key];
-  d.querySelector(".value").textContent = v == null ? "brak danych" : m.show(p);
+  const value = d.querySelector(".value");
+  value.textContent = v == null ? "brak danych" : m.show(p);
+  if (v == null) value.classList.add("none");
   d.querySelector(".note").textContent = m.note(p);
   const scale = d.querySelector(".scale");
   const avg = others ? others[m.key] : null;
@@ -183,7 +250,7 @@ function stat(m, p, others) {
     const t = document.createElement("div");
     t.className = "avg";
     t.style.left = clamp01(m.pos(avg)) * 100 + "%";
-    t.title = "średnia graczy";
+    t.title = "Średnia innych graczy";
     scale.append(t);
   }
   if (v != null) {
@@ -206,15 +273,15 @@ function archetype(p) {
     sunkCost: p.sunkCost == null ? 0 : p.sunkCost,
   };
   const names = {
-    reflection: ["Szybki Kupiec", "Ufasz pierwszej myśli. Zwykle to oszczędza czas, czasem kosztuje monety."],
-    overconfidence: ["Pewny Swego", "Twoja pewność wyprzedza twoją trafność. Handlarze to lubią."],
-    anchoring: ["Echo Targowiska", "Pierwsza liczba, którą usłyszysz, zostaje w głowie dłużej, niż byś chciał."],
-    framing: ["Słuchacz Opowieści", "Słowa „ocalisz” i „stracisz” ważą u ciebie więcej niż same liczby."],
-    lossAversion: ["Strażnik Sakiewki", "Strata boli cię mocniej, niż cieszy równa wygrana."],
-    sunkCost: ["Wierny Inwestycji", "Trudno ci odpuścić coś, za co już zapłaciłeś."],
+    reflection: ["Szybka ręka", "Ufasz pierwszej myśli. Zwykle oszczędza to czas, czasem kosztuje monety."],
+    overconfidence: ["Prorok z jarmarku", "Pewność wyprzedza u ciebie trafność. Handlarze bardzo to lubią."],
+    anchoring: ["Echo targowiska", "Pierwsza usłyszana liczba zostaje w głowie dłużej, niż powinna."],
+    framing: ["Słuchacz opowieści", "Słowa „uratujesz” i „stracisz” ważą dla ciebie więcej niż same liczby."],
+    lossAversion: ["Strażnik sakiewki", "Strata boli cię mocniej, niż cieszy taka sama wygrana."],
+    sunkCost: ["Obrońca straconych spraw", "Trudno ci odpuścić coś, co już kosztowało cię monety."],
   };
   const [key, top] = Object.entries(score).sort((a, b) => b[1] - a[1])[0];
-  if (top < 0.4) return ["Chłodny Rachmistrz", "Heurystyki próbowały, ale tym razem liczyłeś na zimno."];
+  if (top < 0.4) return ["Chłodny rachmistrz", "Heurystyki próbowały, ale tym razem wygrała zimna kalkulacja."];
   return names[key];
 }
 
@@ -222,28 +289,80 @@ function renderProfile(p, others, players) {
   const [name, text] = archetype(p);
   $("arch-name").textContent = name;
   $("arch-text").textContent = text;
+  $("legend").hidden = players === 0;
   $("profile").replaceChildren(...METRICS.map((m) => stat(m, p, players > 0 ? others : null)));
   $("players").textContent = players > 0
-    ? `Średnia z ${players} wcześniejszych ${players === 1 ? "gry" : "gier"}.`
-    : "Jesteś pierwszym graczem, więc nie ma jeszcze z kim porównać.";
+    ? `Średnia z ${players} ${plural(players, "wcześniejszej gry", "wcześniejszych gier", "wcześniejszych gier")} na tym komputerze.`
+    : "To pierwsza gra na tym komputerze, więc nie ma jeszcze z kim porównać.";
+}
+
+// ---- keys: 1, 2… pick an answer, Enter goes on ----
+
+document.addEventListener("keydown", (e) => {
+  if ($("scene").hidden || busy || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target instanceof HTMLInputElement) return;
+  const n = Number(e.key);
+  if (!Number.isInteger(n) || n < 1) return;
+  const box = $("confidence").hidden ? $("choices") : $("conf");
+  if (box.hidden) return;
+  const b = box.children[n - 1];
+  if (b) {
+    e.preventDefault();
+    b.click();
+  }
+});
+
+// ---- start screen ----
+
+async function info() {
+  try {
+    const res = await fetch("api/info");
+    if (!res.ok) return;
+    const { version, games } = await res.json();
+    if (/^v\d/.test(version)) $("version").textContent = version;
+    if (games > 0) {
+      $("games").textContent = `Na tym komputerze rozegrano już ${games} ${plural(games, "grę", "gry", "gier")}.`;
+      $("games").hidden = false;
+    }
+  } catch {
+    // the start screen works without it
+  }
 }
 
 const soundButton = $("sound");
-soundButton.setAttribute("aria-pressed", String(Sound.on));
-soundButton.onclick = () => soundButton.setAttribute("aria-pressed", String(Sound.toggle()));
+const soundLabel = () => {
+  soundButton.setAttribute("aria-pressed", String(Sound.on));
+  soundButton.title = Sound.on ? "Wyłącz dźwięk" : "Włącz dźwięk";
+};
+soundLabel();
+soundButton.onclick = () => { Sound.toggle(); soundLabel(); };
 $("intro-art").replaceChildren(art("intro"));
 $("result-art").replaceChildren(art("result"));
+road(0, 1);
 
 $("start").onclick = start;
 $("again").onclick = start;
 $("retry").onclick = () => retry && retry();
+$("number").oninput = () => { $("next").disabled = number() == null; };
 $("numeric").onsubmit = (e) => {
   e.preventDefault();
-  const v = $("number").value.trim().replace(/\s/g, "").replace(",", ".");
-  if (v === "" || !Number.isFinite(Number(v))) return;
+  const v = number();
+  if (v == null || busy) return;
   if (run.steps[i].confidence) {
     Sound.click();
     askConfidence(v);
+  } else {
+    busy = true;
+    Sound.click();
+    answer({ value: v });
   }
-  else answer({ value: v });
 };
+$("change").onclick = () => {
+  $("confidence").hidden = true;
+  $("numeric").hidden = false;
+  $("number").value = pending.replace(".", ",");
+  $("next").disabled = false;
+  enter($("numeric"));
+  $("number").focus();
+};
+info();
