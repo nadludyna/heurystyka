@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the release archives for one version into dist/: Windows and Linux,
-# each for x64 and ARM, plus SHA256SUMS.txt.
+# both x64, plus SHA256SUMS.txt.
 # The Windows program gets the version stamped into its properties first
 # (winres/make.sh, needs llvm-windres) and is built without a console window.
 # Usage: scripts/release.sh v1.0.0
@@ -9,7 +9,7 @@ version=${1:?give a version, e.g. v1.0.0}
 winres/make.sh "$version"
 rm -rf dist
 mkdir -p dist/build
-for target in windows/amd64 windows/arm64 linux/amd64 linux/arm64; do
+for target in windows/amd64 linux/amd64; do
 	os=${target%/*}
 	arch=${target#*/}
 	name="heurystyka-$version-$os-$arch"

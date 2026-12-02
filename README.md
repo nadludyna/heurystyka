@@ -77,8 +77,8 @@ It opens the game window, with the data in `heurystyka-data` in the current fold
 | `internal/game/` | the 23 situations, drawing a run, computing the profile and the statistics |
 | `web/` | the game, sound, scene drawings and the statistics page |
 | `docs/` | methodology, defence notes (both in Polish), screenshot and cover |
-| `winres/` | the Windows icon and version info, compiled into the `.syso` files |
-| `scripts/release.sh` | builds the archives for Windows and Linux, x64 and ARM |
+| `winres/` | the Windows icon and version info, compiled into the `.syso` file |
+| `scripts/release.sh` | builds the archives for Windows and Linux (x64) |
 
 A new release: write `.github/release-notes/vX.Y.Z.md`, then Actions → Release → Run workflow → enter `vX.Y.Z`. It runs the tests, builds the programs and publishes them on the Releases page.
 
