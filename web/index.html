@@ -4,36 +4,59 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Heurystyka</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main id="app">
     <header>
       <h1>HEURYSTYKA</h1>
-      <div id="hud">Etap <span id="step">0</span>/<span id="total">0</span></div>
+      <div id="hud" hidden>Etap <span id="step">0</span>/<span id="total">0</span></div>
     </header>
+    <div id="road" hidden><div class="track"></div><div class="done"></div><div class="wagon"></div></div>
 
     <section id="intro" class="card">
-      <p>Jesteś wędrownym kupcem. Po drodze spotkasz handlarzy, kowali i hazardzistów.
-         Każdą decyzję podejmij tak, jak naprawdę byś to zrobił.</p>
-      <p class="muted">Na końcu zobaczysz, jak myślisz pod presją.</p>
-      <button id="start">Wyrusz</button>
+      <p>Jesteś wędrownym kupcem. Po drodze spotkasz handlarzy, kowali, hazardzistów
+         i kilka nieszczęść. Każdą decyzję podejmij tak, jak naprawdę byś to zrobił.</p>
+      <p class="muted">Podróż trwa około 5 minut. Nie ma dobrych ani złych wyborów
+         w handlu, ale na końcu zobaczysz, jak myślisz, gdy nikt nie patrzy.
+         Odpowiedzi zapisują się anonimowo.</p>
+      <button id="start" class="primary">Wyrusz</button>
+      <a href="stats.html" class="small">Wyniki wszystkich graczy</a>
+    </section>
+
+    <section id="error" class="card error" hidden>
+      <p id="error-text"></p>
+      <button id="retry">Spróbuj ponownie</button>
     </section>
 
     <section id="scene" class="card" hidden>
       <h2 id="title"></h2>
       <p id="text"></p>
       <form id="numeric" hidden>
-        <input id="number" type="text" inputmode="decimal" autocomplete="off" required>
+        <input id="number" type="text" inputmode="decimal" autocomplete="off" required aria-label="Twoja odpowiedź">
         <button>Dalej</button>
       </form>
+      <div id="confidence" hidden>
+        <p>Jaka jest szansa, że twoja odpowiedź jest poprawna?</p>
+        <div id="conf-choices"></div>
+      </div>
       <div id="choices"></div>
     </section>
 
     <section id="result" class="card" hidden>
-      <h2>Twój profil poznawczy</h2>
+      <div class="archetype">
+        <div class="label">Twój profil poznawczy</div>
+        <div class="name" id="arch-name"></div>
+        <div class="muted" id="arch-text"></div>
+      </div>
+      <div class="scale-legend"><span><span class="dot"></span>ty</span><span><span class="tick"></span>średnia graczy</span></div>
       <div id="profile"></div>
-      <button id="again">Jeszcze raz</button>
+      <p class="muted small" id="players"></p>
+      <p class="muted small">To gra, nie diagnoza. Jeden wynik z kilku pytań mówi o tym,
+         jak odpowiedziałeś dziś, a nie jaki jesteś zawsze.</p>
+      <button id="again" class="primary">Jeszcze raz</button>
+      <a href="stats.html" class="small">Wyniki wszystkich graczy</a>
     </section>
   </main>
   <script src="game.js"></script>

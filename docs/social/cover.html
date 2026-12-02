@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<!-- Social preview for GitHub (1280×640). Render: node docs/social/render.js -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=block" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0c13;
+    --ink: #f3eef7;
+    --muted: #b3a9bd;
+    --dim: #7d7287;
+    --accent: #b77ff0;
+    --line: #7e4bb0;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    position: relative;
+    font-family: Manrope, Inter, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle 330px at 215px 300px, rgba(126, 52, 170, .34), transparent 70%),
+      radial-gradient(ellipse 520px 300px at 1180px 0px, rgba(126, 52, 170, .22), transparent 70%),
+      radial-gradient(ellipse 700px 200px at 640px 660px, rgba(126, 52, 170, .14), transparent 70%),
+      var(--bg);
+  }
+  svg.deco { position: absolute; inset: 0; }
+  .icon {
+    position: absolute; left: 96px; top: 166px; width: 240px; height: 240px;
+    border-radius: 52px; background: #1a1520;
+    border: 1px solid #2f2638;
+    box-shadow: 0 0 90px rgba(150, 70, 210, .32), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .text { position: absolute; left: 392px; top: 120px; width: 820px; }
+  .kicker { color: var(--accent); font-weight: 700; font-size: 22px; letter-spacing: .22em; }
+  h1 { font-weight: 800; font-size: 112px; line-height: 1; letter-spacing: .01em; margin-top: 16px; }
+  .lead { font-weight: 700; font-size: 30px; margin-top: 34px; }
+  .lead em { font-style: normal; color: var(--accent); }
+  .desc { color: var(--muted); font-weight: 500; font-size: 21px; line-height: 1.45; margin-top: 12px; width: 740px; }
+  .chips { display: flex; gap: 10px; margin-top: 24px; }
+  .chip {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 16px; border-radius: 999px;
+    background: rgba(255,255,255,.035); border: 1px solid #332a3c;
+    font-weight: 600; font-size: 18px; color: #e4dcea;
+  }
+  .chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .foot { position: absolute; left: 96px; top: 518px; font-size: 19px; color: var(--dim); font-weight: 500; }
+  .foot b { color: var(--muted); font-weight: 700; }
+  .foot .sep { margin: 0 14px; }
+</style>
+</head>
+<body>
+  <svg class="deco" width="1280" height="640" viewBox="0 0 1280 640" fill="none"
+       stroke="var(--line)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- top left: crescent moon and stars -->
+    <path d="M150 40a30 30 0 1 0 22 48a24 24 0 1 1 -22 -48z"/>
+    <path d="M96 112h100M120 122h76" opacity=".7"/>
+    <g fill="var(--line)" stroke="none">
+      <circle cx="222" cy="46" r="2.2"/><circle cx="246" cy="82" r="1.6"/><circle cx="92" cy="58" r="1.6"/>
+    </g>
+    <!-- top right: dunes and a constellation -->
+    <path d="M760 98c40-30 70-30 110 0M840 98c50-38 96-38 146 0M960 98c34-22 60-22 92 0" />
+    <path d="M820 106h56M990 106h40" opacity=".6"/>
+    <g opacity=".9">
+      <path d="M1100 40l38 18l30 -10l26 26" stroke-width="1.5"/>
+      <g fill="var(--line)" stroke="none">
+        <circle cx="1100" cy="40" r="3"/><circle cx="1138" cy="58" r="3"/>
+        <circle cx="1168" cy="48" r="3"/><circle cx="1194" cy="74" r="3"/>
+        <circle cx="1060" cy="70" r="1.6"/><circle cx="1230" cy="40" r="1.6"/><circle cx="910" cy="44" r="1.6"/>
+      </g>
+    </g>
+    <!-- bottom: road of dunes -->
+    <path d="M0 600c120-22 200-22 320 0s200 22 320 0s200-22 320 0s200 22 320 0" />
+    <path d="M0 618c120-16 220-16 340 0s220 16 340 0s220-16 340 0s180 12 260 0" opacity=".55"/>
+    <path d="M0 634c140-10 260-10 400 0s260 10 400 0s260-10 480 0" opacity=".3"/>
+    <!-- signpost: fast or slow (Kahneman's System 1 and System 2) -->
+    <g transform="translate(1150 516)">
+      <path d="M0 0v98"/>
+      <path d="M-22 102Q0 88 22 102" fill="#0f0c13"/>
+      <path d="M-14 96l-4 -9M-11 95l0 -10M16 97l5 -8M13 95l0 -8" stroke-width="1.6"/>
+      <ellipse cx="30" cy="104" rx="6" ry="3.5" stroke-width="1.6"/>
+      <path d="M-78 8h72l12 11l-12 11h-72z"/>
+      <path d="M6 36h66v22h-66l-12 -11z"/>
+      <text x="-68" y="24" fill="var(--line)" stroke="none" font-size="12" font-weight="800" letter-spacing="1.5"
+            font-family="Manrope, Inter, sans-serif">SZYBKO</text>
+      <text x="14" y="52" fill="var(--line)" stroke="none" font-size="12" font-weight="800" letter-spacing="1.5"
+            font-family="Manrope, Inter, sans-serif">WOLNO</text>
+    </g>
+    <!-- covered wagon of the merchant, heading for the signpost; ground at y=0 -->
+    <g transform="translate(812 581) rotate(6) scale(.84)" stroke="#a274d4" stroke-width="2.6">
+      <!-- canvas cover: bowed top, ends flaring out past the body -->
+      <path d="M-6 -50C-2 -74 6 -92 20 -96Q74 -104 128 -96C142 -92 150 -74 154 -50Z"
+            fill="#1d1426"/>
+      <path d="M44 -100V-50M74 -102V-50M104 -100V-50" stroke-width="1.6" opacity=".8"/>
+      <ellipse cx="146" cy="-62" rx="5" ry="11" fill="#0f0c13" stroke-width="1.6"/>
+      <!-- wooden body -->
+      <path d="M4 -50H144L138 -30H10Z" fill="#1a1420"/>
+      <path d="M8 -40H141" stroke-width="1.4" opacity=".7"/>
+      <!-- drawbar -->
+      <path d="M132 -24L192 -30M192 -40V-20" />
+      <!-- rear wheel -->
+      <g transform="translate(36 -24)">
+        <circle r="24" fill="#0f0c13"/>
+        <path d="M0 -24V24M-24 0H24M-17 -17L17 17M-17 17L17 -17" stroke-width="1.5"/>
+        <circle r="4.5" fill="#a274d4"/>
+      </g>
+      <!-- front wheel -->
+      <g transform="translate(116 -18)">
+        <circle r="18" fill="#0f0c13"/>
+        <path d="M0 -18V18M-18 0H18M-12.7 -12.7L12.7 12.7M-12.7 12.7L12.7 -12.7" stroke-width="1.5"/>
+        <circle r="4" fill="#a274d4"/>
+      </g>
+      <!-- dust behind -->
+      <path d="M-14 -6h-18M-10 -16h-12" stroke-width="1.6" opacity=".6"/>
+    </g>
+    <!-- coins rolling -->
+    <g transform="translate(150 584)">
+      <circle cx="0" cy="0" r="8"/><circle cx="22" cy="6" r="5" opacity=".7"/><circle cx="36" cy="10" r="3" opacity=".5"/>
+    </g>
+  </svg>
+
+  <!-- app icon: a tilted balance, the heavier pan holds a coin -->
+  <div class="icon">
+    <svg width="240" height="240" viewBox="0 0 240 240" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M120 62v122M84 186h72" stroke="#f3eef7" stroke-width="13"/>
+      <path d="M48 104l144 -32" stroke="#f3eef7" stroke-width="13"/>
+      <circle cx="120" cy="62" r="12" fill="#f3eef7"/>
+      <path d="M48 104l-22 46M48 104l22 46M192 72l-22 46M192 72l22 46" stroke="#f3eef7" stroke-width="5"/>
+      <path d="M20 150h56a28 20 0 0 1 -56 0z M164 118h56a28 20 0 0 1 -56 0z" fill="#b77ff0" stroke="#b77ff0" stroke-width="4"/>
+      <circle cx="48" cy="132" r="16" fill="#f3eef7"/>
+      <path d="M42 126c2-6 13-6 13 1c0 5-7 5-7 10" stroke="#1a1520" stroke-width="4"/>
+      <circle cx="48" cy="142" r="2.5" fill="#1a1520"/>
+    </svg>
+  </div>
+
+  <div class="text">
+    <div class="kicker">POMYŚL JESZCZE RAZ.</div>
+    <h1>HEURYSTYKA</h1>
+    <div class="lead">Graj kupcem. <em>Zobacz, jak myślisz.</em></div>
+    <div class="desc">Gra w przeglądarce, która po cichu mierzy sześć błędów poznawczych: od zakotwiczenia po utopione koszty.</div>
+    <div class="chips">
+      <span class="chip">CRT i pewność siebie</span>
+      <span class="chip">kotwice</span>
+      <span class="chip">ramowanie</span>
+      <span class="chip">utopione koszty</span>
+    </div>
+  </div>
+
+  <div class="foot"><b>Go · przeglądarka · bez zależności</b><span class="sep">·</span>github.com/nadludyna/heurystyka</div>
+</body>
+</html>

@@ -2,11 +2,17 @@
 package main
 
 import (
+	"bufio"
+	"crypto/rand"
+	"encoding/binary"
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"time"
 
@@ -14,30 +20,44 @@ import (
 	"github.com/nadludyna/heurystyka/internal/game"
 )
 
-type server struct {
-	mu      sync.Mutex
-	dataDir string
-}
-
 func main() {
 	addr := envOr("ADDR", ":8080")
-	s := &server{dataDir: envOr("DATA_DIR", "data")}
-
-	mux := http.NewServeMux()
-	mux.Handle("GET /", http.FileServerFS(heurystyka.Web()))
-	mux.HandleFunc("GET /api/scenarios", s.scenarios)
-	mux.HandleFunc("POST /api/results", s.results)
-
-	log.Printf("Heurystyka: http://localhost%s", addr)
-	log.Fatal(http.ListenAndServe(addr, mux))
+	st, err := openStore(envOr("DATA_DIR", "data"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("Heurystyka: http://localhost%s (zapisanych gier: %d)", addr, len(st.snapshot()))
+	log.Fatal(http.ListenAndServe(addr, newServer(st, heurystyka.Web())))
 }
 
-func (s *server) scenarios(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, http.StatusOK, game.Scenarios)
+type server struct{ store *store }
+
+func newServer(st *store, web fs.FS) http.Handler {
+	s := &server{store: st}
+	mux := http.NewServeMux()
+	mux.Handle("GET /", http.FileServerFS(web))
+	mux.HandleFunc("GET /api/run", s.run)
+	mux.HandleFunc("POST /api/results", s.results)
+	mux.HandleFunc("GET /api/stats", s.stats)
+	return mux
+}
+
+// run starts a new game: a random seed and the steps it determines.
+func (s *server) run(w http.ResponseWriter, _ *http.Request) {
+	var b [8]byte
+	rand.Read(b[:])
+	writeJSON(w, http.StatusOK, game.NewRun(binary.LittleEndian.Uint64(b[:])))
+}
+
+type resultsResponse struct {
+	Profile game.Profile `json:"profile"`
+	Others  game.Average `json:"others"`
+	Players int          `json:"players"` // games the averages are based on
 }
 
 func (s *server) results(w http.ResponseWriter, r *http.Request) {
 	var req struct {
+		Seed    string        `json:"seed"`
 		Answers []game.Answer `json:"answers"`
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
@@ -45,28 +65,92 @@ func (s *server) results(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "nieprawidłowe dane"})
 		return
 	}
-	p := game.Compute(game.Scenarios, req.Answers)
-	if err := s.save(req.Answers, p); err != nil {
+	seed, err := game.ParseSeed(req.Seed)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	run := game.NewRun(seed)
+
+	before := s.store.snapshot()
+	p := game.Compute(run.Steps, req.Answers, game.References(before))
+	if p.Answered == 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "brak odpowiedzi"})
+		return
+	}
+	others := game.Aggregate(before)
+	rec := game.Record{Version: game.RecordVersion, Time: time.Now().UTC(), Seed: run.Seed,
+		Variants: run.Variants(), Answers: req.Answers, Profile: p}
+	if err := s.store.add(rec); err != nil {
 		log.Printf("save: %v", err) // the player still gets their profile
 	}
-	writeJSON(w, http.StatusOK, p)
+	writeJSON(w, http.StatusOK, resultsResponse{Profile: p, Others: others.Average, Players: others.Players})
 }
 
-// save appends one anonymous result per line to data/results.jsonl.
-func (s *server) save(answers []game.Answer, p game.Profile) error {
+func (s *server) stats(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, game.Aggregate(s.store.snapshot()))
+}
+
+// store keeps all finished games in memory and appends each new one to
+// data/results.jsonl, one JSON object per line.
+type store struct {
+	mu      sync.Mutex
+	path    string
+	records []game.Record
+}
+
+func openStore(dir string) (*store, error) {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return nil, err
+	}
+	s := &store{path: filepath.Join(dir, "results.jsonl")}
+	f, err := os.Open(s.path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return s, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 0, 64<<10), 1<<20)
+	skipped := 0
+	for sc.Scan() {
+		var r game.Record
+		if json.Unmarshal(sc.Bytes(), &r) != nil || r.Version != game.RecordVersion {
+			skipped++ // a broken line or an older format
+			continue
+		}
+		s.records = append(s.records, r)
+	}
+	if skipped > 0 {
+		log.Printf("pominięto %d wierszy w %s (stary format lub błąd)", skipped, s.path)
+	}
+	return s, sc.Err()
+}
+
+func (s *store) add(r game.Record) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if err := os.MkdirAll(s.dataDir, 0o755); err != nil {
-		return err
-	}
-	f, err := os.OpenFile(filepath.Join(s.dataDir, "results.jsonl"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	f, err := os.OpenFile(s.path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
 	if err != nil {
 		return err
 	}
-	defer f.Close()
-	return json.NewEncoder(f).Encode(map[string]any{
-		"time": time.Now().UTC(), "answers": answers, "profile": p,
-	})
+	if err := json.NewEncoder(f).Encode(r); err != nil {
+		f.Close()
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	s.records = append(s.records, r)
+	return nil
+}
+
+func (s *store) snapshot() []game.Record {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return slices.Clone(s.records)
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
