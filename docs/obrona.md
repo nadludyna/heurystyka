@@ -67,12 +67,17 @@ narzędzie do pokazania zjawisk w grupie i do rozmowy o nich.
 zmieniają skłonność do ryzyka (efekt pieniędzy kasyna, Thaler i Johnson, 1990)
 i zepsułyby pomiar awersji do straty.
 
+**Czy dźwięk nie wpływa na odpowiedzi?** Nie, bo po każdej odpowiedzi słychać
+ten sam neutralny stuk. Gra nigdy nie nagradza dźwiękiem jednego wyboru: brzęk
+monet po „Gram” zachęcałby do ryzyka i psuł pomiar awersji do straty.
+Melodia zależy tylko od numeru etapu.
+
 **Co ze zgodnością z RODO?** Nie zapisujemy IP, ciasteczek, nazw ani żadnego
 identyfikatora. Wiersz z wynikami nie pozwala ustalić, kto grał.
 
 **Co dalej?** Kotwice na 15. i 85. percentylu grupy kontrolnej, ramowanie w
 planie międzyosobowym (każdy gracz widzi tylko jedną wersję pary), eksport do
-CSV, dźwięk i pełna mapa podróży.
+CSV i pełna mapa podróży.
 
 ## Ciekawostka na koniec
 

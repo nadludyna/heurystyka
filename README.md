@@ -61,7 +61,7 @@ go test ./...
 ```
 cmd/heurystyka/   serwer HTTP (API, zapis wyników, pliki gry) + testy
 internal/game/    sytuacje, losowanie przebiegu, profil, statystyki + testy
-web/              gra i strona statystyk (HTML, CSS, JavaScript)
+web/              gra, dźwięk, rysunki scen i strona statystyk (HTML, CSS, JavaScript)
 docs/             metodologia, ściąga na obronę, obrazek projektu
 ```
 
@@ -70,13 +70,14 @@ docs/             metodologia, ściąga na obronę, obrazek projektu
 - [x] Szkielet: serwer w Go, 10 scenariuszy, liczenie profilu, ekran wyników
 - [x] Więcej scenariuszy (23) i losowa kolejność, losowe kotwice (wysoka, niska, kontrolna)
 - [x] Kalibracja wartości odniesienia na podstawie wyników grupy kontrolnej
-- [x] Oprawa graficzna: pasek podróży, ikona, obrazek projektu
+- [x] Oprawa graficzna: pasek podróży, ikona, obrazek projektu, rysunek do każdej sceny
+- [x] Dźwięk syntetyzowany w przeglądarce, neutralny wobec odpowiedzi
 - [x] Nowe efekty: nadmierna pewność siebie, efekt utopionych kosztów
 - [x] Zestawienie wyników wszystkich graczy
 - [ ] Kotwice na 15. i 85. percentylu grupy kontrolnej
 - [ ] Ramowanie w planie międzyosobowym (każdy gracz widzi jedną wersję pary)
 - [ ] Eksport wyników do CSV
-- [ ] Dźwięk i pełna mapa podróży
+- [ ] Pełna mapa podróży
 
 ## Licencja
 
