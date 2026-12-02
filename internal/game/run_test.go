@@ -1,0 +1,122 @@
+package game
+
+import (
+	"encoding/json"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func TestRunIsDeterministic(t *testing.T) {
+	a, b := NewRun(42), NewRun(42)
+	ja, _ := json.Marshal(a)
+	jb, _ := json.Marshal(b)
+	if string(ja) != string(jb) {
+		t.Fatal("same seed gave different runs")
+	}
+	if !slices.Equal(ids(NewRun(1).Steps), ids(NewRun(1).Steps)) {
+		t.Fatal("order not reproducible")
+	}
+}
+
+func TestRunsDiffer(t *testing.T) {
+	orders := map[string]bool{}
+	for seed := range uint64(20) {
+		orders[strings.Join(ids(NewRun(seed).Steps), ",")] = true
+	}
+	if len(orders) < 15 {
+		t.Errorf("only %d different orders out of 20 seeds", len(orders))
+	}
+}
+
+func TestRunContainsEveryScenarioOnce(t *testing.T) {
+	for seed := range uint64(200) {
+		r := NewRun(seed)
+		got := ids(r.Steps)
+		slices.Sort(got)
+		var want []string
+		for _, s := range Scenarios {
+			want = append(want, s.ID)
+		}
+		slices.Sort(want)
+		if !slices.Equal(got, want) {
+			t.Fatalf("seed %d: steps %v", seed, got)
+		}
+		if !wellSpread(r.Steps) {
+			t.Fatalf("seed %d: order not spread out", seed)
+		}
+	}
+}
+
+func TestEveryPlayerGetsEachAnchorVariantOnce(t *testing.T) {
+	seen := map[string]map[string]bool{} // id -> variants seen across seeds
+	for seed := range uint64(200) {
+		r := NewRun(seed)
+		count := map[string]int{}
+		for _, st := range r.Steps {
+			if st.Scenario.Kind != KindAnchor {
+				continue
+			}
+			count[st.Variant]++
+			if seen[st.ID] == nil {
+				seen[st.ID] = map[string]bool{}
+			}
+			seen[st.ID][st.Variant] = true
+			hasNumber := strings.Contains(st.Text, "więcej niż")
+			if (st.Variant == VariantControl) == hasNumber {
+				t.Fatalf("seed %d %s (%s): text %q", seed, st.ID, st.Variant, st.Text)
+			}
+		}
+		if count[VariantHigh] != 1 || count[VariantLow] != 1 || count[VariantControl] != 1 {
+			t.Fatalf("seed %d: variants %v", seed, count)
+		}
+	}
+	for id, vs := range seen {
+		if len(vs) != 3 {
+			t.Errorf("%s never got some variant: %v", id, vs)
+		}
+	}
+}
+
+func TestPoolOrderIsSpreadOut(t *testing.T) {
+	if !wellSpread(StepsFor(nil)) {
+		t.Error("fallback order in Scenarios is not spread out")
+	}
+}
+
+func TestAnswerKeyNotSentToClient(t *testing.T) {
+	b, err := json.Marshal(NewRun(7))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range []string{"Kind", "kind", "Correct", "correct", "Intuitive", "Reference",
+		"Pair", "Frame", "Win", "Variant", "variant", "Anchor", "anchor", "Scenario"} {
+		if strings.Contains(string(b), `"`+field+`"`) {
+			t.Errorf("answer key field %q leaked into JSON", field)
+		}
+	}
+	for _, s := range Scenarios {
+		if strings.Contains(string(b), `"`+s.Kind+`"`) {
+			t.Errorf("kind %q leaked into JSON", s.Kind)
+		}
+	}
+}
+
+func TestParseSeed(t *testing.T) {
+	if n, err := ParseSeed("18446744073709551615"); err != nil || n != 1<<64-1 {
+		t.Errorf("max seed: %v %v", n, err)
+	}
+	for _, s := range []string{"", "-1", "abc", "1.5"} {
+		if _, err := ParseSeed(s); err == nil {
+			t.Errorf("ParseSeed(%q) accepted", s)
+		}
+	}
+}
+
+func ids(steps []Step) []string {
+	out := make([]string, len(steps))
+	for i, s := range steps {
+		out[i] = s.ID
+	}
+	return out
+}
