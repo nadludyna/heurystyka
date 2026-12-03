@@ -42,14 +42,13 @@
     <section id="intro" class="card">
       <div class="pic" id="intro-art"></div>
       <h2>Jesteś wędrownym kupcem</h2>
-      <p class="lead">Wieziesz towar na jarmark. Po drodze czeka 16 przystanków: tu zagadka,
-        tam trudny wybór, gdzie indziej coś do wyceny.</p>
-      <p class="lead secret">Uważaj, bo ta droga lubi wyprowadzać kupców w&nbsp;pole. Na jarmarku
-        policzymy, ile razy jej się udało.</p>
-      <p class="fine">Zagadki mają jedną dobrą odpowiedź, w&nbsp;pozostałych liczy się twoje zdanie.
-        Całość zajmie kilka minut, a&nbsp;odpowiedzi zostają na tym komputerze, bez imienia.</p>
+      <p class="lead">Wieziesz towar na jarmark. Po drodze zatrzymasz się 16&nbsp;razy: ktoś zada ci
+        zagadkę, ktoś poprosi o&nbsp;radę, a&nbsp;ktoś będzie chciał coś sprzedać.</p>
+      <p class="lead secret">Starzy kupcy mówią, że ta droga lubi wyprowadzać w&nbsp;pole. Na jarmarku
+        policzymy, ile razy udało jej się z&nbsp;tobą.</p>
+      <p class="fine">Zajmie to kilka minut. Odpowiedzi zostają na tym komputerze, bez imienia.</p>
       <div class="actions">
-        <button id="start" class="btn primary" type="button">Wyrusz w drogę</button>
+        <button id="start" class="btn primary" type="button">Ruszam w drogę</button>
       </div>
       <p class="fine" id="games" hidden></p>
     </section>
@@ -64,7 +63,7 @@
       <div class="body">
         <div class="pic" id="scene-art"></div>
         <h2 id="title" tabindex="-1"></h2>
-        <p class="text" id="text"></p>
+        <div class="text" id="text"></div>
       </div>
       <p class="ask" id="ask"></p>
       <form class="numeric" id="numeric" hidden autocomplete="off" novalidate>
@@ -80,14 +79,13 @@
 
     <section id="turn" class="card" hidden>
       <div class="pic" id="turn-art"></div>
-      <h2>Jarmark!</h2>
-      <p class="lead">Towar dowieziony, więc pora na prawdę o&nbsp;tej drodze. Każdy przystanek
-        był pułapką na skrót myślowy, czyli heurystykę: szybką odpowiedź, która zwykle
-        wystarcza, a&nbsp;czasem wyprowadza w&nbsp;pole.</p>
-      <p class="lead secret">Do domu wracasz tą samą drogą. Na każdym przystanku zobaczysz, czy
-        pułapka zadziałała.</p>
+      <h2>Jarmark</h2>
+      <p class="lead">Towar dowieziony. Przy studni dosiada się do ciebie stary kupiec i&nbsp;zdradza
+        sekret tej drogi: każdy przystanek był pułapką na skrót myślowy, czyli heurystykę.
+        To szybka odpowiedź, która zwykle wystarcza, a&nbsp;czasem wyprowadza w&nbsp;pole.</p>
+      <p class="lead secret">Radzi ci wracać tą samą drogą. Zobaczysz wtedy, gdzie pułapka zadziałała.</p>
       <div class="actions">
-        <button id="homeward" class="btn primary" type="button">Wracam do domu</button>
+        <button id="homeward" class="btn primary" type="button">Wracam</button>
       </div>
     </section>
 
@@ -107,14 +105,8 @@
       <div class="pic" id="result-art"></div>
       <p class="kicker">Znów w domu</p>
       <h2 id="result-title" tabindex="-1"></h2>
-      <div class="nick" id="nick">
-        <div class="label">Twój przydomek na dziś</div>
-        <div class="name" id="nick-name"></div>
-        <p id="nick-text"></p>
-      </div>
       <h3 class="over">Cztery pułapki tej drogi</h3>
       <div class="traps" id="traps"></div>
-      <p class="fine">To obraz jednej podróży, a&nbsp;nie ocena człowieka: kilkanaście pytań mówi tylko, jak odpowiadasz dziś.</p>
     </section>
   </main>
 

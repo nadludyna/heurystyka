@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"strconv"
 )
 
@@ -23,7 +24,7 @@ type Step struct {
 }
 
 // Run is the journey of one player: scenarios in a random order with randomly
-// assigned anchor variants. It is fully determined by the seed, so the server
+// assigned anchor variants, each opened by a sentence of the road. It is fully determined by the seed, so the server
 // does not need to keep any session state.
 type Run struct {
 	Seed  string `json:"seed"`
@@ -59,11 +60,27 @@ func NewRun(seed uint64) Run {
 		copy(order, steps)
 		rng.Shuffle(len(order), func(i, j int) { order[i], order[j] = order[j], order[i] })
 		if wellSpread(order) {
-			return Run{Seed: strconv.FormatUint(seed, 10), Steps: order}
+			return Run{Seed: strconv.FormatUint(seed, 10), Steps: bridged(order, rng)}
 		}
 	}
 	// Practically unreachable; the pool order is spread out by hand.
-	return Run{Seed: strconv.FormatUint(seed, 10), Steps: steps}
+	return Run{Seed: strconv.FormatUint(seed, 10), Steps: bridged(steps, rng)}
+}
+
+// bridged opens every stop with a sentence of the road, so the stops read as
+// one journey whatever their order: the first leaves town, each later one
+// gets a bridge of its own.
+func bridged(steps []Step, rng *rand.Rand) []Step {
+	bridges := slices.Clone(Bridges)
+	rng.Shuffle(len(bridges), func(i, j int) { bridges[i], bridges[j] = bridges[j], bridges[i] })
+	for i := range steps {
+		lead := Opening
+		if i > 0 {
+			lead = bridges[(i-1)%len(bridges)]
+		}
+		steps[i].Text = lead + " " + steps[i].Text
+	}
+	return steps
 }
 
 // ParseSeed reads a seed sent back by the browser.

@@ -15,8 +15,8 @@ dowiaduje się, czym były przystanki i w które pułapki wpadł.
    wybierasz. Najlepiej działa, gdy ktoś z komisji odpowie „10” w pytaniu o
    miecz i pochwę.
 3. Pokaż koniec gry: jarmark z sekretem drogi, drogę powrotną (na każdym
-   przystanku werdykt i wyjaśnienie), a w domu rachunek „N razy na 11”,
-   przydomek i cztery pułapki z nazwami.
+   przystanku werdykt i wyjaśnienie), a w domu rachunek „N razy na 11”
+   i cztery pułapki z nazwami.
 4. Otwórz „Wyniki graczy” (`/stats.html`): zagadki, ramowanie, utopione
    koszty i mediany wycen po wysokiej, niskiej i bez liczby (od 5 gier).
 5. Pokaż w DevTools odpowiedź `/api/run`: przeglądarka nie dostaje ani klucza
@@ -40,7 +40,7 @@ Linux: okno aplikacji Chromium)
    ▼
 serwer w Go (biblioteka standardowa; w tym samym programie co okno)
    ├─ internal/game/scenarios.go  pula sytuacji i klucz odpowiedzi
-   ├─ internal/game/run.go        losowanie kolejności i wariantów kotwic z ziarna
+   ├─ internal/game/run.go        losowanie kolejności, zdań o drodze i wariantów kotwic z ziarna
    ├─ internal/game/profile.go    przegląd odpowiedzi i podsumowanie
    └─ internal/game/stats.go      zestawienie wszystkich gier
    ▼
@@ -78,10 +78,9 @@ metodologia (rozdział „Co wycięliśmy i dlaczego”).
 grupę: widać ją, porównując wyceny po wysokiej i niskiej liczbie u wielu osób.
 Z trzech wycen jednej osoby nie da się jej rzetelnie policzyć.
 
-**Czy rysunki nie podpowiadają?** Rysunek pokazuje tylko to, co stoi w treści:
-dane zagadki bez rozwiązania, przedmiot z pustą metką, obie strony wyboru z tą
-samą wagą. Trzy rysunki, które w wersji 1.1 podpowiadały, są narysowane od
-nowa.
+**Czy rysunki nie podpowiadają?** Rysunek to jeden znany piktogram rzeczy
+z treści (miecz, owca, statek), bez liczb i bez rozwiązania. Dwa przystanki
+jednej pary ramowania mają różne znaki.
 
 **Dlaczego gra na początku nie mówi, co sprawdza?** Bo gracz uprzedzony o
 ramowaniu albo kotwicy odpowiadałby inaczej. Ekran startowy mówi, co się
@@ -99,8 +98,7 @@ ocena człowieka.
 pamiętał już pytań. W drodze powrotnej wyjaśnienie stoi przy przystanku,
 którego dotyczy, z jego rysunkiem i odpowiedzią gracza.
 
-**Skąd przydomek i rachunek „N razy na 11”?** Przydomek to żart: dostaje go
-pułapka, w którą gracz wpadał najczęściej. Rachunek to liczba pułapek, które
+**Skąd rachunek „N razy na 11”?** Rachunek to liczba pułapek, które
 zadziałały w tej jednej grze (wyceny się nie liczą), bez normy i bez
 porównania z innymi. Każdą z nich gracz widział wcześniej w drodze powrotnej.
 

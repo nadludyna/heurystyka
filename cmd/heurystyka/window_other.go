@@ -64,7 +64,7 @@ func appArgs(url, profile string) []string {
 	return []string{
 		"--app=" + url,
 		"--user-data-dir=" + profile,
-		"--window-size=640,560",
+		"--window-size=760,660",
 		"--no-first-run",
 		"--no-default-browser-check",
 		"--disable-sync",

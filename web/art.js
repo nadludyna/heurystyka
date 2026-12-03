@@ -1,25 +1,25 @@
 "use strict";
 
-// One line drawing per scene. Each shows what the question is about, so it
-// helps to read the situation; none of them shows the way to an answer.
-// - riddles (CRT): the givens only, never the solution or the first thought;
-// - prices (anchoring): the thing with an empty price tag, never the anchor;
-// - framing pairs: only the setting, no outcomes, and the two scenes of a
-//   pair look unrelated, so the player does not recognise the second one;
-// - sunk costs: what was paid against what is on offer, both sides drawn
-//   with the same weight.
-// viewBox 0 0 160 100. Classes: (default) ink line, .a accent line, .f accent
-// fill, .h card-coloured fill (covers what is behind), .t thin, .d dashed,
-// .w wide; text: .big, .s small and dim, .a accent.
+// One drawing per scene: a single familiar pictogram of the thing the stop is
+// about. The text tells the story; the drawing only gives the eye something
+// to hold. None of them shows a number, a solution, the first thought or an
+// anchor, and the two scenes of a framing pair show unrelated things.
+// The pictograms are Material Design Icons by Pictogrammers (Apache 2.0,
+// https://pictogrammers.com/library/mdi/); the wagon is drawn for this game.
+// viewBox 0 0 160 100; a pictogram is 24 units wide, shown four times larger.
 
-// A price tag on a string: the question "how much?".
-const priceTag = (x, y) => `
-    <path class="t" d="M${x - 24} ${y - 12}Q${x - 20} ${y - 2} ${x - 16} ${y + 5}"/>
-    <path class="h" d="M${x - 14} ${y - 6}H${x + 16}V${y + 16}H${x - 14}L${x - 22} ${y + 5}Z"/>
-    <path class="a" d="M${x - 14} ${y - 6}H${x + 16}V${y + 16}H${x - 14}L${x - 22} ${y + 5}Z"/>
-    <circle class="a t" cx="${x - 16}" cy="${y + 5}" r="1.4"/>
-    <text class="big a" x="${x + 3}" y="${y + 10}" text-anchor="middle">?</text>`;
+const glyph = (d) => `<path class="g" transform="translate(32 2) scale(4)" d="${d}"/>`;
 
+// The horse of the wagon, 33 × 31 in its own units, heading right.
+const HORSE = `
+  <path d="M60.4 19C57.6 20 57 24 57.9 28"/>
+  <path d="M62.2 23.4V35.3M65.6 24.6V35.3M75.4 24.5V35.3M78.8 24V35.3"/>
+  <path class="solid" d="M60.5 18.5C63 16.5 70 16.8 75 16.5C77.5 15 79.5 11 81 7.5L81.6 4.6L83 7C84.5 8 87.5 11.5 88.6 13.6C89 14.6 88.2 15.6 87 15.4C85.5 15 84.5 14 83.6 13.4C83 16 82.8 19 81.5 21.5C80.5 23.5 78 24.5 76 24.5L66 24.8C63 25 60.5 23.5 60 21C59.8 20 60 19 60.5 18.5Z"/>
+  <path class="mane" d="M76.4 15.4C78.1 13.4 79.5 10.6 80.6 8"/>
+  <path class="thin" d="M79.3 15.6C80.5 17.5 81 19.5 80.8 21.6"/>
+  <circle class="dot" cx="84.6" cy="10.6" r=".55"/>`;
+
+// The same horse standing with its hind hooves at (x, y), s times larger.
 // The merchant's wagon, horse and driver: the same drawing on the road and on
 // the start screen. 92 × 36, the ground at y = 35.5, heading right.
 const RIG = `
@@ -35,181 +35,46 @@ const RIG = `
   <path d="M40 8.7Q44.5 7.5 49 8.7"/>
   <path class="solid" d="M7 23H48.5L50.5 21.2V28H7Z"/>
   <path d="M50.5 26L79.5 21.4"/>
-  <path d="M60.4 19C57.6 20 57 24 57.9 28"/>
-  <path d="M62.2 23.4L61.2 29.6L62.3 35.3M65.2 24.6L66.3 30L64.9 35.3M75.8 24.5L74.9 30L75.6 35.3M78.6 24L79.1 30L78.4 35.3"/>
-  <path class="solid" d="M60.5 18.5C63 16.5 70 16.8 75 16.5C77.5 15 79.5 11 81 7.5L81.6 4.6L83 7C84.5 8 87.5 11.5 88.6 13.6C89 14.6 88.2 15.6 87 15.4C85.5 15 84.5 14 83.6 13.4C83 16 82.8 19 81.5 21.5C80.5 23.5 78 24.5 76 24.5L66 24.8C63 25 60.5 23.5 60 21C59.8 20 60 19 60.5 18.5Z"/>
-  <path class="mane" d="M76.4 15.4C78.1 13.4 79.5 10.6 80.6 8"/>
-  <path class="thin" d="M79.3 15.6C80.5 17.5 81 19.5 80.8 21.6"/>
-  <circle class="dot" cx="84.6" cy="10.6" r=".55"/>
-  <g class="wheel"><circle cx="16" cy="29" r="6.5"/><path class="spokes" d="M16 22.5V35.5M10.37 25.75L21.63 32.25M10.37 32.25L21.63 25.75"/><circle class="hub" cx="16" cy="29" r="1.7"/></g>
+${HORSE}  <g class="wheel"><circle cx="16" cy="29" r="6.5"/><path class="spokes" d="M16 22.5V35.5M10.37 25.75L21.63 32.25M10.37 32.25L21.63 25.75"/><circle class="hub" cx="16" cy="29" r="1.7"/></g>
   <g class="wheel"><circle cx="38" cy="29" r="6.5"/><path class="spokes" d="M38 22.5V35.5M32.37 25.75L43.63 32.25M32.37 32.25L43.63 25.75"/><circle class="hub" cx="38" cy="29" r="1.7"/></g>`;
 
 const ART = {
-  // --- riddles (CRT) ---
-  kowal: `
-    <g transform="translate(-8 0)">
-    <path d="M38 26H106L118 32L106 38H38Z"/>
-    <path class="t" d="M42 32H104"/>
-    <path class="w" d="M35 21V43"/>
-    <path d="M20 32H31"/><circle cx="16" cy="32" r="3.5"/>
-    <text class="s" x="76" y="52" text-anchor="middle">miecz</text>
-    <path class="a" d="M38 62H108L118 68L108 74H38Z"/>
-    <path class="a w" d="M35 57V79"/>
-    <text class="s" x="76" y="90" text-anchor="middle">pochwa</text>
-    <path class="t" d="M126 26Q132 26 132 32V44Q132 50 138 50Q132 50 132 56V68Q132 74 126 74"/>
-    <text class="big" x="141" y="50">110</text>
-    <text class="s" x="141" y="60">razem</text>
-    </g>`,
-  podkowy: `
-    ${[18, 36, 54, 72, 90].map((x, k) => `<g transform="translate(${x} 42) rotate(${(k % 2 ? 8 : -8)})"><path class="a w" d="M-6 -9V0A6 6 0 0 0 6 0V-9"/><g class="n"><circle cx="-6" cy="-5" r="1"/><circle cx="6" cy="-5" r="1"/><circle cx="-5" cy="2" r="1"/><circle cx="5" cy="2" r="1"/></g></g>`).join("")}
-    <text class="s" x="54" y="68" text-anchor="middle">5 kowali, 5 podków</text>
-    <path d="M118 22H146M118 76H146"/>
-    <path d="M121 22Q121 42 132 49Q143 42 143 22M121 76Q121 56 132 49Q143 56 143 76"/>
-    <path class="f" d="M124 74Q132 62 140 74Z"/>
-    <path class="a t" d="M132 50V64"/>
-    <text class="big" x="132" y="94" text-anchor="middle">5 min</text>`,
-  wyscig: `
-    <path d="M22 86V58H54V86M54 86V42H90V86M90 86V66H122V86"/>
-    <text class="big" x="38" y="76" text-anchor="middle">2</text>
-    <text class="big" x="72" y="64" text-anchor="middle">1</text>
-    <text class="big" x="106" y="80" text-anchor="middle">3</text>
-    <path class="t" d="M10 86H150"/>
-    <path d="M138 86V18"/>
-    <path d="M138 18H158V32H138"/>
-    <path class="f" d="M138 18h5v5h-5ZM148 18h5v5h-5ZM143 23h5v5h-5ZM153 23h5v5h-5ZM138 28h5v4h-5ZM148 28h5v4h-5Z"/>`,
-  mech: `
-    <ellipse class="f o" cx="80" cy="54" rx="56" ry="24"/>
-    <ellipse class="a" cx="80" cy="54" rx="56" ry="24"/>
-    <path class="a t" d="M48 48q4 -3 8 0M70 62q4 -3 8 0M96 46q4 -3 8 0M112 60q4 -3 8 0M60 58q4 -3 8 0M86 54q4 -3 8 0"/>
-    <text class="big" x="80" y="94" text-anchor="middle">dzień 48: cały staw</text>
-    <text class="s" x="80" y="20" text-anchor="middle">co dzień ×2</text>`,
-  owce: `
-    ${[0, 1, 2].map((r) => [0, 1, 2, 3, 4].map((c) => `
-    <g transform="translate(${20 + c * 21} ${28 + r * 22})"><ellipse rx="7" ry="5"/><circle class="f" cx="7" cy="-2" r="2.6"/><path class="t" d="M-4 5v4M3 5v4"/></g>`).join("")).join("")}
-    <text class="big" x="140" y="54" text-anchor="middle">15</text>
-    <text class="s" x="140" y="64" text-anchor="middle">owiec</text>`,
-  dol: `
-    <text class="big" x="56" y="36" text-anchor="middle">3 × 3 × 3</text>
-    <path d="M20 54H92"/>
-    <path class="t" d="M20 47V61M44 50V58M68 50V58M92 47V61"/>
-    <text class="s" x="56" y="74" text-anchor="middle">łokcie</text>
-    <path d="M120 10l14 5M127 12L115 60"/>
-    <path class="f" d="M105 57l19 5l-6 24q-11 3 -19 -6Z"/>`,
-  // --- prices (anchoring) ---
-  dywan: `
-    <path d="M14 82L28 58H104L94 82Z"/>
-    <path class="a t" d="M40 70l10 -7l10 7l-10 7ZM64 70l10 -7l10 7l-10 7Z"/>
-    <path class="t" d="M14 82l-4 4M19 74l-4 4M24 66l-4 4"/>
-    <ellipse class="h" cx="108" cy="70" rx="9" ry="13"/>
-    <ellipse cx="108" cy="70" rx="9" ry="13"/>
-    <ellipse class="a" cx="108" cy="70" rx="3.5" ry="5"/>
-    ${priceTag(122, 24)}`,
-  kon: `
-    <path d="M40 90Q36 62 44 36Q52 22 68 24L80 32Q90 46 96 62Q96 70 88 72Q80 73 74 65L68 58Q64 74 68 90Z"/>
-    <path class="a" d="M44 36Q34 50 36 68M48 32Q40 44 42 58"/>
-    <path d="M62 25l3 -11l6 13"/>
-    <circle class="f" cx="70" cy="40" r="2.6"/>
-    ${priceTag(118, 30)}`,
-  pierscien: `
-    <ellipse class="w" cx="62" cy="64" rx="26" ry="12"/>
-    <path class="f" d="M51 51L57 38H67L73 51L62 59Z"/>
-    <path class="t" d="M22 90Q62 78 102 90"/>
-    ${priceTag(116, 30)}`,
-  // --- framing (setting only; the two scenes of a pair look unrelated) ---
-  zaraza: `
-    <path d="M14 88V58L32 44L50 58V88M24 88V72H40V88"/>
-    <path d="M56 88V64L70 52L84 64V88"/>
-    <path class="a" d="M28 60h8M32 56v8"/>
-    <path class="t" d="M6 88H90"/>
-    <path d="M104 44h12v8l8 14v20h-28v-20l8 -14Z"/>
-    <path class="f o" d="M97 72h26v14h-26Z"/>
-    <path d="M132 40h10v8l6 12v26h-22v-26l6 -12Z"/>
-    <path class="f" d="M127 66h20v20h-20Z"/>`,
-  glod: `
-    <path d="M26 88Q18 70 32 56L28 46H56L52 56Q66 70 58 88Z"/>
-    <path class="a" d="M30 52H54"/>
-    <path class="t" d="M34 74q8 4 16 0"/>
-    <path class="t" d="M14 88H146"/>
-    <path d="M86 70h54q0 18 -27 18q-27 0 -27 -18Z"/>
-    <path class="a t" d="M98 60q-3 -6 0 -12M112 58q-3 -6 0 -12M126 60q-3 -6 0 -12"/>`,
-  dar: `
-    <path d="M28 46q-22 16 -12 34q8 8 26 8q18 0 26 -8q10 -18 -12 -34Z"/>
-    <path class="a" d="M28 46h28M30 46l-5 -8M54 46l5 -8"/>
-    <text class="big" x="42" y="74" text-anchor="middle">1000</text>
-    <text class="big a" x="84" y="70" text-anchor="middle">+</text>
-    <path class="h" d="M104 52h40v34h-40Z"/>
-    <path d="M104 52h40v34h-40ZM100 44h48v8h-48ZM124 44v42"/>
-    <path class="a" d="M124 44q-12 -14 -18 -4q4 6 18 4q12 -14 18 -4q-4 6 -18 4"/>`,
-  podatek: `
-    <path d="M86 16h54q-5 32 0 64h-54q5 -32 0 -64Z"/>
-    <path class="t" d="M96 30h34M96 40h30M96 50h34M96 60h20"/>
-    <circle class="f" cx="130" cy="72" r="8"/>
-    <path class="a t" d="M127 79l-3 10M133 79l3 10"/>
-    <text class="big" x="42" y="50" text-anchor="middle">2000</text>
-    <text class="s" x="42" y="62" text-anchor="middle">od cechu</text>`,
+  // --- riddles ---
+  kowal: `${glyph("M6.92 5H5l9 9l1-.94m4.96 6.06l-.84.84a.996.996 0 0 1-1.41 0l-3.12-3.12l-2.68 2.66l-1.41-1.41l1.42-1.42L3 7.75V3h4.75l8.92 8.92l1.42-1.42l1.41 1.41l-2.67 2.67l3.12 3.12c.4.4.4 1.03.01 1.42")}`,
+  podkowy: `${glyph("M19 4h1V1h-4v3s2 4 2 8s-2 7-6 7s-6-3-6-7s2-8 2-8V1H4v3h1S2 8 2 14c0 5 5 9 10 9s10-4 10-9c0-6-3-10-3-10M4 13c-.6 0-1-.4-1-1s.4-1 1-1s1 .4 1 1s-.4 1-1 1m2 6c-.6 0-1-.4-1-1s.4-1 1-1s1 .4 1 1s-.4 1-1 1m6 3c-.6 0-1-.4-1-1s.4-1 1-1s1 .4 1 1s-.4 1-1 1m6-3c-.6 0-1-.4-1-1s.4-1 1-1s1 .4 1 1s-.4 1-1 1m2-6c-.6 0-1-.4-1-1s.4-1 1-1s1 .4 1 1s-.4 1-1 1")}`,
+  wyscig: `${glyph("M14.4 6H20v10h-7l-.4-2H7v7H5V4h9zm-.4 8h2v-2h2v-2h-2V8h-2v2l-1-2V6h-2v2H9V6H7v2h2v2H7v2h2v-2h2v2h2v-2l1 2zm-3-4V8h2v2zm3 0h2v2h-2z")}`,
+  mech: `${glyph("M20 12h2v2h-2c-1.38 0-2.74-.35-4-1c-2.5 1.3-5.5 1.3-8 0c-1.26.65-2.63 1-4 1H2v-2h2c1.39 0 2.78-.47 4-1.33c2.44 1.71 5.56 1.71 8 0c1.22.86 2.61 1.33 4 1.33m0-6h2v2h-2c-1.38 0-2.74-.35-4-1c-2.5 1.3-5.5 1.3-8 0c-1.26.65-2.63 1-4 1H2V6h2c1.39 0 2.78-.47 4-1.33c2.44 1.71 5.56 1.71 8 0C17.22 5.53 18.61 6 20 6m0 12h2v2h-2c-1.38 0-2.74-.35-4-1c-2.5 1.3-5.5 1.3-8 0c-1.26.65-2.63 1-4 1H2v-2h2c1.39 0 2.78-.47 4-1.33c2.44 1.71 5.56 1.71 8 0c1.22.86 2.61 1.33 4 1.33")}`,
+  owce: `${glyph("M20 8.5a2.5 2.5 0 0 1-2.5 2.5c-1.08 0-2-.69-2.34-1.64c-.44.39-1.02.64-1.66.64c-.56 0-1.08-.19-1.5-.5c-.42.31-.93.5-1.5.5c-.64 0-1.22-.25-1.66-.64C8.5 10.31 7.58 11 6.5 11A2.5 2.5 0 0 1 4 8.5c0-1.24.91-2.27 2.1-2.46c-.06-.17-.1-.35-.1-.54A1.5 1.5 0 0 1 7.5 4c.2 0 .39.04.56.11C8.23 3.47 8.81 3 9.5 3c.25 0 .5.07.68.17C10.5 2.5 11.19 2 12 2s1.5.5 1.82 1.17c.18-.1.43-.17.68-.17c.69 0 1.27.47 1.44 1.11c.17-.07.36-.11.56-.11A1.5 1.5 0 0 1 18 5.5c0 .19-.04.37-.1.54c1.19.19 2.1 1.22 2.1 2.46M10 12a1 1 0 0 0-1 1a1 1 0 0 0 1 1a1 1 0 0 0 1-1a1 1 0 0 0-1-1m4 0a1 1 0 0 0-1 1a1 1 0 0 0 1 1a1 1 0 0 0 1-1a1 1 0 0 0-1-1m6.23-1.34c-.64.81-1.62 1.34-2.73 1.34c-.45 0-.88-.1-1.29-.27c-.01 2.55-.38 5.63-1.76 7.22c-.52.59-1.15.91-1.95 1.01V18h-1v1.96c-.8-.1-1.43-.41-1.95-1.01c-1.39-1.6-1.76-4.66-1.77-7.21c-.4.16-.83.26-1.28.26c-1.11 0-2.09-.53-2.73-1.34C2.88 11.55 2 12 2 12s1 2 3 2c.36 0 .64-.04.88-.09C6.22 17.73 7.58 22 12 22s5.78-4.27 6.12-8.09c.24.05.52.09.88.09c2 0 3-2 3-2s-.88-.45-1.77-1.34")}`,
+  dol: `${glyph("m15.1 1.81l-2.83 2.83c-.77.78-.77 2.05 0 2.83l1.41 1.41l-4.55 4.55l-2.82-2.83L4.89 12c-4.95 5-1.39 8.5-1.39 8.5S7 24 12 19.09l1.41-1.41l-2.8-2.8l4.54-4.54l1.39 1.39c.78.77 2.05.77 2.83 0L22.2 8.9zm2.83 8.47L16.55 8.9l-1.44-1.44l-1.4-1.4l1.41-1.41l4.23 4.23z")}`,
+  // --- prices ---
+  dywan: `${glyph("M12 14c-1.1 0-2-.89-2-2s.9-2 2-2s2 .9 2 2s-.89 2-2 2m11 5H1v-2h3v-2H1v-2h3v-2H1V9h3V7H1V5h22v2h-3v2h3v2h-3v2h3v2h-3v2h3zm-11-3.08c.62.7 1.66.89 2.5.41s1.19-1.49.9-2.37c.91-.18 1.6-.99 1.6-1.96s-.69-1.78-1.6-1.96c.29-.88-.06-1.89-.9-2.37s-1.88-.29-2.5.41a1.995 1.995 0 0 0-3.39 1.96C7.69 10.22 7 11.03 7 12s.69 1.78 1.61 1.96A1.995 1.995 0 0 0 12 15.92")}`,
+  kon: `${glyph("M22 6v3.5l-1.5.5l-1.54-2.46c-.13-.21-.46-.12-.46.13v3.58c0 .98-.39 1.86-1 2.53V21H15v-6h-.25c-.21 0-.42-.03-.62-.06l-4.44-.74l-1.12 2.01l.96 4.79H7l-1-4.75c-.03-.3 0-.6.16-.86l1.02-1.81a3.27 3.27 0 0 1-1.68-2.77c-.04.15-.06.37-.03.69c.03.44.14 1.09.07 1.81c-.04.72-.37 1.46-.79 1.95c-.43.49-.9.83-1.4 1.09l-.7-.7c.19-.47.38-.89.42-1.28c.06-.37-.01-.67-.12-.94l-.53-1.13c-.21-.51-.47-1.25-.42-2.12c.03-.85.5-1.96 1.39-2.57c.9-.61 1.87-.69 2.66-.53c.5.1 1.01.34 1.45.68c.37-.17.8-.26 1.25-.26h5.75V7c0-2.21 1.79-4 4-4H22l-.89 1.34c.54.36.89.97.89 1.66")}`,
+  pierscien: `${glyph("M12 10L8 4.4L9.6 2h4.8L16 4.4zm3.5-3.2l-1.2 1.7c2.2.9 3.7 3 3.7 5.5a6 6 0 0 1-6 6a6 6 0 0 1-6-6c0-2.5 1.5-4.6 3.7-5.5L8.5 6.8C5.8 8.1 4 10.8 4 14a8 8 0 0 0 8 8a8 8 0 0 0 8-8c0-3.2-1.8-5.9-4.5-7.2")}`,
+  // --- framing pairs ---
+  zaraza: `${glyph("M19.82 14A1.746 1.746 0 0 0 23 13a1.746 1.746 0 0 0-3.18-1H19c0-1.57-.5-3-1.4-4.19l1.34-1.34c.56.1 1.13-.06 1.56-.47c.67-.69.67-1.8 0-2.5c-.69-.67-1.8-.67-2.5 0c-.41.43-.57 1-.47 1.56L16.19 6.4c-.92-.69-2-1.15-3.19-1.32v-1.4A1.746 1.746 0 0 0 12 .5a1.746 1.746 0 0 0-1 3.18v1.4c-.9.13-1.74.42-2.5.86L7.39 4.35c.19-.52.14-1.12-.2-1.6a1.75 1.75 0 0 0-2.44-.43c-.79.55-.99 1.64-.43 2.43c.34.49.88.75 1.43.75l1.18 1.68c-.43.43-.77.91-1.06 1.44A1.76 1.76 0 0 0 4 9c-.67.7-.67 1.8 0 2.5c.29.27.64.43 1 .5c0 .54.07 1.06.18 1.56l-1.31.35c-.42-.35-1-.5-1.58-.35a1.75 1.75 0 1 0 .92 3.38c.57-.16 1-.58 1.18-1.1l1.51-.41c.45.79 1.05 1.49 1.75 2.07l-1.1 2c-.55.08-1.05.39-1.34.92a1.749 1.749 0 1 0 3.08 1.66c.28-.52.27-1.12.02-1.61l1.07-1.97c.81.32 1.69.5 2.62.5h.18c-.13.26-.18.56-.18.88c.08.97.92 1.69 1.88 1.62s1.69-.92 1.62-1.88c-.04-.5-.29-.94-.65-1.23c.47-.21.92-.48 1.34-.79l2.34 2.34c-.1.56.06 1.13.47 1.56c.7.67 1.8.67 2.5 0s.67-1.8 0-2.5c-.43-.41-1-.57-1.56-.47l-2.34-2.34c.49-.65.87-1.39 1.11-2.19zm-9.32-2c-.83 0-1.5-.67-1.5-1.5S9.67 9 10.5 9s1.5.67 1.5 1.5s-.67 1.5-1.5 1.5m3.5 3c-.55 0-1-.45-1-1s.45-1 1-1s1 .45 1 1s-.45 1-1 1")}`,
+  glod: `${glyph("m14 6l-3.75 5l2.85 3.8l-1.6 1.2C9.81 13.75 7 10 7 10l-6 8h22z")}`,
+  dar: `${glyph("M9.06 1.93C7.17 1.92 5.33 3.74 6.17 6H3a2 2 0 0 0-2 2v2a1 1 0 0 0 1 1h9V8h2v3h9a1 1 0 0 0 1-1V8a2 2 0 0 0-2-2h-3.17C19 2.73 14.6.42 12.57 3.24L12 4l-.57-.78c-.63-.89-1.5-1.28-2.37-1.29M9 4c.89 0 1.34 1.08.71 1.71S8 5.89 8 5a1 1 0 0 1 1-1m6 0c.89 0 1.34 1.08.71 1.71S14 5.89 14 5a1 1 0 0 1 1-1M2 12v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-8h-9v8h-2v-8z")}`,
+  podatek: `${glyph("M16 12c2.76 0 5-2.24 5-5s-2.24-5-5-5s-5 2.24-5 5s2.24 5 5 5m5.45 5.6c-.39-.4-.88-.6-1.45-.6h-7l-2.08-.73l.33-.94L13 16h2.8c.35 0 .63-.14.86-.37s.34-.51.34-.82c0-.54-.26-.91-.78-1.12L8.95 11H7v9l7 2l8.03-3c.01-.53-.19-1-.58-1.4M5 11H.984v11H5z")}`,
   // --- sunk costs ---
-  karawany: `
-    <path d="M80 94V10"/>
-    <path class="h" d="M10 14H76V40H10L2 27Z"/>
-    <path d="M10 14H76V40H10L2 27Z"/>
-    <text x="42" y="25" text-anchor="middle">Złotogród</text>
-    <text class="s" x="42" y="35" text-anchor="middle">100 monet</text>
-    <path class="h" d="M84 46H150L158 64L150 82H84Z"/>
-    <path d="M84 46H150L158 64L150 82H84Z"/>
-    <text x="117" y="57" text-anchor="middle">Srebrna</text>
-    <text x="117" y="67" text-anchor="middle">Przystań</text>
-    <text class="s" x="117" y="77" text-anchor="middle">50 monet</text>
-    <text class="s" x="92" y="96">lepszy handel</text>
-    <path class="t" d="M66 94H88"/>`,
-  statek: `
-    <path d="M10 60H82L74 74H18Z"/>
-    <path class="t" d="M22 60V34M40 60V30M58 60V34M18 42H62M18 52H62"/>
-    <path class="d" d="M46 60V22"/>
-    <path class="t" d="M14 88H74"/>
-    <path class="h" d="M14 82H74V88H14Z"/>
-    <path class="f" d="M14 82H68V88H14Z"/>
-    <path class="t" d="M14 82H74V88H14Z"/>
-    <text class="s" x="44" y="98" text-anchor="middle">900 z 1000 monet</text>
-    <path d="M100 66H150L142 78H106Z"/>
-    <path d="M126 66V24"/>
-    <path class="a" d="M128 28Q150 42 128 62Z"/>
-    <path class="a" d="M124 32Q108 46 124 62Z"/>
-    <text class="s" x="125" y="94" text-anchor="middle">statek rywala</text>`,
-  teatr: `
-    <path class="a" d="M8 12Q38 30 68 12"/>
-    <path class="a t" d="M8 12V80M68 12V80"/>
-    <path class="t" d="M8 80H68"/>
-    <ellipse cx="38" cy="52" rx="12" ry="15"/>
-    <path d="M32 48h4M41 48h4M34 60q4 2 8 0"/>
-    <text class="s a" x="46" y="32">zzz</text>
-    <path class="t d" d="M80 8V92"/>
-    <path d="M98 88V46h44v42M110 88V68h20v20"/>
-    <path class="h" d="M108 22h24v18h-24Z"/>
-    <path d="M108 22h24v18h-24Z"/>
-    <path class="a" d="M114 26h9v10h-9ZM123 28q4 0 4 3t-4 3"/>
-    <text class="s" x="120" y="98" text-anchor="middle">przyjaciele</text>
-    <path class="a" d="M20 86h16l2 3l-2 3h-16l-2 -3Z"/>
-    <text class="s" x="45" y="92">30</text>`,
-  // --- intro and result ---
+  karawany: `${glyph("M11 12H3.5L6 9.5L3.5 7H11V3l1-1l1 1v4h5l2.5 2.5L18 12h-5v8a2 2 0 0 1 2 2H9a2 2 0 0 1 2-2z")}`,
+  statek: `${glyph("m3 13.5l8-11.47V13.5zm9.5 0c1.35-3.75 1.17-8.79 0-12.5c4.76 1.54 8.4 7.4 8.46 12.5zm8.6 3.58c-.41.64-.89 1.19-1.45 1.66c-.65-.29-1.23-.74-1.69-1.24c-1.49 1.93-4.5 1.93-5.99 0c-1.47 1.93-4.5 1.93-5.97 0c-.5.5-1.05.95-1.7 1.24c-1.14-.94-2-2.28-2.3-3.74h19.94a6.4 6.4 0 0 1-.84 2.08M20.96 23q-1.59 0-3-.75c-1.84 1-4.15 1-5.99 0c-1.84 1-4.15 1-5.97 0c-1.23.69-2.64.8-4 .75v-2c1.41.05 2.77-.1 4-1c1.74 1.25 4.21 1.25 5.97 0c1.77 1.25 4.23 1.25 5.99 0c1.21.9 2.58 1.05 3.98 1v2z")}`,
+  teatr: `${glyph("M8.11 19.45a6.95 6.95 0 0 1-4.4-5.1L2.05 6.54c-.24-1.08.45-2.14 1.53-2.37l9.77-2.07l.03-.01c1.07-.21 2.12.48 2.34 1.54l.35 1.67l4.35.93h.03c1.05.24 1.73 1.3 1.51 2.36l-1.66 7.82a6.993 6.993 0 0 1-8.3 5.38a6.9 6.9 0 0 1-3.89-2.34M20 8.18L10.23 6.1l-1.66 7.82v.03c-.57 2.68 1.16 5.32 3.85 5.89s5.35-1.15 5.92-3.84zm-4 8.32a2.96 2.96 0 0 1-3.17 1.39a2.97 2.97 0 0 1-2.33-2.55zM8.47 5.17L4 6.13l1.66 7.81l.01.03c.15.71.45 1.35.86 1.9c-.1-.77-.08-1.57.09-2.37l.43-2c-.45-.08-.84-.33-1.05-.69c.06-.61.56-1.15 1.25-1.31h.25l.78-3.81c.04-.19.1-.36.19-.52m6.56 7.06c.32-.53 1-.81 1.69-.66c.69.14 1.19.67 1.28 1.29c-.33.52-1 .8-1.7.64c-.69-.13-1.19-.66-1.27-1.27m-4.88-1.04c.32-.53.99-.81 1.68-.66c.67.14 1.2.68 1.28 1.29c-.33.52-1 .81-1.69.68c-.69-.17-1.19-.7-1.27-1.31m1.82-6.76l1.96.42l-.16-.8z")}`,
+  // --- the start, the fair and home ---
   intro: `
-    <g class="rig" transform="translate(6 28) scale(1.6)">${RIG}</g>
+    <g class="rig" style="--s:1.6" transform="translate(6 28) scale(1.6)">${RIG}</g>
     <path class="a t" d="M6 86H154"/>
     <path class="a" d="M16 12a10 10 0 1 0 8 15a8 8 0 1 1 -8 -15Z"/>`,
-  result: `
-    <path d="M80 22v62M62 86h36"/>
-    <path d="M42 46l76 -16"/>
-    <circle class="f" cx="80" cy="22" r="4"/>
-    <path class="t" d="M42 46l-12 24M42 46l12 24M118 30l-12 24M118 30l12 24"/>
-    <path class="f" d="M26 70h32a16 10 0 0 1 -32 0ZM102 54h32a16 10 0 0 1 -32 0Z"/>
-    <circle cx="42" cy="61" r="8"/>`,
+  turn: `${glyph("M5.06 3c-.43 0-.84.14-1.22.42s-.6.64-.7 1.08L2.11 8.91c-.25 1.09-.05 2.01.58 2.82c.12.12.24.24.35.34c.59.57 1.24.93 2.18.93s1.69-.41 2.25-.95c.63.62 1.39.95 2.33.95c.84 0 1.64-.37 2.2-.93c.68.63 1.45.93 2.3.93c.87 0 1.61-.33 2.24-.95c.57.57 1.32.95 2.27.95s1.62-.35 2.19-.94c.09-.09.18-.19.28-.29c.66-.82.86-1.77.61-2.86L20.86 4.5c-.13-.44-.36-.8-.73-1.08A1.88 1.88 0 0 0 18.94 3m-.05 1.97l1.08 4.41c.09.43 0 .82-.28 1.17c-.25.31-.56.45-.94.45c-.31 0-.58-.1-.8-.34c-.22-.23-.34-.5-.37-.82L16.97 5M5.06 5h1.97l-.61 4.84C6.3 10.63 5.91 11 5.25 11c-.41 0-.72-.14-.94-.45c-.28-.35-.37-.74-.28-1.17M9.05 5H11v4.7c0 .35-.11.65-.36.92c-.25.26-.56.38-.94.38c-.34 0-.63-.12-.86-.41S8.5 10 8.5 9.66V9.5M13 5h1.95l.55 4.5c.08.42 0 .77-.29 1.07c-.26.3-.6.43-1.01.43c-.31 0-.59-.12-.84-.38A1.3 1.3 0 0 1 13 9.7M3 14.03V19c0 1.11.89 2 2 2h14a2 2 0 0 0 2-2v-4.95c-.55.58-1.25.91-2 .95c-1 .03-1.75-.26-2.46-.95c-.6.6-1.4.95-2.24.95c-.9 0-1.7-.36-2.3-.93c-.57.57-1.35.93-2.22.93c-.91 0-1.71-.35-2.31-.95c-.58.59-1.37.95-2.24.95c-.9 0-1.57-.35-2.23-.97")}`,
+  result: `${glyph("M10 20v-6h4v6h5v-8h3L12 3L2 12h3v8z")}`,
 };
 
 function art(id) {
   const body = ART[id];
   if (!body) return null;
   const d = document.createElement("div");
-  d.className = "art";
   d.setAttribute("aria-hidden", "true");
-  d.innerHTML = `<svg viewBox="0 0 160 100">${body}</svg>`;
+  const square = body.includes('class="g"');
+  d.className = square ? "art sq" : "art";
+  d.innerHTML = `<svg viewBox="${square ? "30 0 100 100" : "0 0 160 100"}">${body}</svg>`;
   return d;
 }

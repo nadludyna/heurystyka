@@ -89,6 +89,9 @@ async function start() {
   show();
 }
 
+// A stop is told in two breaths: where you are, then what you need to know.
+const told = (text) => text.split("\n").map(tidy);
+
 function count(leg, total) {
   $("leg").textContent = leg;
   $("total").textContent = total;
@@ -103,7 +106,8 @@ function show() {
   Sound.stage(i);
   $("scene-art").replaceChildren(...[art(s.id)].filter(Boolean));
   $("title").textContent = s.title;
-  $("text").textContent = tidy(s.text);
+  const [tale, facts] = told(s.text);
+  $("text").replaceChildren(tag("p", "tale", tale), tag("p", "facts", facts));
   $("ask").textContent = tidy(s.ask);
 
   const numeric = !s.options || s.options.length === 0;
@@ -119,24 +123,9 @@ function show() {
     $("choices").replaceChildren(...s.options.map((o, k) => option(k + 1, o.label, () => choose(o.value, k))));
   }
   only("scene");
-  fit();
   (numeric ? $("number") : $("title")).focus({ preventScroll: true });
 }
 
-// The drawing is as big as the stop leaves room for: it shrinks until the
-// stop fits the window without scrolling.
-function fit() {
-  const stop = !$("scene").hidden;
-  const pic = stop ? $("scene-art") : $("back-art");
-  if (pic.closest("section").hidden) return;
-  const app = $("app");
-  for (let w = stop ? 300 : 210; w >= (stop ? 150 : 70); w -= 10) {
-    pic.style.setProperty("--pic", w + "px");
-    if (app.scrollHeight <= app.clientHeight) break;
-  }
-}
-addEventListener("resize", fit);
-document.fonts.ready.then(fit);
 
 function option(key, label, onclick) {
   const b = document.createElement("button");
@@ -269,18 +258,20 @@ function wayBack(items) {
     seen.add(key);
     if (x.kind === "crt") {
       cards.push({ at: x.at, art: x.id, kind: "Zagadka", title: x.title, body: [
-        tag("p", "quote", `${x.text} ${x.ask}`),
+        tag("p", "quote", `${told(x.text)[1]} ${x.ask}`),
         said("Twoja odpowiedź: ", x.said),
         x.right ? verdict(false, MISSED) : x.first ? verdict(true, `${WORKED}: to pierwsza myśl`) : verdict(false, "Pomyłka, ale nie ta z pułapki"),
         tag("p", "why", (x.right ? "" : `Dobra odpowiedź: ${x.answer}. `) + x.why),
+        tag("p", "why study", x.study),
       ] });
     } else if (x.kind === "sunk") {
       const stays = x.value === "keep";
       cards.push({ at: x.at, art: x.id, kind: "Już zapłacone", title: x.title, body: [
-        tag("p", "quote", `${x.text} ${x.ask}`),
+        tag("p", "quote", `${told(x.text)[1]} ${x.ask}`),
         said("Twój wybór: ", x.label),
         verdict(stays, stays ? `${WORKED}: trzymasz się opłaconego` : MISSED),
         tag("p", "why", x.why),
+        tag("p", "why study", x.study),
       ] });
     } else if (x.kind === "frame") {
       const pair = pairs.find((p) => p[0].pair === x.pair);
@@ -315,11 +306,10 @@ function reveal() {
   $("back-body").replaceChildren(...c.body);
   $("onward").textContent = r === reveals.length - 1 ? "Do domu" : "Dalej";
   only("back");
-  fit();
   $("onward").focus({ preventScroll: true });
 }
 
-// ---- home: how many traps worked, a nickname and the four traps by name ----
+// ---- home: how many traps worked and the four traps by name ----
 
 // One of the four traps, as the result names it: what it is and what the
 // player's answers show. A trap the player fell into at least once is marked.
@@ -331,20 +321,6 @@ function trap(name, effect, what, you, caught) {
   return d;
 }
 
-// The nickname goes to the trap the player fell into most often, by share of
-// its stops; below 40% in every trap it goes to the cool head.
-const NICKS = [
-  ["Szybka ręka", "Ufasz pierwszej myśli. Zwykle oszczędza to czas, czasem kosztuje monety."],
-  ["Czułe ucho", "Słowa „uratujesz” i „umrze” ważą u ciebie więcej niż same liczby."],
-  ["Zaciśnięta pięść", "Trudno ci puścić to, co już kosztowało cię monety."],
-];
-const COOL = ["Chłodna głowa", "Droga próbowała, ale tym razem wygrał rachunek."];
-
-function nickname(shares) {
-  const top = Math.max(...shares);
-  return top < 0.4 ? COOL : NICKS[shares.indexOf(top)];
-}
-
 function renderResult(items) {
   const of = (kind) => items.filter((x) => x.kind === kind);
   const crt = of("crt"), sunk = of("sunk"), prices = of("anchor"), pairs = pairsOf(items);
@@ -352,16 +328,12 @@ function renderResult(items) {
   const first = crt.filter((x) => x.first).length;
   const changed = pairs.filter(([a, b]) => a.value !== b.value).length;
   const stayed = sunk.filter((x) => x.value === "keep").length;
-  const share = (n, of) => (of ? n / of : 0);
   const caught = first + changed + stayed, traps = crt.length + pairs.length + sunk.length;
 
   $("result-title").textContent = tidy(caught
     ? `Droga wyprowadziła cię w pole ${caught} ${plural(caught, "raz", "razy", "razy")} na ${traps}`
     : "Droga ani razu nie wyprowadziła cię w pole");
 
-  const [name, text] = nickname([share(first, crt.length), share(changed, pairs.length), share(stayed, sunk.length)]);
-  $("nick-name").textContent = name;
-  $("nick-text").textContent = tidy(text);
 
   const cards = [];
   if (crt.length) cards.push(trap("Zagadki", "refleksja poznawcza",
@@ -427,7 +399,7 @@ road(0, Number($("total").textContent));
 $("intro-art").replaceChildren(art("intro"));
 $("result-art").replaceChildren(art("result"));
 
-$("turn-art").replaceChildren(art("result"));
+$("turn-art").replaceChildren(art("turn"));
 
 $("start").onclick = start;
 $("homeward").onclick = () => {

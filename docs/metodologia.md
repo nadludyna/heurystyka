@@ -10,7 +10,9 @@ liczy, czego celowo nie robi i gdzie są ograniczenia.
 ## Przebieg gry
 
 - 16 sytuacji w losowej kolejności, wyznaczonej przez ziarno (seed) losowane
-  przy starcie gry. Ziarno wraca do serwera razem z odpowiedziami, więc serwer
+  przy starcie gry. Żeby mimo to czytały się jak jedna droga, każdy przystanek
+  zaczyna zdanie o samej drodze („Droga skręca, choć nie pamiętasz zakrętu”),
+  też losowane z ziarna, a pierwszy zaczyna wyjazd za rogatki. Ziarno wraca do serwera razem z odpowiedziami, więc serwer
   odtwarza przebieg bez przechowywania sesji.
 - Kolejność jest losowana z ograniczeniami: dwie sytuacje tego samego rodzaju
   nie stoją obok siebie, a dwie wersje tej samej pary ramowania dzieli co
@@ -31,8 +33,11 @@ liczy, czego celowo nie robi i gdzie są ograniczenia.
   na jarmarku zobaczy, ile razy jej się udało. To jest stawka gry: bez niej
   16 kart nie miało celu. Nazwy pułapek padają dopiero po grze: gracz
   uprzedzony o ramowaniu albo o kotwicy odpowiadałby inaczej.
-- **Przystanek to sytuacja i osobno pytanie.** Sytuacja stoi na górze obok
-  rysunku, pytanie i odpowiedzi na dole karty, zawsze w tym samym miejscu.
+- **Każdy przystanek ma ten sam układ.** Tytuł, obok rysunek, pod tytułem
+  dwa akapity: szarym drukiem opowieść (gdzie jesteś i kto mówi), zwykłym to,
+  co trzeba wiedzieć (dane zadania). Pytanie i odpowiedzi stoją na dole
+  karty, zawsze w tym samym miejscu. Gracz ma od razu widzieć, co jest
+  tłem, co danymi, a o co się go pyta.
 - **Po ostatnim przystanku gra się odwraca.** Na jarmarku pada sekret (każdy
   przystanek zastawiał pułapkę na skrót myślowy), a gracz wraca tą samą drogą
   i na każdym przystanku widzi, czy pułapka zadziałała (patrz „Koniec gry”).
@@ -44,17 +49,19 @@ liczy, czego celowo nie robi i gdzie są ograniczenia.
 - **Po każdej odpowiedzi słychać ten sam neutralny stuk**, niezależnie od
   wyboru. Melodia podróży zależy tylko od numeru przystanku. Dźwięk jest
   syntetyzowany w przeglądarce (Web Audio API) i można go wyłączyć.
-- **Każdy przystanek ma rysunek, który pokazuje tylko to, co stoi w treści.**
-  Zagadka: same dane, nigdy rozwiązanie ani „pierwsza myśl”. Wycena: przedmiot
-  z pustą metką, nigdy liczba z pytania. Para ramowania: samo miejsce akcji,
-  a dwie sceny jednej pary nie są do siebie podobne. „Już zapłacone”: obie
-  strony wyboru narysowane z tą samą wagą. Wersja 1.2 nie miała rysunków, bo
-  trzy z nich podpowiadały: akcent na jednym drogowskazie (Dwa targi, wtedy Dwie karawany),
-  kolor tylko po jednej stronie wyboru (Statek), dół narysowany jako pusta
-  przestrzeń (Grabarz). Te trzy są narysowane od nowa, a w „Wyścigu” zniknął
-  akcent na pierwszym miejscu podium.
-- Rysunek jest tak duży, jak pozwala miejsce: maleje, aż przystanek zmieści
-  się w oknie 640×560 bez przewijania.
+- **Każdy przystanek ma rysunek: jeden znany piktogram rzeczy, o której
+  mowa** (miecz, podkowa, owca, statek). Opowiada tekst, rysunek ma tylko
+  dać oku punkt zaczepienia, więc musi być rozpoznawalny od pierwszego
+  spojrzenia. Piktogramy pochodzą z otwartego zbioru Material Design Icons
+  (Pictogrammers, licencja Apache 2.0); wóz z koniem i woźnicą jest
+  narysowany dla tej gry. Żaden piktogram nie pokazuje liczby, rozwiązania
+  ani „pierwszej myśli”, a dwa przystanki jednej pary ramowania mają różne
+  znaki (wirus i góry, prezent i moneta na dłoni). Wersja 1.2 nie miała
+  rysunków, bo trzy z nich podpowiadały: akcent na jednym drogowskazie
+  (Dwa targi, wtedy Dwie karawany), kolor tylko po jednej stronie wyboru
+  (Statek), dół narysowany jako pusta przestrzeń (Grabarz).
+- Rysunek ma na każdym przystanku ten sam rozmiar i to samo miejsce. Cały
+  przystanek mieści się w oknie 760×660 bez przewijania.
 - Odpowiedź podświetla się pod kursorem dopiero, gdy kursor się ruszy: kursor
   zostawiony tam, gdzie był przycisk „Dalej”, nie może wyglądać jak wybór
   następnej odpowiedzi.
@@ -73,12 +80,12 @@ Sześć zagadek, w których pierwsza, szybka odpowiedź jest błędna:
 
 | Zagadka | Dobra | Pierwsza myśl | Źródło |
 |---|---|---|---|
-| Kowal (miecz i pochwa) | 5 | 10 | Frederick (2005) |
-| Podkowy | 5 | 100 | Frederick (2005) |
-| Mech na stawie | 47 | 24 | Frederick (2005) |
-| Wyścig | 2 | 1 | Thomson i Oppenheimer (2016) |
-| Pasterz | 8 | 7 | Thomson i Oppenheimer (2016) |
-| Grabarz (dół 3×3×3) | 0 | 27 | Thomson i Oppenheimer (2016) |
+| Ostra cena (miecz i pochwa) | 5 | 10 | Frederick (2005) |
+| Sto młotów (podkowy) | 5 | 100 | Frederick (2005) |
+| Zielony kożuch (rzęsa na stawie) | 47 | 24 | Frederick (2005) |
+| Tuż przed metą (wyścig) | 2 | 1 | Thomson i Oppenheimer (2016) |
+| Zły rok pasterza (owce) | 8 | 7 | Thomson i Oppenheimer (2016) |
+| Duma grabarza (dół 3×3×3) | 0 | 27 | Thomson i Oppenheimer (2016) |
 
 Gracz dostaje liczbę dobrych odpowiedzi („dobrze 4 z 6”) i przy każdej błędnej
 dobrą odpowiedź z wyjaśnieniem. Gdy błędna odpowiedź to ta typowa, gra oznacza
@@ -92,8 +99,8 @@ tylko opis: raz jako zysk, raz jako strata.
 
 | Para | Źródło | Wynik oryginalny (pewna opcja: zysk / strata) |
 |---|---|---|
-| Zaraza i głód | Tversky i Kahneman (1981) | 72% / 22% |
-| Dar i podatek cechu | Kahneman i Tversky (1979), problemy 11 i 12 | 84% / 31% |
+| Zaraza i głód (przystanki „Mór” i „Przełęcz Głodu”) | Tversky i Kahneman (1981) | 72% / 22% |
+| Dar i podatek cechu („Hojny cech” i „Cech daje, cech bierze”) | Kahneman i Tversky (1979), problemy 11 i 12 | 84% / 31% |
 
 Gracz widzi w drodze powrotnej oba swoje wybory z pary obok siebie, wyjaśnienie,
 dlaczego to ten sam wybór, i wynik oryginału. W wersji 1.3 obie sytuacje pary
@@ -108,9 +115,9 @@ Trzy sytuacje, w których wcześniejszy wydatek nie powinien mieć znaczenia:
 
 | Sytuacja | Pierwowzór |
 |---|---|
-| Dwa targi (droższy i gorszy czy tańszy i lepszy) | wycieczka narciarska, Arkes i Blumer (1985) |
-| Statek (dokończyć statek na sprzedaż, choć inny szkutnik wystawił lepszy i tańszy) | samolot niewidzialny dla radarów, Arkes i Blumer (1985) |
-| Wędrowna trupa (zostać na nudnym przedstawieniu) | bilet do teatru, Arkes i Blumer (1985) |
+| Rozstaje (dwa targi: droższy i gorszy czy tańszy i lepszy) | wycieczka narciarska, Arkes i Blumer (1985) |
+| Kadłub w porcie (dokończyć statek na sprzedaż, choć inny szkutnik wystawił lepszy i tańszy) | samolot niewidzialny dla radarów, Arkes i Blumer (1985) |
+| Długi wieczór (zostać na nudnym przedstawieniu) | bilet do teatru, Arkes i Blumer (1985) |
 
 Gracz widzi, w ilu sytuacjach został przy tym, co już opłacone, i przy
 każdej, dlaczego zapłacone pieniądze nie powinny decydować.
@@ -153,7 +160,7 @@ Koniec ma trzy kroki.
    (72% i 22%; 84% i 31%). Trzy wyceny mają jedną kartę bez werdyktu: liczby z
    pytań, wyceny gracza i zdanie, że tę pułapkę widać dopiero w grupie. Razem
    12 kart. Dźwięk karty zależy tylko od numeru przystanku, nie od werdyktu.
-3. **Dom.** Zdanie „Droga wyprowadziła cię w pole N razy na 11”, przydomek i cztery
+3. **Dom.** Zdanie „Droga wyprowadziła cię w pole N razy na 11” i cztery
    pułapki: zwykła nazwa, nazwa z literatury, jedno zdanie o tym, na czym
    polega, i jedno o odpowiedziach gracza („Dobrze 4 z 6. Pierwsza myśl wygrała
    2 razy.”). Pułapka, w którą gracz wpadł choć raz, jest wyróżniona. Na końcu
@@ -166,15 +173,9 @@ poza rachunkiem. To liczba zdarzeń z tej jednej gry, a nie wynik na skali:
 nie ma przy niej normy, procentu ani porównania z innymi. Wersja 1.2 nie
 pokazywała żadnej liczby i przez to gracz nie wiedział, po co grał.
 
-Nad pułapkami stoi **przydomek na dziś**: Szybka ręka (zagadki), Czułe ucho
-(ramowanie), Zaciśnięta pięść (już zapłacone) albo Chłodna głowa. Dostaje go
-pułapka, w którą gracz wpadał najczęściej, liczona udziałem jej przystanków
-(pierwsze myśli wśród zagadek, pary ze zmienionym wyborem, sytuacje, w których
-gracz został przy opłaconym). Poniżej 40% w każdej z trzech przydomkiem jest
-Chłodna głowa. Przydomek to żart z puentą, a nie pomiar: nie ma przy nim
-liczby ani skali, a pod spodem stoją odpowiedzi, z których się wziął. Wersja
-1.1 miała archetyp z sześcioma skalami co do punktu procentowego i to one
-zostały wycięte.
+Wersja 1.1 miała archetyp z sześcioma skalami co do punktu procentowego,
+a wczesna 1.3 przydomek („Szybka ręka”). Oba zostały wycięte: gra pokazuje
+odpowiedzi i ich wyjaśnienia, a nie etykietę dla gracza.
 
 Zdania o parach i o tym, co już zapłacone, opisują wybór i go nie oceniają
 („wybierasz inaczej”, „zostajesz przy opłaconym”). Ocena zostaje w wyjaśnieniu
@@ -244,8 +245,35 @@ koniec:
   ile razy jej się udało.
 - **Droga powrotna** zastąpiła listę odpowiedzi: wyjaśnienie przychodzi przy
   przystanku, którego dotyczy, razem z jego rysunkiem.
-- **Przydomek** wrócił jako żart bez skali.
+- **Przydomek** wrócił jako żart bez skali, a potem zniknął: mówienie graczowi,
+  „jaki jest”, na podstawie kilku odpowiedzi było dziecinne. Zostały same
+  odpowiedzi i ich wyjaśnienia.
+- **Jedna droga mimo losowej kolejności.** Przystanki nie składały się
+  w historię i gracz odpowiadał byle jak. Teraz każdy przystanek zaczyna się
+  sam z siebie, a przed nim stoi wylosowane zdanie o drodze. Opowieść ma
+  logikę snu: trochę dziwną, ale ciągłą (majster czeka od rana, koń sam
+  skręca do stawu, w księdze cechu jest już twoje imię), więc każda
+  kolejność do siebie pasuje. Postaci mówią własnymi słowami,
+  w cudzysłowie; dane zadań są bez zmian. Zdania o drodze nie zawierają
+  liczb ani niczego, co wiąże się z zadaniem.
+- **Skąd zadanie.** Karta drogi powrotnej podaje przy zagadce i przy „już
+  zapłacone” pierwowzór zadania (np. kij i piłka za 1,10 dolara).
+- **Większe okno.** 760×660 zamiast 640×560, żeby opowieść miała miejsce
+  bez ściskania tekstu.
 - **Wóz ma konia i woźnicę.**
+- **Rysunki jako pojedyncze piktogramy.** Własne rysunki (zestawy znaków,
+  potem całe scenki) trzeba było odczytywać, a i tak nie były jasne. Zamiast
+  nich każdy przystanek ma jeden powszechnie znany piktogram.
+- **Opowieść przy ognisku.** Tytuły przystanków nie są już etykietami
+  („Pasterz”, „Kuźnia”), tylko mają zaciekawić („Zły rok pasterza”, „Sto
+  młotów”); żaden nie nazywa pułapki ani nie podsuwa odpowiedzi. Każdy
+  przystanek zaczyna jedno lub dwa zdania opowieści, a dane zadania stoją
+  w osobnym akapicie, słowo w słowo jak przedtem. W drodze powrotnej
+  cytowany jest tylko akapit z danymi i pytanie.
+- **Rzęsa zamiast mchu.** W zagadce o stawie rośnie rzęsa, bo to ona
+  zarasta stawy; liczby i budowa zadania z Fredericka (2005) bez zmian.
+- **Zwykły język.** Postać mówi do kupca w mowie zależnej („Majster chwali
+  się, że u niego 5 kowali robi 5 podków w 5 minut”), bez dialogów z myślnikami.
 - **Jeden narrator i jedna historia.** Każdy przystanek zaczyna się od zdania,
   które stawia kupca w miejscu („Przy drodze siedzi zmartwiony pasterz”,
   „Mijasz staw”, „W porcie czeka twój statek”), a dopiero potem podaje dane.

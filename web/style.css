@@ -54,7 +54,7 @@ body {
 }
 /* An app, not a document: a stray click or Ctrl+A doesn't paint the buttons blue.
    The story text, the results and the tables stay selectable. */
-.text, .ask, table, .lead, .reveal, .nick, .traps { -webkit-user-select: text; user-select: text; }
+.text, .ask, table, .lead, .reveal, .traps { -webkit-user-select: text; user-select: text; }
 a { color: var(--tonal); }
 
 /* ---- the frame: the window itself ----
@@ -70,7 +70,7 @@ a { color: var(--tonal); }
 }
 @media (min-width: 700px) and (min-height: 620px) {
   html:not(.win) .frame {
-    width: min(640px, 100% - 48px); height: min(560px, 100% - 48px);
+    width: min(760px, 100% - 48px); height: min(660px, 100% - 48px);
     border: 1px solid var(--line); border-radius: 20px;
     box-shadow: 0 30px 80px -40px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0, 0, 0, .04);
   }
@@ -95,7 +95,7 @@ html.win [data-win] { display: grid !important; }
   -webkit-mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 22px), transparent);
   mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 22px), transparent);
 }
-.scroll > * { max-width: 640px; margin-inline: auto; width: 100%; }
+.scroll > * { max-width: 760px; margin-inline: auto; width: 100%; }
 /* One card at a time sits in the middle; a long one scrolls from its top.
    A stop starts at the same height every time, so its title doesn't jump. */
 .scroll:not(.wide) { display: flex; flex-direction: column; }
@@ -104,7 +104,8 @@ html.win [data-win] { display: grid !important; }
    and the answers at the bottom, both always in the same place. */
 .scroll:not(.wide) > :is(#scene, #back) { flex: 1 0 auto; margin-block: 6px 0; display: flex; flex-direction: column; }
 :is(#scene, #back) .body { flex: 1 0 auto; display: flow-root; }
-#back .actions { margin-top: 12px; }
+#back .actions { margin-top: 14px; }
+#turn .lead { margin-bottom: 11px; }
 .scroll.wide > * { max-width: 880px; }
 .scroll::-webkit-scrollbar { width: 10px; }
 .scroll::-webkit-scrollbar-thumb { background: var(--road); border: 2px solid transparent; border-radius: 6px; background-clip: padding-box; }
@@ -186,7 +187,6 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 .rig .wheel .hub { fill: var(--acc); stroke: none; }
 .rig .glow { fill: var(--acc); stroke: none; filter: drop-shadow(0 0 3px var(--acc)); }
 .rig .dust circle { fill: var(--dim); stroke: none; opacity: 0; }
-.art .rig * { vector-effect: non-scaling-stroke; }
 .art .rig .solid, .art .rig .wheel circle:not(.hub) { fill: var(--card); }
 .art .rig .dust { display: none; }
 .road.moving .wagon svg { animation: bump .6s var(--ease); }
@@ -297,8 +297,19 @@ button { font: inherit; color: inherit; }
 /* ---- drawings (art.js): beside the text, which flows around them ---- */
 .pic { float: right; width: var(--pic, 190px); margin: 0 0 10px 20px; border-radius: 14px; padding: 8px; background: color-mix(in srgb, var(--acc) 6%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
 .pic:empty { display: none; }
-.pic ~ .actions, .pic ~ .nick { clear: both; }
+.pic ~ .actions, .pic ~ .over { clear: both; }
 .art svg { display: block; width: 100%; height: auto; aspect-ratio: 160 / 100; overflow: visible; }
+.art.sq svg { aspect-ratio: 1; }
+/* ---- a stop: one template, nothing moves between stops ---- */
+#scene .pic { width: 150px; margin: 0 0 10px 26px; padding: 16px; }
+#back .pic { width: 110px; margin: 0 0 8px 22px; padding: 12px; }
+#turn .pic { width: 150px; padding: 16px; }
+#result .pic { width: 92px; padding: 12px; }
+#scene .text p { margin: 0; }
+#scene .tale { color: var(--dim); font-size: 16px; line-height: 1.55; }
+#scene .text .facts { margin-top: 12px; }
+#scene .ask { margin-top: 18px; }
+#scene :is(.numeric, .choices) { min-height: 114px; align-content: start; }
 .art path, .art circle, .art ellipse {
   fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
 }
@@ -311,7 +322,15 @@ button { font: inherit; color: inherit; }
 .art .o { fill-opacity: .3; }
 .art .h, .art .h * { fill: var(--card); }
 .art .t { stroke-width: 1.4; }
+.art .k { fill: var(--ink); }
+.art .g { fill: var(--ink); stroke: none; }
+.art .c { fill: color-mix(in srgb, var(--acc) 18%, var(--card)); }
 .art .d { stroke-dasharray: 4 5; }
+.art .rig path, .art .rig circle { stroke-width: calc(2.2px / var(--s, 1)); }
+.art .rig .thin { stroke-width: calc(1.4px / var(--s, 1)); }
+.art .rig .rein { stroke-width: calc(1.2px / var(--s, 1)); }
+.art .rig .mane { stroke-width: calc(3px / var(--s, 1)); }
+.art .rig .hat, .art .rig .wheel .spokes { stroke-width: calc(1.6px / var(--s, 1)); }
 .art .w { stroke-width: 5; }
 .art .n circle { fill: var(--card); stroke: none; }
 
@@ -324,10 +343,6 @@ button { font: inherit; color: inherit; }
 #intro .actions { margin-top: 16px; }
 
 /* ---- result: the answers gone through ---- */
-.nick { margin: 4px 0 18px; padding: 14px 18px; border-radius: 14px; background: color-mix(in srgb, var(--acc) 9%, transparent); }
-.nick .label { font-size: 13.5px; color: var(--dim); }
-.nick .name { font-size: 28px; line-height: 1.2; font-weight: 750; color: var(--tonal); letter-spacing: -.01em; }
-.nick p { margin: 4px 0 0; }
 .traps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .trap { border: 1px solid var(--line2); border-radius: 14px; padding: 12px 14px; }
 .trap.caught { border-color: color-mix(in srgb, var(--acc) 55%, transparent); background: color-mix(in srgb, var(--acc) 7%, transparent); }
@@ -394,7 +409,8 @@ tr:last-child > * { border-bottom: 0; }
   .foot { padding: 0 14px; }
   .land { margin-inline: -14px; }
   .pic { float: none; width: 170px; margin: 0 auto 12px; }
-  #back .pic { width: 110px; margin-bottom: 8px; }
+  #scene .pic { float: right; width: 84px; margin: 0 0 6px 14px; padding: 10px; }
+  #back .pic { float: right; width: 64px; margin: 0 0 4px 12px; padding: 8px; }
   .traps { grid-template-columns: 1fr; }
   .card { padding: 20px 18px; border-radius: 16px; }
   h1 { font-size: 17px; letter-spacing: .28em; }
