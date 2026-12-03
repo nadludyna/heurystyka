@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"strconv"
 )
 
@@ -22,8 +23,8 @@ type Step struct {
 	Anchor   float64  `json:"-"` // anchor value shown (0 for control)
 }
 
-// Run is the journey of one player: the stops in the order of the road, the
-// same for everyone, with randomly assigned anchor variants. It is fully determined by the seed, so the server
+// Run is the journey of one player: scenarios in a random order with randomly
+// assigned anchor variants, each opened by a sentence of the road. It is fully determined by the seed, so the server
 // does not need to keep any session state.
 type Run struct {
 	Seed  string `json:"seed"`
@@ -53,7 +54,33 @@ func NewRun(seed uint64) Run {
 		variants[id] = vs[i]
 	}
 
-	return Run{Seed: strconv.FormatUint(seed, 10), Steps: StepsFor(variants)}
+	steps := StepsFor(variants)
+	order := make([]Step, len(steps))
+	for range 10000 {
+		copy(order, steps)
+		rng.Shuffle(len(order), func(i, j int) { order[i], order[j] = order[j], order[i] })
+		if wellSpread(order) {
+			return Run{Seed: strconv.FormatUint(seed, 10), Steps: bridged(order, rng)}
+		}
+	}
+	// Practically unreachable; the pool order is spread out by hand.
+	return Run{Seed: strconv.FormatUint(seed, 10), Steps: bridged(steps, rng)}
+}
+
+// bridged opens every stop with a sentence of the road, so the stops read as
+// one journey whatever their order: the first leaves town, each later one
+// gets a bridge of its own.
+func bridged(steps []Step, rng *rand.Rand) []Step {
+	bridges := slices.Clone(Bridges)
+	rng.Shuffle(len(bridges), func(i, j int) { bridges[i], bridges[j] = bridges[j], bridges[i] })
+	for i := range steps {
+		lead := Opening
+		if i > 0 {
+			lead = bridges[(i-1)%len(bridges)]
+		}
+		steps[i].Text = lead + " " + steps[i].Text
+	}
+	return steps
 }
 
 // ParseSeed reads a seed sent back by the browser.
@@ -65,7 +92,7 @@ func ParseSeed(s string) (uint64, error) {
 	return n, nil
 }
 
-// StepsFor builds the steps in the order of the road for the given anchor variants
+// StepsFor builds the steps in pool order for the given anchor variants
 // (anchor id -> variant). Anchor items without a variant get the control one.
 func StepsFor(variants map[string]string) []Step {
 	steps := make([]Step, 0, len(Scenarios))
@@ -101,12 +128,15 @@ func (r Run) Variants() map[string]string {
 	return m
 }
 
-// pairsApart says whether the two frames of every pair are at least 4 stops
-// from each other, so the second is not answered with the first in mind.
-func pairsApart(steps []Step) bool {
+// wellSpread rejects orders where two items of the same kind are next to each
+// other or the two frames of one pair are closer than 4 steps.
+func wellSpread(steps []Step) bool {
 	pairPos := map[string]int{}
 	for i, st := range steps {
 		s := st.Scenario
+		if i > 0 && steps[i-1].Scenario.Kind == s.Kind {
+			return false
+		}
 		if s.Pair != "" {
 			if j, ok := pairPos[s.Pair]; ok && i-j < 4 {
 				return false

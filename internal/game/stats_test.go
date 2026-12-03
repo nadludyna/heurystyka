@@ -20,7 +20,7 @@ func TestAggregate(t *testing.T) {
 	if st.Players != 2 {
 		t.Errorf("players = %d", st.Players)
 	}
-	if k := st.CRT[1]; k.ID != "kowal" || k.N != 2 || k.Correct != 0.5 || k.Intuitive != 0.5 {
+	if k := st.CRT[0]; k.ID != "kowal" || k.N != 2 || k.Correct != 0.5 || k.Intuitive != 0.5 {
 		t.Errorf("crt kowal = %+v", k)
 	}
 	d := st.Anchors[0]

@@ -40,7 +40,7 @@ Linux: okno aplikacji Chromium)
    ▼
 serwer w Go (biblioteka standardowa; w tym samym programie co okno)
    ├─ internal/game/scenarios.go  pula sytuacji i klucz odpowiedzi
-   ├─ internal/game/run.go        kolejność drogi i losowanie wariantów kotwic z ziarna
+   ├─ internal/game/run.go        losowanie kolejności, zdań o drodze i wariantów kotwic z ziarna
    ├─ internal/game/profile.go    przegląd odpowiedzi i podsumowanie
    └─ internal/game/stats.go      zestawienie wszystkich gier
    ▼

@@ -9,10 +9,10 @@ liczy, czego celowo nie robi i gdzie są ograniczenia.
 
 ## Przebieg gry
 
-- 16 sytuacji w stałej kolejności, bo razem tworzą jedną drogę: kuźnia, staw,
-  wioska, miasto, rozstaje, przełęcz, port, jarmark. Każdy przystanek zaczyna
-  się tam, gdzie skończył się poprzedni. Losowane są tylko liczby w pytaniach
-  o cenę; wyznacza je ziarno (seed) losowane przy starcie gry. Ziarno wraca do serwera razem z odpowiedziami, więc serwer
+- 16 sytuacji w losowej kolejności, wyznaczonej przez ziarno (seed) losowane
+  przy starcie gry. Żeby mimo to czytały się jak jedna droga, każdy przystanek
+  zaczyna zdanie o samej drodze („Droga skręca, choć nie pamiętasz zakrętu”),
+  też losowane z ziarna, a pierwszy zaczyna wyjazd za rogatki. Ziarno wraca do serwera razem z odpowiedziami, więc serwer
   odtwarza przebieg bez przechowywania sesji.
 - Kolejność jest losowana z ograniczeniami: dwie sytuacje tego samego rodzaju
   nie stoją obok siebie, a dwie wersje tej samej pary ramowania dzieli co
@@ -248,12 +248,14 @@ koniec:
 - **Przydomek** wrócił jako żart bez skali, a potem zniknął: mówienie graczowi,
   „jaki jest”, na podstawie kilku odpowiedzi było dziecinne. Zostały same
   odpowiedzi i ich wyjaśnienia.
-- **Jedna droga zamiast losowej kolejności.** Przystanki w losowej kolejności
-  nie składały się w historię i gracz odpowiadał byle jak. Teraz kolejność
-  jest stała, a opowieść ma logikę snu: trochę dziwną, ale ciągłą (majster
-  czeka od rana, koń sam skręca do stawu, w księdze cechu jest już twoje
-  imię). Postaci mówią własnymi słowami, w cudzysłowie; dane zadań są bez
-  zmian. Dwa przystanki jednej pary ramowania dzieli co najmniej 7 innych.
+- **Jedna droga mimo losowej kolejności.** Przystanki nie składały się
+  w historię i gracz odpowiadał byle jak. Teraz każdy przystanek zaczyna się
+  sam z siebie, a przed nim stoi wylosowane zdanie o drodze. Opowieść ma
+  logikę snu: trochę dziwną, ale ciągłą (majster czeka od rana, koń sam
+  skręca do stawu, w księdze cechu jest już twoje imię), więc każda
+  kolejność do siebie pasuje. Postaci mówią własnymi słowami,
+  w cudzysłowie; dane zadań są bez zmian. Zdania o drodze nie zawierają
+  liczb ani niczego, co wiąże się z zadaniem.
 - **Skąd zadanie.** Karta drogi powrotnej podaje przy zagadce i przy „już
   zapłacone” pierwowzór zadania (np. kij i piłka za 1,10 dolara).
 - **Większe okno.** 760×660 zamiast 640×560, żeby opowieść miała miejsce
@@ -290,10 +292,6 @@ koniec:
 - **Mało pytań.** 2 do 6 pytań na zjawisko wystarczy, żeby pokazać je w grupie
   i porozmawiać o nim, ale nie do oceny jednej osoby. Dlatego „N razy na 11”
   jest rachunkiem jednej gry, bez normy i bez porównań.
-- **Stała kolejność.** Każdy gracz przechodzi przystanki w tej samej
-  kolejności, a w parze ramowania zawsze najpierw widzi wersję o zysku.
-  Wpływu kolejności nie da się więc oddzielić od wpływu samych zadań. To cena
-  za spójną historię; do wersji 1.2 kolejność była losowa.
 - **Ramowanie w planie wewnątrzosobowym.** Każdy gracz widzi obie wersje pary.
   W oryginale (Tversky i Kahneman, 1981) różne osoby widziały różne wersje.
   Gracz, który rozpozna parę, może chcieć być konsekwentny, co zaniża efekt.

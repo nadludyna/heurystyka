@@ -2,6 +2,7 @@ package game
 
 import (
 	"encoding/json"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -19,12 +20,13 @@ func TestRunIsDeterministic(t *testing.T) {
 	}
 }
 
-func TestTheRoadIsTheSameForEveryone(t *testing.T) {
-	want := ids(StepsFor(nil))
+func TestRunsDiffer(t *testing.T) {
+	orders := map[string]bool{}
 	for seed := range uint64(20) {
-		if got := ids(NewRun(seed).Steps); !slices.Equal(got, want) {
-			t.Fatalf("seed %d: stops in another order: %v", seed, got)
-		}
+		orders[strings.Join(ids(NewRun(seed).Steps), ",")] = true
+	}
+	if len(orders) < 15 {
+		t.Errorf("only %d different orders out of 20 seeds", len(orders))
 	}
 }
 
@@ -40,6 +42,9 @@ func TestRunContainsEveryScenarioOnce(t *testing.T) {
 		slices.Sort(want)
 		if !slices.Equal(got, want) {
 			t.Fatalf("seed %d: steps %v", seed, got)
+		}
+		if !wellSpread(r.Steps) {
+			t.Fatalf("seed %d: order not spread out", seed)
 		}
 	}
 }
@@ -74,9 +79,9 @@ func TestEveryPlayerGetsEachAnchorVariantOnce(t *testing.T) {
 	}
 }
 
-func TestFramesOfAPairAreFarApartOnTheRoad(t *testing.T) {
-	if !pairsApart(StepsFor(nil)) {
-		t.Error("two frames of one pair are closer than 4 stops")
+func TestPoolOrderIsSpreadOut(t *testing.T) {
+	if !wellSpread(StepsFor(nil)) {
+		t.Error("fallback order in Scenarios is not spread out")
 	}
 }
 
@@ -145,6 +150,33 @@ func TestEverySceneIsASituationAndThenAQuestion(t *testing.T) {
 		}
 		if strings.Contains(st.Text, st.Ask) {
 			t.Errorf("%s: the situation repeats the question", st.ID)
+		}
+	}
+}
+
+func TestEveryStopOpensWithTheRoadAndNoBridgeRepeats(t *testing.T) {
+	digit := regexp.MustCompile(`\d`)
+	for _, b := range append([]string{Opening}, Bridges...) {
+		if digit.MatchString(b) {
+			t.Errorf("a sentence of the road carries a number: %q", b)
+		}
+	}
+	for seed := range uint64(50) {
+		seen := map[string]bool{}
+		for i, st := range NewRun(seed).Steps {
+			lead := Opening
+			if i > 0 {
+				lead = ""
+				for _, b := range Bridges {
+					if strings.HasPrefix(st.Text, b+" ") {
+						lead = b
+					}
+				}
+			}
+			if lead == "" || !strings.HasPrefix(st.Text, lead+" ") || seen[lead] {
+				t.Fatalf("seed %d, stop %d: opens with %q", seed, i+1, st.Text)
+			}
+			seen[lead] = true
 		}
 	}
 }

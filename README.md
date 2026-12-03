@@ -41,7 +41,7 @@ You play a travelling merchant. On the road you get riddles where the first answ
 - **The same choice, other words.** Two pairs of the same choice, once told as gains and once as losses (Tversky and Kahneman 1981; Kahneman and Tversky 1979). After the game you see both of your choices side by side.
 - **Already paid for.** Three chances to throw good money after bad (Arkes and Blumer 1985).
 - **Prices.** Three things to price, each asked with a high number, a low one or none. The pull of the number shows only across many players, so it is on the **Wyniki graczy** page, not in your result (Tversky and Kahneman 1974; Jacowitz and Kahneman 1995).
-- **One road, told as a story.** The 16 stops follow one route, each picking up where the last one ended; only the numbers in the price questions are drawn for each player.
+- **A different road every time, told as one story.** The order of the stops and the numbers in the price questions are drawn for each player; a sentence about the road before each stop makes any order read as one journey.
 - **A drawing at every stop.** One familiar pictogram of what the stop is about, and nothing that leans toward an answer.
 - **The road leads merchants astray.** The start says so, without saying how. At the fair you learn that every stop was a trap for a mental shortcut; then you ride back the same road and each stop shows whether its trap worked and why. Home gives the count out of 11 and the four traps by name.
 - **A count, not a rating.** One game is too few questions to rate anyone. The result counts the traps that worked in this one game, with no norm or percentile, and says that this is a game, not a diagnosis.
