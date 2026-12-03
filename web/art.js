@@ -84,10 +84,32 @@ const ART = {
     <text class="big" x="80" y="94" text-anchor="middle">dzień 48: cały staw</text>
     <text class="s" x="80" y="20" text-anchor="middle">co dzień ×2</text>`,
   owce: `
-    ${[0, 1, 2].map((r) => [0, 1, 2, 3, 4].map((c) => `
-    <g transform="translate(${20 + c * 21} ${28 + r * 22})"><ellipse rx="7" ry="5"/><circle class="f" cx="7" cy="-2" r="2.6"/><path class="t" d="M-4 5v4M3 5v4"/></g>`).join("")).join("")}
-    <text class="big" x="140" y="54" text-anchor="middle">15</text>
-    <text class="s" x="140" y="64" text-anchor="middle">owiec</text>`,
+    <path class="a t" d="M2 90H158"/>
+    <path class="t" d="M96 62Q128 50 158 60"/>
+    <g transform="translate(104 66) scale(0.8)">
+      <path d="M5 9V15M9 10V15M17 10V15M21 9V15"/>
+      <path class="h" d="M3 3a4.5 4.5 0 0 1 7 -3.4a4.6 4.6 0 0 1 7.6 0a4.4 4.4 0 0 1 6.4 3.6a4 4 0 0 1 -2.6 7.2a4.6 4.6 0 0 1 -7.4 .8a4.6 4.6 0 0 1 -7.2 -.6a4.2 4.2 0 0 1 -3.8 -7.6Z"/>
+      <ellipse class="k" cx="25.5" cy="4.5" rx="3" ry="3.8" transform="rotate(20 25.5 4.5)"/>
+      <path class="k" d="M23.4 1.6l-2.6 -1.2l2 2.6Z"/>
+    </g><g transform="translate(132 70) scale(0.8)">
+      <path d="M5 9V15M9 10V15M17 10V15M21 9V15"/>
+      <path class="h" d="M3 3a4.5 4.5 0 0 1 7 -3.4a4.6 4.6 0 0 1 7.6 0a4.4 4.4 0 0 1 6.4 3.6a4 4 0 0 1 -2.6 7.2a4.6 4.6 0 0 1 -7.4 .8a4.6 4.6 0 0 1 -7.2 -.6a4.2 4.2 0 0 1 -3.8 -7.6Z"/>
+      <ellipse class="k" cx="25.5" cy="4.5" rx="3" ry="3.8" transform="rotate(20 25.5 4.5)"/>
+      <path class="k" d="M23.4 1.6l-2.6 -1.2l2 2.6Z"/>
+    </g><g transform="translate(78 74) scale(0.95)">
+      <path d="M5 9V15M9 10V15M17 10V15M21 9V15"/>
+      <path class="h" d="M3 3a4.5 4.5 0 0 1 7 -3.4a4.6 4.6 0 0 1 7.6 0a4.4 4.4 0 0 1 6.4 3.6a4 4 0 0 1 -2.6 7.2a4.6 4.6 0 0 1 -7.4 .8a4.6 4.6 0 0 1 -7.2 -.6a4.2 4.2 0 0 1 -3.8 -7.6Z"/>
+      <ellipse class="k" cx="25.5" cy="4.5" rx="3" ry="3.8" transform="rotate(20 25.5 4.5)"/>
+      <path class="k" d="M23.4 1.6l-2.6 -1.2l2 2.6Z"/>
+    </g>
+    <ellipse class="h" cx="36" cy="84" rx="15" ry="6.5"/>
+    <path d="M58 22q5 -7 9 0M62.5 21V90"/>
+    <path class="c" d="M26 79V60C26 51 31 47 37 47S48 51 48 60V79Z"/>
+    <path d="M46 80H56V90M40 80H50V90"/>
+    <circle class="h" cx="40" cy="39" r="7"/>
+    <path class="f" d="M33 33C33 24 35.5 20 39 20S45 24 45 33Z"/>
+    <path d="M27 34Q39 30 51 34"/>
+    <path d="M46 58L44 46M30 60L36 46"/>`,
   dol: `
     <text class="big" x="56" y="36" text-anchor="middle">3 × 3 × 3</text>
     <path d="M20 54H92"/>
@@ -111,10 +133,15 @@ const ART = {
     <circle class="f" cx="70" cy="40" r="2.6"/>
     ${priceTag(118, 30)}`,
   pierscien: `
-    <ellipse class="w" cx="62" cy="64" rx="26" ry="12"/>
-    <path class="f" d="M51 51L57 38H67L73 51L62 59Z"/>
-    <path class="t" d="M22 90Q62 78 102 90"/>
-    ${priceTag(116, 30)}`,
+    <path d="M6 78H154M16 78V96M144 78V96"/>
+    <path class="c" d="M34 78L44 60H116L126 78Z"/>
+    <ellipse class="h" cx="80" cy="67" rx="13" ry="5.5"/>
+    <path class="f" d="M72 60L76 52H84L88 60L80 66Z"/>
+    <path class="t" d="M76 52L80 60L84 52M72 60H88"/>
+    <path d="M132 78V50M128 50H136"/>
+    <path class="f" d="M132 46C128 41 131 37 132 32C134 37 136 41 132 46Z"/>
+    <path class="a t" d="M120 34l-5 -3M144 34l5 -3M132 24v-6"/>
+    <circle cx="26" cy="62" r="9"/><path d="M19.5 68.5L10 78"/>`,
   // --- framing (setting only; the two scenes of a pair look unrelated) ---
   zaraza: `
     <path d="M14 88V58L32 44L50 58V88M24 88V72H40V88"/>
