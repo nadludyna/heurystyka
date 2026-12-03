@@ -14,8 +14,9 @@ dowiaduje się, czym były przystanki i w które pułapki wpadł.
 2. Daj komisji zagrać na swoim laptopie albo zagraj, mówiąc na głos, co
    wybierasz. Najlepiej działa, gdy ktoś z komisji odpowie „10” w pytaniu o
    miecz i pochwę.
-3. Pokaż koniec gry: sekret drogi, przydomek, cztery pułapki z nazwami i pod
-   nimi odpowiedzi z wyjaśnieniami.
+3. Pokaż koniec gry: jarmark z sekretem drogi, drogę powrotną (na każdym
+   przystanku werdykt i wyjaśnienie), a w domu rachunek „N razy na 11”,
+   przydomek i cztery pułapki z nazwami.
 4. Otwórz „Wyniki graczy” (`/stats.html`): zagadki, ramowanie, utopione
    koszty i mediany wycen po wysokiej, niskiej i bez liczby (od 5 gier).
 5. Pokaż w DevTools odpowiedź `/api/run`: przeglądarka nie dostaje ani klucza
@@ -84,11 +85,24 @@ nowa.
 
 **Dlaczego gra na początku nie mówi, co sprawdza?** Bo gracz uprzedzony o
 ramowaniu albo kotwicy odpowiadałby inaczej. Ekran startowy mówi, co się
-wydarzy, i obiecuje sekret. Wyjaśnienie przychodzi po ostatniej odpowiedzi.
+wydarzy i o co toczy się gra: droga spróbuje gracza przechytrzyć. Wyjaśnienie
+przychodzi po ostatniej odpowiedzi, w drodze powrotnej.
 
-**Skąd przydomek, skoro gra nie daje wyniku?** To żart bez liczby: dostaje go
-pułapka, w którą gracz wpadał najczęściej. Pod spodem stoją odpowiedzi, z
-których się wziął.
+**Co to znaczy, że gra jest diagnostyczna?** Diagnozuje sposób podejmowania
+decyzji w czterech sytuacjach opisanych w literaturze. Gracz dostaje diagnozę
+swojej jednej gry: na każdym przystanku drogi powrotnej widzi, czy pułapka
+zadziałała, a w domu rachunek „N razy na 11” i cztery pułapki z nazwami.
+Diagnozę grupy pokazują „Wyniki graczy”. Gra mówi wprost, że to nie diagnoza
+kliniczna ani pomiar cechy.
+
+**Po co droga powrotna?** Sama lista odpowiedzi na końcu nie uczyła: gracz nie
+pamiętał już pytań. W drodze powrotnej wyjaśnienie stoi przy przystanku,
+którego dotyczy, z jego rysunkiem i odpowiedzią gracza.
+
+**Skąd przydomek i rachunek „N razy na 11”?** Przydomek to żart: dostaje go
+pułapka, w którą gracz wpadał najczęściej. Rachunek to liczba pułapek, które
+zadziałały w tej jednej grze (wyceny się nie liczą), bez normy i bez
+porównania z innymi. Każdą z nich gracz widział wcześniej w drodze powrotnej.
 
 **Czy jedna gra może kogoś zdiagnozować?** Nie, i gra mówi to wprost. Mało pytań
 na zjawisko i plan wewnątrzosobowy przy ramowaniu. To

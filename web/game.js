@@ -28,7 +28,7 @@ const keep = (review) => {
 const tidy = (t) => t.replace(/(?<=^|[\s(„])([aiouwzAIOUWZ]) /g, "$1" + String.fromCharCode(160));
 
 function only(id) {
-  for (const s of ["intro", "scene", "result", "error"]) $(s).hidden = s !== id;
+  for (const s of ["intro", "scene", "turn", "back", "result", "error"]) $(s).hidden = s !== id;
   $("ended").hidden = id !== "result";
   $("app").scrollTop = 0;
   enter($(id));
@@ -52,10 +52,11 @@ function fail(message, again) {
 
 // ---- the road ----
 
-function road(done, total) {
+function road(done, total, homeward = false) {
   const r = $("road");
+  r.classList.toggle("back", homeward);
   r.style.setProperty("--p", total ? done / total : 0);
-  r.classList.toggle("arrived", total > 0 && done === total);
+  r.classList.toggle("arrived", total > 0 && done === total && !homeward);
   const stops = $("stops");
   if (stops.children.length !== total) {
     stops.replaceChildren(...Array.from({ length: total }, (_, k) => {
@@ -84,9 +85,14 @@ async function start() {
   i = 0;
   keep(null);
   Sound.start();
-  $("total").textContent = run.steps.length;
-  $("count").hidden = false;
+  count("Przystanek ", run.steps.length);
   show();
+}
+
+function count(leg, total) {
+  $("leg").textContent = leg;
+  $("total").textContent = total;
+  $("count").hidden = false;
 }
 
 function show() {
@@ -120,9 +126,11 @@ function show() {
 // The drawing is as big as the stop leaves room for: it shrinks until the
 // stop fits the window without scrolling.
 function fit() {
-  if ($("scene").hidden) return;
-  const app = $("app"), pic = $("scene-art");
-  for (let w = 300; w >= 150; w -= 10) {
+  const stop = !$("scene").hidden;
+  const pic = stop ? $("scene-art") : $("back-art");
+  if (pic.closest("section").hidden) return;
+  const app = $("app");
+  for (let w = stop ? 300 : 210; w >= (stop ? 150 : 100); w -= 10) {
     pic.style.setProperty("--pic", w + "px");
     if (app.scrollHeight <= app.clientHeight) break;
   }
@@ -197,7 +205,17 @@ async function finish() {
 }
 
 function ended(review) {
-  renderReview(review);
+  played = review;
+  reveals = wayBack(review);
+  only("turn");
+  $("homeward").focus({ preventScroll: true });
+}
+
+function home(review) {
+  const n = $("stops").children.length;
+  road(0, n, true);
+  $("count").hidden = true;
+  renderResult(review);
   only("result");
   $("result-title").focus({ preventScroll: true });
 }
@@ -215,26 +233,93 @@ function calmPointer() {
   addEventListener("pointermove", arm);
 }
 
-// ---- the result: the answers gone through, in plain words ----
+// ---- the way back: the same stops in reverse, each with its trap shown ----
+
+let played = [];
+let reveals = [];
+let r = 0;
 
 const tag = (t, cls, text) => {
   const e = document.createElement(t);
   if (cls) e.className = cls;
-  if (text != null) e.textContent = text;
+  if (text != null) e.textContent = tidy(text);
   return e;
 };
-function section(title, rows, note) {
-  if (rows.length === 0) return [];
-  return [tag("h3", null, title), ...(note ? [tag("p", "why", tidy(note))] : []), ...rows];
+const said = (label, value) => {
+  const p = tag("p", "said");
+  p.append(tag("span", "label", label), tag("b", null, value));
+  return p;
+};
+const verdict = (caught, text) => tag("p", caught ? "verdict caught" : "verdict", text);
+const WORKED = "Pułapka zadziałała", MISSED = "Pułapka nie zadziałała";
+
+const pairsOf = (items) => Object.values(Object.groupBy(items.filter((x) => x.kind === "frame"), (x) => x.pair))
+  .filter((p) => p.length === 2)
+  .map((p) => (p[0].frame === "gain" ? p : [p[1], p[0]]));
+
+// One card per riddle and per paid-for choice, one per pair of choices and
+// one for the three prices, in the order the wagon meets them going home.
+function wayBack(items) {
+  const cards = [], seen = new Set();
+  const pairs = pairsOf(items), prices = items.filter((x) => x.kind === "anchor");
+  items.forEach((x, at) => { x.at = at; });
+  for (const x of [...items].reverse()) {
+    const key = x.kind === "frame" ? x.pair : x.kind === "anchor" ? "anchor" : x.id;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (x.kind === "crt") {
+      cards.push({ at: x.at, art: x.id, kind: "Zagadka", title: x.title, body: [
+        tag("p", "quote", `${x.text} ${x.ask}`),
+        said("Twoja odpowiedź: ", x.said),
+        x.right ? verdict(false, MISSED) : x.first ? verdict(true, `${WORKED}: to pierwsza myśl`) : verdict(false, "Pomyłka, ale nie ta z pułapki"),
+        tag("p", "why", (x.right ? "" : `Dobra odpowiedź: ${x.answer}. `) + x.why),
+      ] });
+    } else if (x.kind === "sunk") {
+      const stays = x.value === "keep";
+      cards.push({ at: x.at, art: x.id, kind: "Już zapłacone", title: x.title, body: [
+        tag("p", "quote", `${x.text} ${x.ask}`),
+        said("Twój wybór: ", x.label),
+        verdict(stays, stays ? `${WORKED}: trzymasz się opłaconego` : MISSED),
+        tag("p", "why", x.why),
+      ] });
+    } else if (x.kind === "frame") {
+      const pair = pairs.find((p) => p[0].pair === x.pair);
+      if (!pair) continue;
+      const changed = pair[0].value !== pair[1].value;
+      cards.push({ at: x.at, art: x.id, kind: "Ten sam wybór, inne słowa", title: x.group, body: [
+        ...pair.map((y) => said(`${y.title}: `, y.label)),
+        verdict(changed, changed ? `${WORKED}: decyzja idzie za słowami` : `${MISSED}: wybierasz tak samo`),
+        tag("p", "why", x.why),
+        tag("p", "why study", x.study),
+      ] });
+    } else {
+      cards.push({ at: x.at, art: x.id, kind: "Wyceny", title: "Dywan, koń i pierścień", body: [
+        ...[...prices].sort((a, b) => a.at - b.at).map((y) => said(
+          y.question ? `${y.title}, w pytaniu ${y.question}: ` : `${y.title}, pytanie bez liczby: `, y.said)),
+        tag("p", "why", "Liczba z pytania przyciąga wycenę: po wysokiej ludzie wyceniają wyżej, po niskiej niżej. Cen tu nie znasz, więc tym mocniej się jej trzymasz."),
+        tag("p", "why study", "Każdy gracz słyszy inne liczby, więc u jednej osoby tej pułapki nie da się ocenić. Pokażą ją dopiero „Wyniki graczy”."),
+      ] });
+    }
+  }
+  return cards;
 }
 
-function row(title, lines, why) {
-  const d = tag("div", "item");
-  d.append(tag("div", "name", title));
-  for (const l of lines) d.append(tag("div", "said", tidy(l)));
-  if (why) d.append(tag("p", "why", tidy(why)));
-  return d;
+function reveal() {
+  const c = reveals[r], n = $("stops").children.length;
+  $("step").textContent = r + 1;
+  road(c.at, n, true);
+  Sound.stage(c.at);
+  $("back-art").replaceChildren(...[art(c.art)].filter(Boolean));
+  $("back-kind").textContent = c.kind;
+  $("back-title").textContent = c.title;
+  $("back-body").replaceChildren(...c.body);
+  $("onward").textContent = r === reveals.length - 1 ? "Do domu" : "Dalej";
+  only("back");
+  fit();
+  $("onward").focus({ preventScroll: true });
 }
+
+// ---- home: how many traps worked, a nickname and the four traps by name ----
 
 // One of the four traps, as the result names it: what it is and what the
 // player's answers show. A trap the player fell into at least once is marked.
@@ -242,7 +327,7 @@ function trap(name, effect, what, you, caught) {
   const d = tag("div", caught ? "trap caught" : "trap");
   const head = tag("div", "head");
   head.append(tag("span", "name", name), tag("span", "effect", effect));
-  d.append(head, tag("p", "what", tidy(what)), tag("p", "you", tidy(you)));
+  d.append(head, tag("p", "what", what), tag("p", "you", you));
   return d;
 }
 
@@ -260,52 +345,40 @@ function nickname(shares) {
   return top < 0.4 ? COOL : NICKS[shares.indexOf(top)];
 }
 
-function renderReview(items) {
+function renderResult(items) {
   const of = (kind) => items.filter((x) => x.kind === kind);
-  const crt = of("crt"), frames = of("frame"), sunk = of("sunk"), prices = of("anchor");
+  const crt = of("crt"), sunk = of("sunk"), prices = of("anchor"), pairs = pairsOf(items);
   const right = crt.filter((x) => x.right).length;
   const first = crt.filter((x) => x.first).length;
-  const pairs = Object.values(Object.groupBy(frames, (x) => x.pair)).filter((p) => p.length === 2);
   const changed = pairs.filter(([a, b]) => a.value !== b.value).length;
   const stayed = sunk.filter((x) => x.value === "keep").length;
   const share = (n, of) => (of ? n / of : 0);
+  const caught = first + changed + stayed, traps = crt.length + pairs.length + sunk.length;
+
+  $("result-title").textContent = tidy(caught
+    ? `Droga przechytrzyła cię ${caught} ${plural(caught, "raz", "razy", "razy")} na ${traps}`
+    : "Droga nie przechytrzyła cię ani razu");
 
   const [name, text] = nickname([share(first, crt.length), share(changed, pairs.length), share(stayed, sunk.length)]);
   $("nick-name").textContent = name;
   $("nick-text").textContent = tidy(text);
 
-  const traps = [];
-  if (crt.length) traps.push(trap("Zagadki", "refleksja poznawcza",
+  const cards = [];
+  if (crt.length) cards.push(trap("Zagadki", "refleksja poznawcza",
     "Szybka odpowiedź brzmi dobrze, a jest błędna.",
     `Dobrze ${right} z ${crt.length}. ` + (first
       ? `Pierwsza myśl wygrała ${first} ${plural(first, "raz", "razy", "razy")}.`
       : "Pierwsza myśl nie wygrała ani razu."), first > 0));
-  if (pairs.length) traps.push(trap("Ten sam wybór, inne słowa", "efekt ramowania",
+  if (pairs.length) cards.push(trap("Ten sam wybór, inne słowa", "efekt ramowania",
     "Ten sam wybór opisany raz jako zysk, raz jako strata.",
     changed ? `W ${changed} z ${pairs.length} par wybierasz inaczej.` : "W każdej parze wybierasz tak samo.", changed > 0));
-  if (sunk.length) traps.push(trap("Już zapłacone", "efekt utopionych kosztów",
+  if (sunk.length) cards.push(trap("Już zapłacone", "efekt utopionych kosztów",
     "Wydane monety nie wrócą, a i tak wpływają na decyzję.",
     stayed ? `W ${stayed} z ${sunk.length} sytuacji zostajesz przy opłaconym.` : "Ani razu nie zostajesz przy opłaconym.", stayed > 0));
-  if (prices.length) traps.push(trap("Wyceny", "efekt zakotwiczenia",
+  if (prices.length) cards.push(trap("Wyceny", "efekt zakotwiczenia",
     "Liczba z pytania przyciąga wycenę.",
-    "U jednej osoby tego nie widać. Pokażą to „Wyniki graczy”."));
-  $("traps").replaceChildren(...traps);
-
-  $("review").replaceChildren(
-    ...section("Zagadki", crt.map((x) => row(x.title, [
-      `Twoja odpowiedź: ${x.said}${x.right ? ", dobrze." : x.first ? " (pierwsza myśl)." : "."}`,
-      ...(x.right ? [] : [`Dobra odpowiedź: ${x.answer}.`]),
-    ], x.right ? "" : x.why)),
-    crt.some((x) => x.first) ? "„Pierwsza myśl” to odpowiedź, która zwykle przychodzi do głowy najpierw." : ""),
-    ...section("Ten sam wybór, inne słowa", pairs.map((p) => {
-      const [g, l] = p[0].frame === "gain" ? p : [p[1], p[0]];
-      return row(g.group, [`Opisany jako zysk: ${g.label}.`, `Opisany jako strata: ${l.label}.`], g.why);
-    })),
-    ...section("Już zapłacone", sunk.map((x) => row(x.title, [`Twój wybór: ${x.label}.`], x.why))),
-    ...section("Wyceny", prices.map((x) => row(x.title, [x.question
-      ? `W pytaniu padła liczba ${x.question}. Twoja wycena: ${x.said}.`
-      : `Pytanie bez liczby. Twoja wycena: ${x.said}.`]))),
-  );
+    "Poza rachunkiem: u jednej osoby tego nie widać. Pokażą to „Wyniki graczy”."));
+  $("traps").replaceChildren(...cards);
 }
 
 // ---- keys: 1, 2… pick an answer, Enter goes on ----
@@ -353,7 +426,21 @@ road(0, Number($("total").textContent));
 $("intro-art").replaceChildren(art("intro"));
 $("result-art").replaceChildren(art("result"));
 
+$("turn-art").replaceChildren(art("result"));
+
 $("start").onclick = start;
+$("homeward").onclick = () => {
+  r = 0;
+  Sound.click();
+  count("Powrót ", reveals.length);
+  reveal();
+};
+$("onward").onclick = () => {
+  Sound.click();
+  r++;
+  if (r < reveals.length) reveal();
+  else home(played);
+};
 $("again").onclick = start;
 $("retry").onclick = () => retry && retry();
 $("number").oninput = () => { if (number() != null) refuse(false); };
@@ -374,5 +461,5 @@ if (back) {
   history.replaceState(null, "", "./");
   const stops = Number($("total").textContent);
   road(stops, stops);
-  ended(back);
+  home(back);
 }

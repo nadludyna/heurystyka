@@ -35,6 +35,8 @@ type Item struct {
 	ID     string   `json:"id"`
 	Title  string   `json:"title"`
 	Kind   string   `json:"kind"`
+	Text   string   `json:"text"` // the stop as the player saw it
+	Ask    string   `json:"ask"`
 	Value  string   `json:"value"`           // as given: a number or an option value
 	Label  string   `json:"label,omitempty"` // the option's words
 	Unit   string   `json:"unit,omitempty"`
@@ -47,6 +49,7 @@ type Item struct {
 	Intuitive *float64 `json:"intuitive,omitempty"`
 	Right     bool     `json:"right,omitempty"`
 	Why       string   `json:"why,omitempty"`
+	Study     string   `json:"study,omitempty"` // frame: what the published experiment found
 
 	Said     string `json:"said,omitempty"`     // a numeric answer in words: "5 monet"
 	Answer   string `json:"answer,omitempty"`   // crt: the correct answer in words
@@ -89,7 +92,7 @@ func Review(steps []Step, answers []Answer) []Item {
 			continue
 		}
 		s := st.Scenario
-		it := Item{ID: s.ID, Title: s.Title, Kind: s.Kind, Value: v, Unit: s.Unit, Pair: s.Pair, Frame: s.Frame}
+		it := Item{ID: s.ID, Title: s.Title, Kind: s.Kind, Text: st.Text, Ask: st.Ask, Value: v, Unit: s.Unit, Pair: s.Pair, Frame: s.Frame}
 		for _, o := range s.Options {
 			if o.Value == v {
 				it.Label = o.Label
@@ -103,7 +106,7 @@ func Review(steps []Step, answers []Answer) []Item {
 		case KindSunk:
 			it.Why = s.Why
 		case KindFrame:
-			it.Group, it.Why = PairTitles[s.Pair], PairNotes[s.Pair]
+			it.Group, it.Why, it.Study = PairTitles[s.Pair], PairNotes[s.Pair], PairStudies[s.Pair]
 		case KindAnchor:
 			n, _ := ParseNumber(v)
 			it.Said = Amount(n, s.Unit)
