@@ -186,7 +186,6 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 .rig .wheel .hub { fill: var(--acc); stroke: none; }
 .rig .glow { fill: var(--acc); stroke: none; filter: drop-shadow(0 0 3px var(--acc)); }
 .rig .dust circle { fill: var(--dim); stroke: none; opacity: 0; }
-.art .rig * { vector-effect: non-scaling-stroke; }
 .art .rig .solid, .art .rig .wheel circle:not(.hub) { fill: var(--card); }
 .art .rig .dust { display: none; }
 .road.moving .wagon svg { animation: bump .6s var(--ease); }
@@ -314,6 +313,11 @@ button { font: inherit; color: inherit; }
 .art .k { fill: var(--ink); }
 .art .c { fill: color-mix(in srgb, var(--acc) 18%, var(--card)); }
 .art .d { stroke-dasharray: 4 5; }
+.art .rig path, .art .rig circle { stroke-width: calc(2.2px / var(--s, 1)); }
+.art .rig .thin { stroke-width: calc(1.4px / var(--s, 1)); }
+.art .rig .rein { stroke-width: calc(1.2px / var(--s, 1)); }
+.art .rig .mane { stroke-width: calc(3px / var(--s, 1)); }
+.art .rig .hat, .art .rig .wheel .spokes { stroke-width: calc(1.6px / var(--s, 1)); }
 .art .w { stroke-width: 5; }
 .art .n circle { fill: var(--card); stroke: none; }
 

@@ -79,7 +79,7 @@ grupę: widać ją, porównując wyceny po wysokiej i niskiej liczbie u wielu os
 Z trzech wycen jednej osoby nie da się jej rzetelnie policzyć.
 
 **Czy rysunki nie podpowiadają?** Rysunek pokazuje tylko to, co stoi w treści:
-dane zagadki bez rozwiązania, przedmiot z pustą metką, obie strony wyboru z tą
+dane zagadki bez rozwiązania, rzecz na sprzedaż bez żadnej liczby, obie strony wyboru z tą
 samą wagą. Trzy rysunki, które w wersji 1.1 podpowiadały, są narysowane od
 nowa.
 

@@ -44,9 +44,11 @@ liczy, czego celowo nie robi i gdzie są ograniczenia.
 - **Po każdej odpowiedzi słychać ten sam neutralny stuk**, niezależnie od
   wyboru. Melodia podróży zależy tylko od numeru przystanku. Dźwięk jest
   syntetyzowany w przeglądarce (Web Audio API) i można go wyłączyć.
-- **Każdy przystanek ma rysunek, który pokazuje tylko to, co stoi w treści.**
-  Zagadka: same dane, nigdy rozwiązanie ani „pierwsza myśl”. Wycena: przedmiot
-  z pustą metką, nigdy liczba z pytania. Para ramowania: samo miejsce akcji,
+- **Każdy przystanek ma rysunek: małą scenę z osobami i rzeczami z treści.**
+  Wszystkie są w stylu wozu na drodze i składają się z tych samych elementów
+  (postać w tunice i kapeluszu, koń, dom, stół). Zagadka: kto mówi i gdzie,
+  bez liczb, rozwiązania i „pierwszej myśli”. Wycena: rzecz na sprzedaż, bez
+  żadnej liczby. Para ramowania: samo miejsce akcji,
   a dwie sceny jednej pary nie są do siebie podobne. „Już zapłacone”: obie
   strony wyboru narysowane z tą samą wagą. Wersja 1.2 nie miała rysunków, bo
   trzy z nich podpowiadały: akcent na jednym drogowskazie (Dwa targi, wtedy Dwie karawany),
@@ -73,9 +75,9 @@ Sześć zagadek, w których pierwsza, szybka odpowiedź jest błędna:
 
 | Zagadka | Dobra | Pierwsza myśl | Źródło |
 |---|---|---|---|
-| Kowal (miecz i pochwa) | 5 | 10 | Frederick (2005) |
-| Podkowy | 5 | 100 | Frederick (2005) |
-| Mech na stawie | 47 | 24 | Frederick (2005) |
+| Miecz i pochwa | 5 | 10 | Frederick (2005) |
+| Kuźnia (podkowy) | 5 | 100 | Frederick (2005) |
+| Zielony staw (mech) | 47 | 24 | Frederick (2005) |
 | Wyścig | 2 | 1 | Thomson i Oppenheimer (2016) |
 | Pasterz | 8 | 7 | Thomson i Oppenheimer (2016) |
 | Grabarz (dół 3×3×3) | 0 | 27 | Thomson i Oppenheimer (2016) |
@@ -246,6 +248,11 @@ koniec:
   przystanku, którego dotyczy, razem z jego rysunkiem.
 - **Przydomek** wrócił jako żart bez skali.
 - **Wóz ma konia i woźnicę.**
+- **Rysunki jako sceny.** Wcześniejsze rysunki były zestawami znaków (metka
+  z pytajnikiem, dokument, podium) i nie dawało się z nich odczytać sytuacji.
+  Teraz każdy pokazuje, kto i gdzie mówi do kupca.
+- **Zwykły język.** Postać mówi do kupca w mowie zależnej („Majster chwali
+  się, że u niego 5 kowali robi 5 podków w 5 minut”), bez dialogów z myślnikami.
 - **Jeden narrator i jedna historia.** Każdy przystanek zaczyna się od zdania,
   które stawia kupca w miejscu („Przy drodze siedzi zmartwiony pasterz”,
   „Mijasz staw”, „W porcie czeka twój statek”), a dopiero potem podaje dane.
