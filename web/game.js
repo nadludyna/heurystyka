@@ -95,8 +95,10 @@ function show() {
   $("step").textContent = i + 1;
   road(i, run.steps.length);
   Sound.stage(i);
+  $("scene-art").replaceChildren(...[art(s.id)].filter(Boolean));
   $("title").textContent = s.title;
   $("text").textContent = tidy(s.text);
+  $("ask").textContent = tidy(s.ask);
 
   const numeric = !s.options || s.options.length === 0;
   $("numeric").hidden = !numeric;
@@ -111,8 +113,22 @@ function show() {
     $("choices").replaceChildren(...s.options.map((o, k) => option(k + 1, o.label, () => choose(o.value, k))));
   }
   only("scene");
+  fit();
   (numeric ? $("number") : $("title")).focus({ preventScroll: true });
 }
+
+// The drawing is as big as the stop leaves room for: it shrinks until the
+// stop fits the window without scrolling.
+function fit() {
+  if ($("scene").hidden) return;
+  const app = $("app"), pic = $("scene-art");
+  for (let w = 300; w >= 150; w -= 10) {
+    pic.style.setProperty("--pic", w + "px");
+    if (app.scrollHeight <= app.clientHeight) break;
+  }
+}
+addEventListener("resize", fit);
+document.fonts.ready.then(fit);
 
 function option(key, label, onclick) {
   const b = document.createElement("button");
@@ -220,30 +236,67 @@ function row(title, lines, why) {
   return d;
 }
 
+// One of the four traps, as the result names it: what it is and what the
+// player's answers show. A trap the player fell into at least once is marked.
+function trap(name, effect, what, you, caught) {
+  const d = tag("div", caught ? "trap caught" : "trap");
+  const head = tag("div", "head");
+  head.append(tag("span", "name", name), tag("span", "effect", effect));
+  d.append(head, tag("p", "what", tidy(what)), tag("p", "you", tidy(you)));
+  return d;
+}
+
+// The nickname goes to the trap the player fell into most often, by share of
+// its stops; below 40% in every trap it goes to the cool head.
+const NICKS = [
+  ["Szybka ręka", "Ufasz pierwszej myśli. Zwykle oszczędza to czas, czasem kosztuje monety."],
+  ["Czułe ucho", "Słowa „uratujesz” i „umrze” ważą u ciebie więcej niż same liczby."],
+  ["Zaciśnięta pięść", "Trudno ci puścić to, co już kosztowało cię monety."],
+];
+const COOL = ["Chłodna głowa", "Pułapki próbowały, ale tym razem wygrał rachunek."];
+
+function nickname(shares) {
+  const top = Math.max(...shares);
+  return top < 0.4 ? COOL : NICKS[shares.indexOf(top)];
+}
+
 function renderReview(items) {
   const of = (kind) => items.filter((x) => x.kind === kind);
   const crt = of("crt"), frames = of("frame"), sunk = of("sunk"), prices = of("anchor");
   const right = crt.filter((x) => x.right).length;
+  const first = crt.filter((x) => x.first).length;
   const pairs = Object.values(Object.groupBy(frames, (x) => x.pair)).filter((p) => p.length === 2);
   const changed = pairs.filter(([a, b]) => a.value !== b.value).length;
   const stayed = sunk.filter((x) => x.value === "keep").length;
+  const share = (n, of) => (of ? n / of : 0);
 
-  const sum = [];
-  if (crt.length) sum.push(`Zagadki: dobrze ${right} z ${crt.length}.`);
-  if (pairs.length) sum.push(changed
-    ? `Ten sam wybór, inne słowa: w ${changed} z ${pairs.length} par wybierasz inaczej przy opisie zysku niż przy opisie straty.`
-    : `Ten sam wybór, inne słowa: wybierasz tak samo przy opisie zysku i przy opisie straty.`);
-  if (sunk.length) sum.push(stayed
-    ? `Już zapłacone: w ${stayed} z ${sunk.length} sytuacji zostajesz przy tym, co już opłacone.`
-    : `Już zapłacone: ani razu nie zostajesz przy tym, co już opłacone.`);
-  $("sum").replaceChildren(...sum.map((t) => tag("li", null, tidy(t))));
+  const [name, text] = nickname([share(first, crt.length), share(changed, pairs.length), share(stayed, sunk.length)]);
+  $("nick-name").textContent = name;
+  $("nick-text").textContent = tidy(text);
+
+  const traps = [];
+  if (crt.length) traps.push(trap("Zagadki", "refleksja poznawcza",
+    "Szybka odpowiedź brzmi dobrze, a jest błędna.",
+    `Dobrze ${right} z ${crt.length}. ` + (first
+      ? `Pierwsza myśl wygrała ${first} ${plural(first, "raz", "razy", "razy")}.`
+      : "Pierwsza myśl nie wygrała ani razu."), first > 0));
+  if (pairs.length) traps.push(trap("Ten sam wybór, inne słowa", "efekt ramowania",
+    "Ten sam wybór opisany raz jako zysk, raz jako strata.",
+    changed ? `W ${changed} z ${pairs.length} par wybierasz inaczej.` : "W każdej parze wybierasz tak samo.", changed > 0));
+  if (sunk.length) traps.push(trap("Już zapłacone", "efekt utopionych kosztów",
+    "Wydane monety nie wrócą, a i tak wpływają na decyzję.",
+    stayed ? `W ${stayed} z ${sunk.length} sytuacji zostajesz przy opłaconym.` : "Ani razu nie zostajesz przy opłaconym.", stayed > 0));
+  if (prices.length) traps.push(trap("Wyceny", "efekt zakotwiczenia",
+    "Liczba z pytania przyciąga wycenę.",
+    "U jednej osoby tego nie widać. Pokażą to „Wyniki graczy”."));
+  $("traps").replaceChildren(...traps);
 
   $("review").replaceChildren(
     ...section("Zagadki", crt.map((x) => row(x.title, [
       `Twoja odpowiedź: ${x.said}${x.right ? ", dobrze." : x.first ? " (pierwsza myśl)." : "."}`,
       ...(x.right ? [] : [`Dobra odpowiedź: ${x.answer}.`]),
     ], x.right ? "" : x.why)),
-    crt.some((x) => x.first) ? "„Pierwsza myśl” to odpowiedź, która w tej zagadce zwykle przychodzi do głowy najpierw." : ""),
+    crt.some((x) => x.first) ? "„Pierwsza myśl” to odpowiedź, która zwykle przychodzi do głowy najpierw." : ""),
     ...section("Ten sam wybór, inne słowa", pairs.map((p) => {
       const [g, l] = p[0].frame === "gain" ? p : [p[1], p[0]];
       return row(g.group, [`Opisany jako zysk: ${g.label}.`, `Opisany jako strata: ${l.label}.`], g.why);
@@ -251,8 +304,7 @@ function renderReview(items) {
     ...section("Już zapłacone", sunk.map((x) => row(x.title, [`Twój wybór: ${x.label}.`], x.why))),
     ...section("Wyceny", prices.map((x) => row(x.title, [x.question
       ? `W pytaniu padła liczba ${x.question}. Twoja wycena: ${x.said}.`
-      : `Pytanie bez liczby. Twoja wycena: ${x.said}.`])),
-    "Czy liczba w pytaniu przyciąga wycenę, widać dopiero przy wielu graczach. Pokazuje to strona „Wyniki graczy”."),
+      : `Pytanie bez liczby. Twoja wycena: ${x.said}.`]))),
   );
 }
 
@@ -298,6 +350,8 @@ const soundLabel = () => {
 soundLabel();
 soundButton.onclick = () => { Sound.toggle(); soundLabel(); };
 road(0, Number($("total").textContent));
+$("intro-art").replaceChildren(art("intro"));
+$("result-art").replaceChildren(art("result"));
 
 $("start").onclick = start;
 $("again").onclick = start;

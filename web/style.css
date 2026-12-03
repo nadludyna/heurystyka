@@ -10,6 +10,7 @@
 :root { color-scheme: light dark; }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { --orn-k: 1.3; }
 :root {
   --page: light-dark(#e9e3ef, #0b090d);       /* around the frame, in a browser tab */
   --bg: light-dark(#f6f3f8, #131016);
@@ -27,6 +28,7 @@
   --tonal: color-mix(in srgb, var(--acc) 72%, var(--fg));
   --glow: light-dark(rgba(122, 63, 194, .24), rgba(183, 127, 240, .32));
   --err: light-dark(#c92a2a, #ff6b6b);
+  --orn-k: 1;                                 /* the sky and the land, a little stronger on white */
   --ink: light-dark(#3a3044, #e6dcf1);        /* the drawings' lines */
   --series-1: light-dark(#7a3fc2, #b77ff0);   /* chart pair checked for contrast on --card (dataviz validator) */
   --series-2: light-dark(#c2410c, #e76624);
@@ -52,7 +54,7 @@ body {
 }
 /* An app, not a document: a stray click or Ctrl+A doesn't paint the buttons blue.
    The story text, the results and the tables stay selectable. */
-.text, table, .lead, #review, .sum { -webkit-user-select: text; user-select: text; }
+.text, .ask, table, .lead, #review, .nick, .traps { -webkit-user-select: text; user-select: text; }
 a { color: var(--tonal); }
 
 /* ---- the frame: the window itself ----
@@ -98,7 +100,10 @@ html.win [data-win] { display: grid !important; }
    A stop starts at the same height every time, so its title doesn't jump. */
 .scroll:not(.wide) { display: flex; flex-direction: column; }
 .scroll:not(.wide) > .card { flex: none; margin-block: auto; }
-.scroll:not(.wide) > #scene { margin-block: 14px auto; }
+/* A stop fills the height: the situation with its drawing on top, the question
+   and the answers at the bottom, both always in the same place. */
+.scroll:not(.wide) > #scene { flex: 1 0 auto; margin-block: 6px 0; display: flex; flex-direction: column; }
+#scene .body { flex: 1 0 auto; display: flow-root; }
 .scroll.wide > * { max-width: 880px; }
 .scroll::-webkit-scrollbar { width: 10px; }
 .scroll::-webkit-scrollbar-thumb { background: var(--road); border: 2px solid transparent; border-radius: 6px; background-clip: padding-box; }
@@ -113,6 +118,17 @@ html.win [data-win] { display: grid !important; }
 }
 .title { min-width: 0; }
 h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; letter-spacing: .38em; }
+.sky { flex: 1 1 0; min-width: 0; max-width: 250px; height: 50px; margin: -6px auto -6px 4px; }
+.sky svg, .land svg { display: block; width: 100%; height: 100%; }
+/* The frame's drawings: the accent colour, faint, in four strengths. */
+.sky path, .sky circle, .land path, .land circle {
+  fill: none; stroke: var(--acc); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
+.sky .dots circle, .land .dots circle { fill: var(--acc); stroke: none; opacity: calc(.4 * var(--orn-k)); }
+.o1 { opacity: calc(.3 * var(--orn-k)); }
+.o2 { opacity: calc(.28 * var(--orn-k)); }
+.o3 { opacity: calc(.36 * var(--orn-k)); }
+.o4 { opacity: calc(.46 * var(--orn-k)); }
 .top .end { margin-left: auto; display: flex; align-items: center; gap: 2px; }
 .wsep { width: 1px; height: 18px; margin: 0 6px; background: var(--line2); align-self: center; }
 
@@ -120,10 +136,14 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 
 /* ---- the bottom: the road with the wagon, how far the journey has gone ---- */
 .foot { flex: none; position: relative; padding: 2px 24px 12px; }
-.status { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-height: 20px; margin-bottom: 2px; }
+/* The stop's number stands over the road's end, in the faded edge of the scroll
+   area, so it takes no height from the stop. The buttons after the game get a row. */
+.status { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
 .ended { display: flex; gap: 8px; }
-.count { margin: 0 0 0 auto; font-size: 13.5px; line-height: 18px; color: var(--dim); white-space: nowrap; }
+.count { position: absolute; right: 24px; bottom: calc(100% - 4px); margin: 0; font-size: 13.5px; line-height: 18px; color: var(--dim); white-space: nowrap; }
 .count b { color: var(--fg); font-weight: 600; }
+/* The land lies behind the road: the wagon drives past it. */
+.land { position: absolute; inset: auto 0 0; height: 64px; pointer-events: none; }
 
 /* --p is how far the journey has gone, 0..1. The wagon (--w wide) goes from the
    start of the road to the flag at its end (--g); a stop is a dot on the way. */
@@ -175,7 +195,7 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 18px;
-  padding: 26px 26px 24px;
+  padding: 22px 26px 22px;
   box-shadow: var(--shadow);
   margin-top: 14px;
 }
@@ -185,7 +205,9 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; font-weight: 650; letter-spacing: -.005em; text-wrap: balance; }
 h2:focus { outline: none; }
 p { margin: 0 0 14px; text-wrap: pretty; }
-.text { margin-bottom: 0; font-size: 17px; line-height: 1.62; max-width: 62ch; }
+.text { margin-bottom: 0; font-size: 17px; line-height: 1.55; max-width: 62ch; }
+/* A stop is the situation and then, apart from it, the question. */
+.ask { margin: 14px 0 0; font-size: 17.5px; line-height: 1.45; font-weight: 650; }
 .dim { color: var(--dim); }
 .small { font-size: 14px; }
 
@@ -226,9 +248,9 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 
 /* ---- answers ---- */
-.choices { display: grid; gap: 10px; margin-top: 20px; }
+.choices { display: grid; gap: 8px; margin-top: 16px; }
 .opt {
-  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px;
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px;
   padding: 12px 16px; text-align: left; cursor: pointer;
   border: 1px solid var(--edge); border-radius: 14px; background: transparent;
   font-size: 15.5px; line-height: 1.4;
@@ -247,7 +269,7 @@ button { font: inherit; color: inherit; }
 .choices.done .opt:not(.picked) { opacity: .4; }
 .choices.done .opt { pointer-events: none; }
 
-.numeric { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.numeric { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .hint { flex-basis: 100%; margin: 0; font-size: 14px; color: var(--err); }
 .field {
   flex: 1; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px;
@@ -263,13 +285,47 @@ button { font: inherit; color: inherit; }
 .field .unit { color: var(--dim); font-size: 15.5px; white-space: nowrap; }
 .numeric .btn { height: 52px; border-radius: 14px; min-width: 112px; }
 
+/* ---- drawings (art.js): beside the text, which flows around them ---- */
+.pic { float: right; width: var(--pic, 190px); margin: 0 0 10px 20px; border-radius: 14px; padding: 8px; background: color-mix(in srgb, var(--acc) 6%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.pic:empty { display: none; }
+.pic ~ .actions, .pic ~ .nick { clear: both; }
+.art svg { display: block; width: 100%; height: auto; aspect-ratio: 160 / 100; overflow: visible; }
+.art path, .art circle, .art ellipse {
+  fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+}
+.art text { fill: var(--ink); stroke: none; font: 600 10px Onest, system-ui, sans-serif; }
+.art text.big { font-size: 13px; font-weight: 700; }
+.art text.s { font-size: 9.5px; font-weight: 500; fill: var(--dim); }
+.art text.a { fill: var(--acc); stroke: none; }
+.art .a { stroke: var(--acc); }
+.art .f, .art .f * { fill: var(--acc); stroke: var(--acc); }
+.art .o { fill-opacity: .3; }
+.art .h, .art .h * { fill: var(--card); }
+.art .t { stroke-width: 1.4; }
+.art .d { stroke-dasharray: 4 5; }
+.art .w { stroke-width: 5; }
+.art .n circle { fill: var(--card); stroke: none; }
+
 /* ---- start ---- */
 .lead { font-size: 17px; line-height: 1.6; }
 .lead + .fine { margin-top: 0; }
+.lead.secret { font-weight: 600; color: var(--tonal); }
 
 /* ---- result: the answers gone through ---- */
-.sum { margin: 4px 0 0; padding: 0 0 0 20px; display: grid; gap: 6px; line-height: 1.55; }
-.sum li::marker { color: var(--acc); }
+.nick { margin: 4px 0 18px; padding: 14px 18px; border-radius: 14px; background: color-mix(in srgb, var(--acc) 9%, transparent); }
+.nick .label { font-size: 13.5px; color: var(--dim); }
+.nick .name { font-size: 28px; line-height: 1.2; font-weight: 750; color: var(--tonal); letter-spacing: -.01em; }
+.nick p { margin: 4px 0 0; }
+.traps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.trap { border: 1px solid var(--line2); border-radius: 14px; padding: 12px 14px; }
+.trap.caught { border-color: color-mix(in srgb, var(--acc) 55%, transparent); background: color-mix(in srgb, var(--acc) 7%, transparent); }
+.trap .head { display: flex; flex-direction: column; margin-bottom: 6px; }
+.trap .name { font-weight: 650; }
+.trap .effect { font-size: 13px; color: var(--dim); }
+.trap p { margin: 0; font-size: 14.5px; line-height: 1.5; }
+.trap .what { color: var(--dim); }
+.trap .you { margin-top: 6px; }
+.over { margin: 30px 0 0; font-size: 17px; font-weight: 650; }
 #review h3 { margin: 26px 0 2px; font-size: 13.5px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
 #review .item { padding: 12px 0; border-bottom: 1px solid var(--line); }
 #review .item:last-of-type { border-bottom: 0; }
@@ -314,13 +370,18 @@ tbody th { color: var(--fg); font-weight: 600; }
 tbody th .small { font-weight: 400; }
 tr:last-child > * { border-bottom: 0; }
 
+@media (max-width: 600px) { .sky { display: none; } }
+@media (max-width: 760px) { html.win .sky { display: none; } }
 @media (max-width: 520px) {
   .top { padding: 14px 8px 8px 14px; gap: 8px; }
   .scroll { padding: 2px 4px 18px; }
   .foot { padding: 0 14px; }
+  .pic { float: none; width: 170px; margin: 0 auto 12px; }
+  .traps { grid-template-columns: 1fr; }
   .card { padding: 20px 18px; border-radius: 16px; }
   h1 { font-size: 17px; letter-spacing: .28em; }
   .logo { width: 38px; height: 38px; border-radius: 10px; }
+  .count { right: 14px; }
   .count .word { display: none; }
   .numeric { flex-direction: column; flex-wrap: nowrap; }
   .numeric .field { flex: none; }

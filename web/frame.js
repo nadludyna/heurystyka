@@ -1,6 +1,7 @@
 "use strict";
 
-// The frame both pages share: the window itself and its buttons.
+// The frame both pages share: the window itself, with the sky in its header
+// and the land under its road, and its buttons.
 // - The theme is the one picked with the button, else the system's. It is set
 //   before the page is drawn, so this file loads in <head>.
 // - In the game's own Windows window (WebView2) the page is the whole window:
@@ -22,7 +23,42 @@
   root.dataset.theme = theme();
   if (host) root.classList.add("win");
 
+  // ---- the sky in the header and the land under the road: one line style with
+  // the scenes (art.js). They never change during a run and carry no money,
+  // dice or words, so nothing in them leans toward an answer. ----
+
+  // viewBox 0 0 240 56: clouds, birds, and the sun or the moon with stars.
+  const SKY = `<svg viewBox="0 0 240 56" preserveAspectRatio="xMidYMid meet">
+    <path class="o3" d="M8 46h52a9 9 0 0 0-2.7-17.6 12.5 12.5 0 0 0-23.8-5.2 9.5 9.5 0 0 0-17.4 5.6A8.6 8.6 0 0 0 8 46z"/>
+    <path class="o2" d="M140 46h34a6 6 0 0 0-1.7-11.7 8 8 0 0 0-15.3-3 6 6 0 0 0-11 3.6A5.6 5.6 0 0 0 140 46z"/>
+    <path class="o1" d="M150 52h26M68 52h18M24 53h12"/>
+    <g class="o4"><path d="M84 22q4.5-4.5 9 0q4.5-4.5 9 0"/><path d="M110 11q3-3.5 6 0q3-3.5 6 0"/><path d="M76 35q3-3 6 0q3-3 6 0"/></g>
+    <g class="sun o3"><circle cx="212" cy="24" r="7.5"/><path d="M212 11v-4M212 37v4M199 24h-4M225 24h4M202.8 14.8l-2.8-2.8M221.2 14.8l2.8-2.8M202.8 33.2l-2.8 2.8M221.2 33.2l2.8 2.8"/></g>
+    <g class="moon o3"><path d="M215 11.6a12 12 0 1 0 8 19.4 10 10 0 0 1-8-19.4z"/>
+      <path d="M186 8v6M183 11h6M233 41v4M231 43h4M192 37v4M190 39h4"/></g>
+    <g class="dots"><circle cx="66" cy="10" r="1.2"/><circle cx="136" cy="18" r="1"/><circle cx="4" cy="18" r="1"/><circle cx="126" cy="50" r="1"/></g>
+  </svg>`;
+
+  // viewBox 0 0 760 80: far hills with a windmill and a town, and the ground
+  // with tufts of grass. Nothing stands near the road, so nothing crosses it.
+  const LAND = `<svg viewBox="0 0 760 80" preserveAspectRatio="xMidYMax slice">
+    <g class="o1">
+      <path d="M0 50C70 38 140 35 210 43S350 33 430 39S580 31 660 39S730 44 760 37"/>
+      <path d="M255 42l3.5-15h7l3.5 15M262 24l-9-9M262 24l9-9M262 24l-9 9M262 24l9 9"/><circle cx="262" cy="24" r="1.4"/>
+      <path d="M452 37V25l4.5-5.5 4.5 5.5v12M467 36v-8h11v8M472.5 28v-3.5M484 35V18l5.5-6.5 5.5 6.5v17M489.5 11.5V5l5.5 2.2-5.5 2.2M501 35v-9l6.5-5.5 6.5 5.5v9"/>
+    </g>
+    <path class="o3" d="M0 74C40 70 80 72 120 74S220 70 280 73S400 76 460 72S600 70 680 74S740 72 760 73"/>
+    <g class="o3">
+      <path d="M136 73l-2-6M139 73v-8M142 73l2-6M226 73l-2-5M229 73v-7M232 73l2-5M392 74l-2-5M395 74v-7M398 74l2-5M536 72l-2-6M539 72v-8M542 72l2-6M722 73q2-9 6-13M729 73q-1-8 1-12M735 73q1-7 4-9"/>
+    </g>
+    <g class="dots"><circle cx="154" cy="71" r="1.3"/><circle cx="298" cy="74" r="1.2"/><circle cx="374" cy="71" r="1.2"/><circle cx="566" cy="72" r="1.3"/><circle cx="646" cy="71" r="1.2"/></g>
+  </svg>`;
+
+  const ORNAMENT = { sky: SKY, land: LAND };
+
   function ready() {
+    for (const el of document.querySelectorAll("[data-ornament]")) el.innerHTML = ORNAMENT[el.dataset.ornament];
+
     const themeButton = document.getElementById("theme");
     const themeLabel = () => {
       const t = root.dataset.theme === "dark" ? "Włącz jasny motyw" : "Włącz ciemny motyw";
