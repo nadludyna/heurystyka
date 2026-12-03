@@ -25,17 +25,19 @@ liczy, czego celowo nie robi i gdzie są ograniczenia.
 
 ### Początek, przystanek, koniec
 
-- **Ekran startowy mówi, co się wydarzy, a nie co gra sprawdza.** Gracz
-  dowiaduje się, że jedzie na jarmark, że czeka go 16 przystanków trzech
-  rodzajów (zagadki, wybory, wyceny) i że droga ma sekret, który pozna na
-  końcu. Nazwy pułapek padają dopiero po grze: gracz uprzedzony o ramowaniu
-  albo o kotwicy odpowiadałby inaczej. Zdanie o sekrecie nie każe się
-  zastanawiać ani spieszyć, tylko obiecuje wyjaśnienie.
+- **Ekran startowy mówi, w co gracz gra i po co, a nie co gra sprawdza.**
+  Gracz dowiaduje się, że jedzie na jarmark, że czeka go 16 przystanków trzech
+  rodzajów (zagadki, wybory, wyceny), że droga spróbuje go przechytrzyć i że
+  na jarmarku zobaczy, ile razy jej się udało. To jest stawka gry: bez niej
+  16 kart nie miało celu. Nazwy pułapek padają dopiero po grze: gracz
+  uprzedzony o ramowaniu albo o kotwicy odpowiadałby inaczej.
 - **Przystanek to sytuacja i osobno pytanie.** Sytuacja stoi na górze obok
   rysunku, pytanie i odpowiedzi na dole karty, zawsze w tym samym miejscu.
-- **Koniec zaczyna się od wyjaśnienia.** Najpierw dwa zdania o tym, czym były
-  przystanki i co to heurystyka, potem cztery pułapki z nazwami, a dopiero pod
-  nimi odpowiedzi jedna po drugiej (patrz „Koniec gry”).
+- **Po ostatnim przystanku gra się odwraca.** Na jarmarku pada sekret (każdy
+  przystanek zastawiał pułapkę na skrót myślowy), a gracz wraca tą samą drogą
+  i na każdym przystanku widzi, czy pułapka zadziałała (patrz „Koniec gry”).
+- **Na drodze jedzie wóz z koniem i woźnicą.** W drodze powrotnej jest
+  odwrócony i jedzie w lewo, a na końcu staje tam, skąd wyruszył.
 
 ### Dźwięk i rysunki
 
@@ -93,8 +95,12 @@ tylko opis: raz jako zysk, raz jako strata.
 | Zaraza i głód | Tversky i Kahneman (1981) | 72% / 22% |
 | Dar i podatek cechu | Kahneman i Tversky (1979), problemy 11 i 12 | 84% / 31% |
 
-Gracz widzi, w ilu parach jego decyzja się zmieniła, i dla każdej pary oba
-swoje wybory obok siebie z wyjaśnieniem, dlaczego to ten sam wybór.
+Gracz widzi w drodze powrotnej oba swoje wybory z pary obok siebie, wyjaśnienie,
+dlaczego to ten sam wybór, i wynik oryginału. W wersji 1.3 obie sytuacje pary
+„Zaraza i głód” pytają o radę („Który mu radzisz?”), bo kupiec nie leczy wioski
+ani nie prowadzi pielgrzymów: bez tego gracz nie wiedział, czemu decyzja jest
+jego. W oryginale badani też wskazywali program, który popierają. Liczby i
+opcje są bez zmian.
 
 ### 3. Już zapłacone (efekt utopionych kosztów)
 
@@ -127,20 +133,38 @@ była jego wycena, a efekt pokazuje strona „Wyniki graczy”: środkowa wycena
 (mediana) po wysokiej liczbie, po niskiej i bez liczby (Tversky i Kahneman,
 1974; Jacowitz i Kahneman, 1995).
 
+Od wersji 1.3 każda wycena mówi wprost: „Cen w tych stronach nie znasz”, a
+pytanie brzmi „Na ile monet go wyceniasz?”. Wcześniej gracz nie wiedział, czy
+ma zgadywać, czy powinien znać cenę. Niepewność co do wartości to warunek, w
+którym kotwica działa (Jacowitz i Kahneman, 1995), więc zdanie nazywa to, co
+i tak było założeniem zadania.
+
 ## Koniec gry
 
-Gracz nie dostaje wyniku w punktach ani w procentach. Ekran końcowy ma trzy
-części:
+Koniec ma trzy kroki.
 
-1. **Sekret drogi.** Dwa zdania: każdy przystanek zastawiał pułapkę na skrót
-   myślowy, czyli heurystykę.
-2. **Cztery pułapki.** Każda ma zwykłą nazwę, nazwę z literatury, jedno zdanie
-   o tym, na czym polega, i jedno o odpowiedziach gracza („Dobrze 4 z 6.
-   Pierwsza myśl wygrała 2 razy.”). Pułapka, w którą gracz wpadł choć raz, jest
-   wyróżniona. Przy wycenach karta mówi tylko, że u jednej osoby efektu nie
-   widać.
-3. **Odpowiedzi jedna po drugiej**, z dobrą odpowiedzią i wyjaśnieniem tam,
-   gdzie ma to sens. Na końcu zdanie: „To gra, nie diagnoza”.
+1. **Jarmark.** Dwa zdania: każdy przystanek zastawiał pułapkę na skrót
+   myślowy, czyli heurystykę, a gracz wraca tą samą drogą.
+2. **Droga powrotna.** Te same przystanki w odwrotnej kolejności, jedna karta
+   naraz, z rysunkiem przystanku. Zagadka i sytuacja „już zapłacone” mają
+   własną kartę: treść, odpowiedź gracza, werdykt („Pułapka zadziałała” albo
+   „Pułapka nie zadziałała”) i wyjaśnienie. Para ramowania ma jedną kartę z
+   obydwoma wyborami obok siebie, wyjaśnieniem i wynikiem oryginalnego badania
+   (72% i 22%; 84% i 31%). Trzy wyceny mają jedną kartę bez werdyktu: liczby z
+   pytań, wyceny gracza i zdanie, że tę pułapkę widać dopiero w grupie. Razem
+   12 kart. Dźwięk karty zależy tylko od numeru przystanku, nie od werdyktu.
+3. **Dom.** Zdanie „Droga przechytrzyła cię N razy na 11”, przydomek i cztery
+   pułapki: zwykła nazwa, nazwa z literatury, jedno zdanie o tym, na czym
+   polega, i jedno o odpowiedziach gracza („Dobrze 4 z 6. Pierwsza myśl wygrała
+   2 razy.”). Pułapka, w którą gracz wpadł choć raz, jest wyróżniona. Na końcu
+   zdanie: „To gra, nie diagnoza”.
+
+**Rachunek 11 pułapek** to 6 zagadek (liczy się „pierwsza myśl”, czyli typowa
+błędna odpowiedź; inna pomyłka nie), 2 pary ramowania (liczy się zmiana wyboru)
+i 3 sytuacje „już zapłacone” (liczy się zostanie przy opłaconym). Wyceny są
+poza rachunkiem. To liczba zdarzeń z tej jednej gry, a nie wynik na skali:
+nie ma przy niej normy, procentu ani porównania z innymi. Wersja 1.2 nie
+pokazywała żadnej liczby i przez to gracz nie wiedział, po co grał.
 
 Nad pułapkami stoi **przydomek na dziś**: Szybka ręka (zagadki), Czułe ucho
 (ramowanie), Zaciśnięta pięść (już zapłacone) albo Chłodna głowa. Dostaje go
@@ -208,16 +232,20 @@ części szumem. Dlatego:
 
 Wersja 1.2 była rzetelna, ale nowy gracz nie wiedział, w co gra: 16 kart
 tekstu bez związku i przegląd odpowiedzi, który nigdzie nie mówił, o czym
-były. Wersja 1.3 zostawia 16 przystanków i brak liczb, a dokłada początek i
+były. Wersja 1.3 zostawia 16 przystanków i brak skal, a dokłada początek i
 koniec:
 
-- **Ekran startowy** mówi, co się wydarzy, i obiecuje sekret.
+- **Ekran startowy** mówi, co się wydarzy i o co toczy się gra.
 - **Rysunki scen i niebo** wróciły, z poprawionymi rysunkami, które
   podpowiadały.
 - **Sytuacja i pytanie** stoją osobno, a teksty są krótsze. Liczby i struktura
   zadań są bez zmian; „Statek” ma nową treść (patrz „Już zapłacone”).
-- **Koniec gry** zaczyna się od wyjaśnienia i czterech pułapek z nazwami.
-- **Przydomek** wrócił jako żart bez liczb.
+- **Stawka.** Start mówi, że droga spróbuje gracza przechytrzyć, a dom mówi,
+  ile razy jej się udało.
+- **Droga powrotna** zastąpiła listę odpowiedzi: wyjaśnienie przychodzi przy
+  przystanku, którego dotyczy, razem z jego rysunkiem.
+- **Przydomek** wrócił jako żart bez skali.
+- **Wóz ma konia i woźnicę.**
 - Ekran startowy nie mówi już, że w wyborach „dobrej odpowiedzi nie ma”, bo
   wyjaśnienia po grze mówią, że wydane pieniądze nie powinny decydować. Mówi,
   że w wyborach i wycenach liczy się zdanie gracza.
@@ -225,8 +253,8 @@ koniec:
 ## Ograniczenia
 
 - **Mało pytań.** 2 do 6 pytań na zjawisko wystarczy, żeby pokazać je w grupie
-  i porozmawiać o nim, ale nie do oceny jednej osoby. Dlatego gra nie daje
-  wyniku w liczbach.
+  i porozmawiać o nim, ale nie do oceny jednej osoby. Dlatego „N razy na 11”
+  jest rachunkiem jednej gry, bez normy i bez porównań.
 - **Ramowanie w planie wewnątrzosobowym.** Każdy gracz widzi obie wersje pary.
   W oryginale (Tversky i Kahneman, 1981) różne osoby widziały różne wersje.
   Gracz, który rozpozna parę, może chcieć być konsekwentny, co zaniża efekt.
@@ -234,11 +262,13 @@ koniec:
 - **Kotwice nie są jeszcze dobrane do rozkładu.** Jacowitz i Kahneman ustawiali
   kotwice na 15. i 85. percentylu odpowiedzi grupy kontrolnej. Gdy zbierze się
   grupa kontrolna, kotwice warto przestawić w ten sposób.
-- **„Statek” przed wersją 1.3 i po niej to inne pytanie.** Stare odpowiedzi
-  dalej liczą się w „Wynikach graczy” razem z nowymi; rozdzielić je można po
-  dacie gry w pliku wyników.
-- **Obietnica sekretu.** Gracz wie, że gra coś ukrywa, choć nie wie co. Może
-  to trochę zwiększać czujność.
+- **Treści sprzed wersji 1.3 i po niej różnią się.** „Statek” to inne pytanie,
+  wyceny dostały zdanie o nieznanych cenach, a „Zaraza” i „Głód” pytają o
+  radę. Stare odpowiedzi dalej liczą się w „Wynikach graczy” razem z nowymi;
+  rozdzielić je można po dacie gry w pliku wyników.
+- **Zapowiedź, że droga spróbuje przechytrzyć.** Gracz wie, że ma uważać,
+  choć nie wie na co. To może zmniejszać liczbę „pierwszych myśli” i zaniżać
+  efekty względem oryginałów; nie zawyża ich.
 - **Znajomość zadań.** Zagadki CRT i problem epidemii są znane z internetu i
   wykładów. Historia kupca częściowo to maskuje.
 - **Dobór próby.** Grają osoby, które same zechciały zagrać (najczęściej

@@ -70,3 +70,30 @@ func TestAnchorDrawingsShowNoNumber(t *testing.T) {
 		}
 	}
 }
+
+func TestNothingNamesATrapBeforeTheFair(t *testing.T) {
+	b, err := fs.ReadFile(Web(), "index.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := string(b)
+	from, to := strings.Index(page, `<section id="intro"`), strings.Index(page, `<section id="turn"`)
+	if from < 0 || to < from {
+		t.Fatal("index.html: the start and the fair are not where the test expects them")
+	}
+	seen := []string{page[from:to]}
+	for _, s := range game.Scenarios {
+		seen = append(seen, s.Title, s.Text, s.AnchorText, s.Ask)
+		for _, o := range s.Options {
+			seen = append(seen, o.Label)
+		}
+	}
+	for _, text := range seen {
+		low := strings.ToLower(text)
+		for _, word := range []string{"pułapk", "heuryst", "ramowan", "kotwic", "utopion", "pierwsza myśl"} {
+			if strings.Contains(low, word) {
+				t.Errorf("%q is said before the fair in %q", word, text)
+			}
+		}
+	}
+}

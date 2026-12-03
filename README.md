@@ -16,7 +16,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-101510?style=flat-square" alt="License: MIT"></a>
 </p>
 
-You play a travelling merchant. On the road you get riddles where the first answer that comes to mind is wrong, the same choice told once as a gain and once as a loss, things already paid for, and prices to guess after hearing a number. At the end you see your answers gone through in plain words: what was right, why, and where your choice moved for no good reason. Made as a university course project (*Projekt w wybranym zakresie kształcenia*), with the tasks taken from classic behavioural economics research.
+You play a travelling merchant. On the road you get riddles where the first answer that comes to mind is wrong, the same choice told once as a gain and once as a loss, things already paid for, and prices to guess after hearing a number. Then you ride back the same road and see, stop by stop, where a trap worked on you and why. Made as a university course project (*Projekt w wybranym zakresie kształcenia*), with the tasks taken from classic behavioural economics research.
 
 > *Na rozstaju zawsze są dwie drogi: szybko i wolno. Gra patrzy, którą wybierasz.*<br>
 > At every crossroads there are two roads, fast and slow. The game watches which one you take.
@@ -31,7 +31,7 @@ You play a travelling merchant. On the road you get riddles where the first answ
 
 1. Download the archive for your system from [Releases](https://github.com/nadludyna/heurystyka/releases/latest) and unpack it.
 2. Run `heurystyka.exe` on Windows or `heurystyka` on Linux. The game opens in a window of its own.
-3. Go through 16 stops on the road, a few minutes. At the end you learn what the stops were and see your answers gone through; the **Wyniki graczy** button shows everyone's results.
+3. Go through 16 stops on the road, a few minutes. At the fair you learn what the stops were, and the way back shows each trap; the **Wyniki graczy** button shows everyone's results.
 
 ---
 
@@ -43,8 +43,8 @@ You play a travelling merchant. On the road you get riddles where the first answ
 - **Prices.** Three things to price, each asked with a high number, a low one or none. The pull of the number shows only across many players, so it is on the **Wyniki graczy** page, not in your result (Tversky and Kahneman 1974; Jacowitz and Kahneman 1995).
 - **A different game every time.** The order of situations and the numbers in the price questions are drawn for each player.
 - **A drawing at every stop.** It shows what the text says and nothing that leans toward an answer.
-- **The road has a secret.** The start says what will happen, not what is watched. The end says it: every stop was a trap for a mental shortcut. You get the four traps by name, which ones caught you, a nickname for the day, and your answers gone through.
-- **No score.** One game is too few questions to rate anyone, so there are no points or percentages, and the result says that this is a game, not a diagnosis.
+- **The road tries to outsmart you.** The start says so, without saying how. At the fair you learn that every stop was a trap for a mental shortcut; then you ride back the same road and each stop shows whether its trap worked and why. Home gives the count out of 11, a nickname for the day and the four traps by name.
+- **A count, not a rating.** One game is too few questions to rate anyone. The result counts the traps that worked in this one game, with no norm or percentile, and says that this is a game, not a diagnosis.
 
 Formulas, sources and limitations are in [docs/metodologia.md](docs/metodologia.md) (in Polish).
 

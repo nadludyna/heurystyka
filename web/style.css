@@ -54,7 +54,7 @@ body {
 }
 /* An app, not a document: a stray click or Ctrl+A doesn't paint the buttons blue.
    The story text, the results and the tables stay selectable. */
-.text, .ask, table, .lead, #review, .nick, .traps { -webkit-user-select: text; user-select: text; }
+.text, .ask, table, .lead, .reveal, .nick, .traps { -webkit-user-select: text; user-select: text; }
 a { color: var(--tonal); }
 
 /* ---- the frame: the window itself ----
@@ -102,8 +102,9 @@ html.win [data-win] { display: grid !important; }
 .scroll:not(.wide) > .card { flex: none; margin-block: auto; }
 /* A stop fills the height: the situation with its drawing on top, the question
    and the answers at the bottom, both always in the same place. */
-.scroll:not(.wide) > #scene { flex: 1 0 auto; margin-block: 6px 0; display: flex; flex-direction: column; }
-#scene .body { flex: 1 0 auto; display: flow-root; }
+.scroll:not(.wide) > :is(#scene, #back) { flex: 1 0 auto; margin-block: 6px 0; display: flex; flex-direction: column; }
+:is(#scene, #back) .body { flex: 1 0 auto; display: flow-root; }
+#back .actions { margin-top: 12px; }
 .scroll.wide > * { max-width: 880px; }
 .scroll::-webkit-scrollbar { width: 10px; }
 .scroll::-webkit-scrollbar-thumb { background: var(--road); border: 2px solid transparent; border-radius: 6px; background-clip: padding-box; }
@@ -147,7 +148,7 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 
 /* --p is how far the journey has gone, 0..1. The wagon (--w wide) goes from the
    start of the road to the flag at its end (--g); a stop is a dot on the way. */
-.road { --p: 0; --w: 62px; --g: 30px; --run: calc(100% - var(--w) - var(--g)); position: relative; z-index: 1; height: 48px; }
+.road { --p: 0; --w: 98px; --g: 30px; --run: calc(100% - var(--w) - var(--g)); position: relative; z-index: 1; height: 48px; }
 .road .track, .road .done { position: absolute; bottom: 10px; height: 2px; border-radius: 1px; }
 .road .track { left: calc(var(--w) / 2); right: calc(var(--g) - 3px); background: var(--road); }
 .road .done {
@@ -171,6 +172,7 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
   transition: left .6s var(--ease);
 }
 .road .wagon svg { width: 100%; height: 100%; overflow: visible; }
+.road.back .wagon { transform: scaleX(-1); }
 .road .wagon path, .road .wagon circle, .road .wagon rect { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .road .wagon .cover { fill: color-mix(in srgb, var(--acc) 16%, var(--bg)); }
 .road .wagon .rib { stroke-width: 1.2; opacity: .55; }
@@ -325,13 +327,17 @@ button { font: inherit; color: inherit; }
 .trap p { margin: 0; font-size: 14.5px; line-height: 1.5; }
 .trap .what { color: var(--dim); }
 .trap .you { margin-top: 6px; }
-.over { margin: 30px 0 0; font-size: 17px; font-weight: 650; }
-#review h3 { margin: 26px 0 2px; font-size: 13.5px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
-#review .item { padding: 12px 0; border-bottom: 1px solid var(--line); }
-#review .item:last-of-type { border-bottom: 0; }
-#review .name { font-weight: 650; margin-bottom: 2px; }
-#review .said { font-size: 15.5px; }
-#review .why { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--dim); max-width: 62ch; }
+.over { margin: 0 0 10px; font-size: 17px; font-weight: 650; }
+.kicker { margin: 0 0 2px; font-size: 13px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.reveal p { margin: 7px 0 0; font-size: 15.5px; line-height: 1.5; }
+.reveal .quote { color: var(--dim); }
+.reveal .said .label { color: var(--dim); }
+.reveal .said b { font-weight: 650; }
+.reveal .said + .said { margin-top: 2px; }
+.reveal .verdict { display: table; margin-top: 12px; padding: 5px 12px; border-radius: 999px; font-size: 14.5px; font-weight: 650; box-shadow: inset 0 0 0 1px var(--line2); }
+.reveal .verdict.caught { color: var(--tonal); background: color-mix(in srgb, var(--acc) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 55%, transparent); }
+.reveal .why { clear: both; max-width: 66ch; }
+.reveal .study { color: var(--dim); font-size: 14.5px; }
 .fine { margin: 18px 0 0; font-size: 13.5px; color: var(--dim); }
 .error { border-color: color-mix(in srgb, var(--err) 55%, transparent); }
 
@@ -378,6 +384,7 @@ tr:last-child > * { border-bottom: 0; }
   .foot { padding: 0 14px; }
   .land { margin-inline: -14px; }
   .pic { float: none; width: 170px; margin: 0 auto 12px; }
+  #back .pic { width: 110px; margin-bottom: 8px; }
   .traps { grid-template-columns: 1fr; }
   .card { padding: 20px 18px; border-radius: 16px; }
   h1 { font-size: 17px; letter-spacing: .28em; }

@@ -168,13 +168,20 @@ const ART = {
     <text class="s" x="45" y="92">30</text>`,
   // --- intro and result ---
   intro: `
-    <g transform="translate(26 88) scale(.68)">
-      <path d="M-6 -50C-2 -74 6 -92 20 -96Q74 -104 128 -96C142 -92 150 -74 154 -50Z"/>
-      <path class="t" d="M44 -100V-50M74 -102V-50M104 -100V-50"/>
+    <g transform="translate(4 88) scale(.55)">
+      <path d="M-6 -50C-2 -74 6 -92 20 -96Q62 -104 104 -96C116 -92 122 -74 124 -50Z"/>
+      <path class="t" d="M34 -99V-50M60 -101V-50M86 -99V-50"/>
+      <circle class="h" cx="138" cy="-84" r="8"/>
+      <path d="M127 -91H149M138 -76V-52H150V-36M138 -68L154 -62"/>
+      <path class="t" d="M154 -62L268 -74"/>
       <path d="M4 -50H144L138 -30H10Z"/>
       <circle class="h" cx="36" cy="-24" r="22"/><circle class="h" cx="116" cy="-18" r="17"/>
       <path class="t" d="M36 -46V-2M14 -24H58M116 -35V-1M99 -18H133"/>
-      <path d="M132 -24L192 -30"/>
+      <path d="M144 -40L228 -50"/>
+      <path class="t" d="M170 -54Q158 -48 162 -24"/>
+      <path class="h" d="M170 -52C170 -66 186 -66 200 -63C214 -60 226 -62 234 -70L248 -96L252 -108L257 -96L274 -78L268 -70L256 -76L246 -54C246 -40 240 -34 232 -34H182C174 -34 170 -42 170 -52Z"/>
+      <path d="M182 -34L178 -2M192 -34L196 -2M228 -34L224 -2M238 -36L244 -2"/>
+      <path class="t" d="M144 -40L228 -50M236 -68L242 -50"/>
     </g>
     <path class="a t" d="M4 92Q80 80 156 92"/>
     <path class="a" d="M16 18a10 10 0 1 0 8 15a8 8 0 1 1 -8 -15Z"/>`,

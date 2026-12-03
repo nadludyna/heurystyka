@@ -2,6 +2,7 @@ package game
 
 import (
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -75,7 +76,8 @@ func TestReviewShowsTheKeyAndTheNumberHeard(t *testing.T) {
 	if k.Said != "10 monet" || k.Answer != "5 monet" || !k.First {
 		t.Errorf("kowal in words = %q, %q, first %v", k.Said, k.Answer, k.First)
 	}
-	if d := byID["dywan"]; d.Anchor == nil || *d.Anchor != 900 || d.Said != "500 monet" || d.Question != "900" {
+	d := byID["dywan"]
+	if d.Anchor == nil || *d.Anchor != 900 || d.Said != "500 monet" || d.Question != "900" {
 		t.Errorf("dywan = %+v", d)
 	}
 	if byID["pierscien"].Anchor != nil {
@@ -83,6 +85,12 @@ func TestReviewShowsTheKeyAndTheNumberHeard(t *testing.T) {
 	}
 	if p := byID["podatek"]; p.Label != "50% szans, że oddasz 1000, i 50%, że nic" || p.Pair != "money" || p.Frame != "loss" {
 		t.Errorf("podatek = %+v", p)
+	}
+	if !strings.Contains(d.Text, "900") || k.Text == "" || k.Ask == "" {
+		t.Errorf("the way back shows each stop as the player saw it: %q, %q, %q", d.Text, k.Text, k.Ask)
+	}
+	if byID["podatek"].Study == "" {
+		t.Error("a pair comes with what its experiment found")
 	}
 	if r[0].ID != "kowal" {
 		t.Errorf("review follows the order of the steps, got %s first", r[0].ID)
@@ -94,8 +102,8 @@ func TestEveryAnswerKeyExplainsItself(t *testing.T) {
 		switch {
 		case (s.Kind == KindCRT || s.Kind == KindSunk) && s.Why == "":
 			t.Errorf("%s: no explanation", s.ID)
-		case s.Kind == KindFrame && (PairNotes[s.Pair] == "" || PairTitles[s.Pair] == ""):
-			t.Errorf("%s: pair %q has no name or note", s.ID, s.Pair)
+		case s.Kind == KindFrame && (PairNotes[s.Pair] == "" || PairTitles[s.Pair] == "" || PairStudies[s.Pair] == ""):
+			t.Errorf("%s: pair %q has no name, note or study", s.ID, s.Pair)
 		}
 	}
 }
