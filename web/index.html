@@ -42,10 +42,12 @@
     <section id="intro" class="card">
       <div class="pic" id="intro-art"></div>
       <h2>Jesteś wędrownym kupcem</h2>
-      <p class="lead">Jedziesz na jarmark. Po drodze 16 przystanków: zagadki, wybory i&nbsp;wyceny.
-        Zagadka ma jedną dobrą odpowiedź, w&nbsp;reszcie liczy się twoje zdanie.</p>
-      <p class="lead secret">Droga spróbuje cię przechytrzyć. Na jarmarku zobaczysz, ile razy jej się udało.</p>
-      <p class="fine">Kilka minut. Odpowiedzi zostają na tym komputerze, bez imienia.</p>
+      <p class="lead">Wieziesz towar na jarmark. Po drodze czeka 16 przystanków: tu zagadka,
+        tam trudny wybór, gdzie indziej coś do wyceny.</p>
+      <p class="lead secret">Uważaj, bo ta droga lubi wyprowadzać kupców w&nbsp;pole. Na jarmarku
+        policzymy, ile razy jej się udało.</p>
+      <p class="fine">Zagadki mają jedną dobrą odpowiedź, w&nbsp;pozostałych liczy się twoje zdanie.
+        Całość zajmie kilka minut, a&nbsp;odpowiedzi zostają na tym komputerze, bez imienia.</p>
       <div class="actions">
         <button id="start" class="btn primary" type="button">Wyrusz w drogę</button>
       </div>
@@ -78,13 +80,14 @@
 
     <section id="turn" class="card" hidden>
       <div class="pic" id="turn-art"></div>
-      <h2>Jarmark</h2>
-      <p class="lead">Jesteś na miejscu, więc pora na sekret tej drogi. Każdy przystanek zastawiał
-        pułapkę na skrót myślowy, czyli heurystykę: szybką odpowiedź, która zwykle wystarcza,
-        a&nbsp;czasem myli.</p>
-      <p class="lead secret">Wracasz tą samą drogą. Na każdym przystanku zobaczysz, czy pułapka zadziałała.</p>
+      <h2>Jarmark!</h2>
+      <p class="lead">Towar dowieziony, więc pora na prawdę o&nbsp;tej drodze. Każdy przystanek
+        był pułapką na skrót myślowy, czyli heurystykę: szybką odpowiedź, która zwykle
+        wystarcza, a&nbsp;czasem wyprowadza w&nbsp;pole.</p>
+      <p class="lead secret">Do domu wracasz tą samą drogą. Na każdym przystanku zobaczysz, czy
+        pułapka zadziałała.</p>
       <div class="actions">
-        <button id="homeward" class="btn primary" type="button">W drogę powrotną</button>
+        <button id="homeward" class="btn primary" type="button">Wracam do domu</button>
       </div>
     </section>
 
@@ -111,7 +114,7 @@
       </div>
       <h3 class="over">Cztery pułapki tej drogi</h3>
       <div class="traps" id="traps"></div>
-      <p class="fine">To gra, nie diagnoza: kilkanaście pytań mówi tylko o&nbsp;tym, jak odpowiadasz dziś.</p>
+      <p class="fine">To obraz jednej podróży, a&nbsp;nie ocena człowieka: kilkanaście pytań mówi tylko, jak odpowiadasz dziś.</p>
     </section>
   </main>
 
@@ -127,23 +130,7 @@
       <div class="track"></div><div class="done"></div>
       <div class="stops" id="stops"></div>
       <svg class="goal" viewBox="0 0 16 26"><path d="M3 25V2"/><path class="flag" d="M3.5 2.5l10 3.5-10 3.5z"/></svg>
-      <div class="wagon"><svg viewBox="0 0 92 36">
-        <g class="dust"><circle cx="5" cy="31" r="2.2"/><circle cx="1" cy="27.5" r="1.5"/><circle cx="8" cy="26.5" r="1.2"/></g>
-        <path class="cover" d="M12 23V14Q12 5 21 5H31Q40 5 40 14V23Z"/>
-        <path class="rib" d="M19 6.3V23M26 5V23M33 6.3V23"/>
-        <path class="rib" d="M12 11.5h-5v3"/><rect class="lamp" x="5.3" y="14.5" width="3.4" height="4.6" rx="1.2"/>
-        <circle class="bed" cx="45" cy="10.5" r="2.7"/>
-        <path d="M41.3 8h7.4M45 13.2V22.5H49.5V27M45 16.5L51 18.5"/>
-        <path class="rib" d="M51 18.5L88 14.5"/>
-        <path class="bed" d="M8 23H48V28H8Z"/>
-        <path d="M48 25.5L76 21.5"/>
-        <path class="rib" d="M61 19Q57 21 58 28"/>
-        <path class="bed" d="M61 20C61 16 66 16 70 17C74 18 77 17 79 15L83 8L84 4.5L85.5 8L90 13L88 15.5L85 13.5L82 20C82 24 80 26 78 26H64C62 26 61 23 61 20Z"/>
-        <path d="M64 26L63 35M67.5 26L68.5 35M76.5 26L75.5 35M80 25L82 35"/>
-        <path class="rib" d="M79.5 15.5L81.5 21M48 25.5L76 21.5"/>
-        <g class="wheel"><circle cx="17" cy="29" r="6.5"/><path class="spokes" d="M17 22.5V35.5M11.37 25.75L22.63 32.25M11.37 32.25L22.63 25.75"/><circle class="hub" cx="17" cy="29" r="1.7"/></g>
-        <g class="wheel"><circle cx="40" cy="29" r="6.5"/><path class="spokes" d="M40 22.5V35.5M34.37 25.75L45.63 32.25M34.37 32.25L45.63 25.75"/><circle class="hub" cx="40" cy="29" r="1.7"/></g>
-      </svg></div>
+      <div class="wagon" id="wagon"></div>
     </div>
     <div class="land" data-ornament="land" aria-hidden="true"></div>
   </footer>

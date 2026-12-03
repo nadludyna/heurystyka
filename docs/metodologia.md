@@ -27,7 +27,7 @@ liczy, czego celowo nie robi i gdzie są ograniczenia.
 
 - **Ekran startowy mówi, w co gracz gra i po co, a nie co gra sprawdza.**
   Gracz dowiaduje się, że jedzie na jarmark, że czeka go 16 przystanków trzech
-  rodzajów (zagadki, wybory, wyceny), że droga spróbuje go przechytrzyć i że
+  rodzajów (zagadki, wybory, wyceny), że ta droga lubi wyprowadzać kupców w pole i że
   na jarmarku zobaczy, ile razy jej się udało. To jest stawka gry: bez niej
   16 kart nie miało celu. Nazwy pułapek padają dopiero po grze: gracz
   uprzedzony o ramowaniu albo o kotwicy odpowiadałby inaczej.
@@ -49,7 +49,7 @@ liczy, czego celowo nie robi i gdzie są ograniczenia.
   z pustą metką, nigdy liczba z pytania. Para ramowania: samo miejsce akcji,
   a dwie sceny jednej pary nie są do siebie podobne. „Już zapłacone”: obie
   strony wyboru narysowane z tą samą wagą. Wersja 1.2 nie miała rysunków, bo
-  trzy z nich podpowiadały: akcent na jednym drogowskazie (Dwie karawany),
+  trzy z nich podpowiadały: akcent na jednym drogowskazie (Dwa targi, wtedy Dwie karawany),
   kolor tylko po jednej stronie wyboru (Statek), dół narysowany jako pusta
   przestrzeń (Grabarz). Te trzy są narysowane od nowa, a w „Wyścigu” zniknął
   akcent na pierwszym miejscu podium.
@@ -76,7 +76,7 @@ Sześć zagadek, w których pierwsza, szybka odpowiedź jest błędna:
 | Kowal (miecz i pochwa) | 5 | 10 | Frederick (2005) |
 | Podkowy | 5 | 100 | Frederick (2005) |
 | Mech na stawie | 47 | 24 | Frederick (2005) |
-| Wyścig na jarmarku | 2 | 1 | Thomson i Oppenheimer (2016) |
+| Wyścig | 2 | 1 | Thomson i Oppenheimer (2016) |
 | Pasterz | 8 | 7 | Thomson i Oppenheimer (2016) |
 | Grabarz (dół 3×3×3) | 0 | 27 | Thomson i Oppenheimer (2016) |
 
@@ -108,7 +108,7 @@ Trzy sytuacje, w których wcześniejszy wydatek nie powinien mieć znaczenia:
 
 | Sytuacja | Pierwowzór |
 |---|---|
-| Dwie karawany (droższa i gorsza czy tańsza i lepsza) | wycieczka narciarska, Arkes i Blumer (1985) |
+| Dwa targi (droższy i gorszy czy tańszy i lepszy) | wycieczka narciarska, Arkes i Blumer (1985) |
 | Statek (dokończyć statek na sprzedaż, choć inny szkutnik wystawił lepszy i tańszy) | samolot niewidzialny dla radarów, Arkes i Blumer (1985) |
 | Wędrowna trupa (zostać na nudnym przedstawieniu) | bilet do teatru, Arkes i Blumer (1985) |
 
@@ -153,11 +153,11 @@ Koniec ma trzy kroki.
    (72% i 22%; 84% i 31%). Trzy wyceny mają jedną kartę bez werdyktu: liczby z
    pytań, wyceny gracza i zdanie, że tę pułapkę widać dopiero w grupie. Razem
    12 kart. Dźwięk karty zależy tylko od numeru przystanku, nie od werdyktu.
-3. **Dom.** Zdanie „Droga przechytrzyła cię N razy na 11”, przydomek i cztery
+3. **Dom.** Zdanie „Droga wyprowadziła cię w pole N razy na 11”, przydomek i cztery
    pułapki: zwykła nazwa, nazwa z literatury, jedno zdanie o tym, na czym
    polega, i jedno o odpowiedziach gracza („Dobrze 4 z 6. Pierwsza myśl wygrała
    2 razy.”). Pułapka, w którą gracz wpadł choć raz, jest wyróżniona. Na końcu
-   zdanie: „To gra, nie diagnoza”.
+   zdanie: „To obraz jednej podróży, a nie ocena człowieka”.
 
 **Rachunek 11 pułapek** to 6 zagadek (liczy się „pierwsza myśl”, czyli typowa
 błędna odpowiedź; inna pomyłka nie), 2 pary ramowania (liczy się zmiana wyboru)
@@ -240,12 +240,21 @@ koniec:
   podpowiadały.
 - **Sytuacja i pytanie** stoją osobno, a teksty są krótsze. Liczby i struktura
   zadań są bez zmian; „Statek” ma nową treść (patrz „Już zapłacone”).
-- **Stawka.** Start mówi, że droga spróbuje gracza przechytrzyć, a dom mówi,
+- **Stawka.** Start mówi, że droga lubi wyprowadzać kupców w pole, a dom mówi,
   ile razy jej się udało.
 - **Droga powrotna** zastąpiła listę odpowiedzi: wyjaśnienie przychodzi przy
   przystanku, którego dotyczy, razem z jego rysunkiem.
 - **Przydomek** wrócił jako żart bez skali.
 - **Wóz ma konia i woźnicę.**
+- **Jeden narrator i jedna historia.** Każdy przystanek zaczyna się od zdania,
+  które stawia kupca w miejscu („Przy drodze siedzi zmartwiony pasterz”,
+  „Mijasz staw”, „W porcie czeka twój statek”), a dopiero potem podaje dane.
+  Trzy sytuacje nie pasowały do kupca z wozem jadącego na jarmark i dostały
+  nową scenę z tymi samymi liczbami: „Dwie karawany” to teraz „Dwa targi”
+  (opłacone stragany zamiast miejsc w karawanach), w „Głodzie” kupiec dogania
+  pielgrzymów na przełęczy, a „Wyścig na jarmarku” to „Wyścig” w miasteczku po
+  drodze, bo jarmark jest celem podróży. Zwrot „wyprowadzić w pole” wraca na
+  starcie, na jarmarku i w domu.
 - Ekran startowy nie mówi już, że w wyborach „dobrej odpowiedzi nie ma”, bo
   wyjaśnienia po grze mówią, że wydane pieniądze nie powinny decydować. Mówi,
   że w wyborach i wycenach liczy się zdanie gracza.
@@ -266,7 +275,7 @@ koniec:
   wyceny dostały zdanie o nieznanych cenach, a „Zaraza” i „Głód” pytają o
   radę. Stare odpowiedzi dalej liczą się w „Wynikach graczy” razem z nowymi;
   rozdzielić je można po dacie gry w pliku wyników.
-- **Zapowiedź, że droga spróbuje przechytrzyć.** Gracz wie, że ma uważać,
+- **Zapowiedź, że droga wyprowadza w pole.** Gracz wie, że ma uważać,
   choć nie wie na co. To może zmniejszać liczbę „pierwszych myśli” i zaniżać
   efekty względem oryginałów; nie zawyża ich.
 - **Znajomość zadań.** Zagadki CRT i problem epidemii są znane z internetu i

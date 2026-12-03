@@ -15,6 +15,7 @@ an embedded page (`web/`). Releases are Windows and Linux, x64 only. The game an
 - **Reproduce Before Fixing:** For UI or behavioral bugs, first build a deterministic reproduction (a Go test, or a Playwright check against `heurystyka -serve`) that fails on the bug, then apply the fix and re-run the exact same check to verify.
 - **No Comment Fig Leaves:** Do not write inline comments to excuse workarounds, explain obvious logic, or leave notes for future sessions. Refactor so the workaround is unnecessary, or encode the edge case in a descriptive test name.
 - **Ratcheting Rule:** Never introduce new lint, type, or architectural violations. A touched file leaves no worse than it came.
+- **One piece, not parts.** A change is done when the whole game still reads as one story, not when the new part works. Before calling it done, play from the start screen to home as a first-time player and read every text in a row: each screen follows from the one before, in one narrator's voice, and the story holds (a merchant on a wagon, driving goods to a fair and back). When a part is added, rework the parts around it so they lead into it and out of it. Look at every drawing enlarged, not only in the layout. The person who owns the game has asked for this more than once; do it without being told.
 - **Shared kit.** The README layout, repo settings, topics, description and social preview follow the profile repo, [nadludyna/nadludyna](https://github.com/nadludyna/nadludyna); read its `AGENTS.md` before changing any of them.
 
 ### Measurement

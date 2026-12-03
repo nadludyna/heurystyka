@@ -85,15 +85,15 @@ nowa.
 
 **Dlaczego gra na początku nie mówi, co sprawdza?** Bo gracz uprzedzony o
 ramowaniu albo kotwicy odpowiadałby inaczej. Ekran startowy mówi, co się
-wydarzy i o co toczy się gra: droga spróbuje gracza przechytrzyć. Wyjaśnienie
+wydarzy i o co toczy się gra: droga lubi wyprowadzać kupców w pole. Wyjaśnienie
 przychodzi po ostatniej odpowiedzi, w drodze powrotnej.
 
 **Co to znaczy, że gra jest diagnostyczna?** Diagnozuje sposób podejmowania
 decyzji w czterech sytuacjach opisanych w literaturze. Gracz dostaje diagnozę
 swojej jednej gry: na każdym przystanku drogi powrotnej widzi, czy pułapka
 zadziałała, a w domu rachunek „N razy na 11” i cztery pułapki z nazwami.
-Diagnozę grupy pokazują „Wyniki graczy”. Gra mówi wprost, że to nie diagnoza
-kliniczna ani pomiar cechy.
+Diagnozę grupy pokazują „Wyniki graczy”. Gra mówi wprost, że to obraz jednej podróży, a nie
+ocena człowieka.
 
 **Po co droga powrotna?** Sama lista odpowiedzi na końcu nie uczyła: gracz nie
 pamiętał już pytań. W drodze powrotnej wyjaśnienie stoi przy przystanku,
@@ -104,7 +104,7 @@ pułapka, w którą gracz wpadał najczęściej. Rachunek to liczba pułapek, kt
 zadziałały w tej jednej grze (wyceny się nie liczą), bez normy i bez
 porównania z innymi. Każdą z nich gracz widział wcześniej w drodze powrotnej.
 
-**Czy jedna gra może kogoś zdiagnozować?** Nie, i gra mówi to wprost. Mało pytań
+**Czy jedna gra może ocenić człowieka?** Nie, i gra mówi to wprost. Mało pytań
 na zjawisko i plan wewnątrzosobowy przy ramowaniu. To
 narzędzie do pokazania zjawisk w grupie i do rozmowy o nich.
 

@@ -130,7 +130,7 @@ function fit() {
   const pic = stop ? $("scene-art") : $("back-art");
   if (pic.closest("section").hidden) return;
   const app = $("app");
-  for (let w = stop ? 300 : 210; w >= (stop ? 150 : 100); w -= 10) {
+  for (let w = stop ? 300 : 210; w >= (stop ? 150 : 70); w -= 10) {
     pic.style.setProperty("--pic", w + "px");
     if (app.scrollHeight <= app.clientHeight) break;
   }
@@ -296,8 +296,8 @@ function wayBack(items) {
       cards.push({ at: x.at, art: x.id, kind: "Wyceny", title: "Dywan, koń i pierścień", body: [
         ...[...prices].sort((a, b) => a.at - b.at).map((y) => said(
           y.question ? `${y.title}, w pytaniu ${y.question}: ` : `${y.title}, pytanie bez liczby: `, y.said)),
-        tag("p", "why", "Liczba z pytania przyciąga wycenę: po wysokiej ludzie wyceniają wyżej, po niskiej niżej. Cen tu nie znasz, więc tym mocniej się jej trzymasz."),
-        tag("p", "why study", "Każdy gracz słyszy inne liczby, więc u jednej osoby tej pułapki nie da się ocenić. Pokażą ją dopiero „Wyniki graczy”."),
+        tag("p", "why", "Liczba rzucona w pytaniu ciągnie wycenę za sobą: po wysokiej ludzie wyceniają wyżej, po niskiej niżej. Kto nie zna cen, trzyma się jej tym mocniej."),
+        tag("p", "why study", "Każdy gracz słyszy inne liczby, więc u jednej osoby tej pułapki nie widać. Pokażą ją dopiero „Wyniki graczy”."),
       ] });
     }
   }
@@ -338,7 +338,7 @@ const NICKS = [
   ["Czułe ucho", "Słowa „uratujesz” i „umrze” ważą u ciebie więcej niż same liczby."],
   ["Zaciśnięta pięść", "Trudno ci puścić to, co już kosztowało cię monety."],
 ];
-const COOL = ["Chłodna głowa", "Pułapki próbowały, ale tym razem wygrał rachunek."];
+const COOL = ["Chłodna głowa", "Droga próbowała, ale tym razem wygrał rachunek."];
 
 function nickname(shares) {
   const top = Math.max(...shares);
@@ -356,8 +356,8 @@ function renderResult(items) {
   const caught = first + changed + stayed, traps = crt.length + pairs.length + sunk.length;
 
   $("result-title").textContent = tidy(caught
-    ? `Droga przechytrzyła cię ${caught} ${plural(caught, "raz", "razy", "razy")} na ${traps}`
-    : "Droga nie przechytrzyła cię ani razu");
+    ? `Droga wyprowadziła cię w pole ${caught} ${plural(caught, "raz", "razy", "razy")} na ${traps}`
+    : "Droga ani razu nie wyprowadziła cię w pole");
 
   const [name, text] = nickname([share(first, crt.length), share(changed, pairs.length), share(stayed, sunk.length)]);
   $("nick-name").textContent = name;
@@ -365,19 +365,19 @@ function renderResult(items) {
 
   const cards = [];
   if (crt.length) cards.push(trap("Zagadki", "refleksja poznawcza",
-    "Szybka odpowiedź brzmi dobrze, a jest błędna.",
+    "Pierwsza odpowiedź brzmi dobrze, a jest błędna.",
     `Dobrze ${right} z ${crt.length}. ` + (first
       ? `Pierwsza myśl wygrała ${first} ${plural(first, "raz", "razy", "razy")}.`
       : "Pierwsza myśl nie wygrała ani razu."), first > 0));
   if (pairs.length) cards.push(trap("Ten sam wybór, inne słowa", "efekt ramowania",
-    "Ten sam wybór opisany raz jako zysk, raz jako strata.",
+    "Te same liczby, raz podane jako zysk, raz jako strata.",
     changed ? `W ${changed} z ${pairs.length} par wybierasz inaczej.` : "W każdej parze wybierasz tak samo.", changed > 0));
   if (sunk.length) cards.push(trap("Już zapłacone", "efekt utopionych kosztów",
     "Wydane monety nie wrócą, a i tak wpływają na decyzję.",
     stayed ? `W ${stayed} z ${sunk.length} sytuacji zostajesz przy opłaconym.` : "Ani razu nie zostajesz przy opłaconym.", stayed > 0));
   if (prices.length) cards.push(trap("Wyceny", "efekt zakotwiczenia",
-    "Liczba z pytania przyciąga wycenę.",
-    "Poza rachunkiem: u jednej osoby tego nie widać. Pokażą to „Wyniki graczy”."));
+    "Liczba rzucona w pytaniu ciągnie wycenę za sobą.",
+    "Poza rachunkiem: u jednej osoby jej nie widać. Pokażą ją „Wyniki graczy”."));
   $("traps").replaceChildren(...cards);
 }
 
@@ -422,6 +422,7 @@ const soundLabel = () => {
 };
 soundLabel();
 soundButton.onclick = () => { Sound.toggle(); soundLabel(); };
+$("wagon").innerHTML = `<svg class="rig" viewBox="0 0 92 36">${RIG}</svg>`;
 road(0, Number($("total").textContent));
 $("intro-art").replaceChildren(art("intro"));
 $("result-art").replaceChildren(art("result"));

@@ -43,7 +43,7 @@ You play a travelling merchant. On the road you get riddles where the first answ
 - **Prices.** Three things to price, each asked with a high number, a low one or none. The pull of the number shows only across many players, so it is on the **Wyniki graczy** page, not in your result (Tversky and Kahneman 1974; Jacowitz and Kahneman 1995).
 - **A different game every time.** The order of situations and the numbers in the price questions are drawn for each player.
 - **A drawing at every stop.** It shows what the text says and nothing that leans toward an answer.
-- **The road tries to outsmart you.** The start says so, without saying how. At the fair you learn that every stop was a trap for a mental shortcut; then you ride back the same road and each stop shows whether its trap worked and why. Home gives the count out of 11, a nickname for the day and the four traps by name.
+- **The road leads merchants astray.** The start says so, without saying how. At the fair you learn that every stop was a trap for a mental shortcut; then you ride back the same road and each stop shows whether its trap worked and why. Home gives the count out of 11, a nickname for the day and the four traps by name.
 - **A count, not a rating.** One game is too few questions to rate anyone. The result counts the traps that worked in this one game, with no norm or percentile, and says that this is a game, not a diagnosis.
 
 Formulas, sources and limitations are in [docs/metodologia.md](docs/metodologia.md) (in Polish).
@@ -102,5 +102,5 @@ Built for the course *Projekt w wybranym zakresie kształcenia* at university, w
 
 <p align="center">
   <a href="https://github.com/nadludyna"><b>nadludyna</b></a> · <a href="LICENSE">MIT</a>
-  <br><sub>To gra, nie diagnoza. It's a game, not a diagnosis.</sub>
+  <br><sub>Obraz jednej podróży, nie ocena człowieka. One journey, not a verdict on a person.</sub>
 </p>
