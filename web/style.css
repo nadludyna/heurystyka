@@ -297,13 +297,14 @@ button { font: inherit; color: inherit; }
 /* ---- drawings (art.js): beside the text, which flows around them ---- */
 .pic { float: right; width: var(--pic, 190px); margin: 0 0 10px 20px; border-radius: 14px; padding: 8px; background: color-mix(in srgb, var(--acc) 6%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
 .pic:empty { display: none; }
-.pic ~ .actions { clear: both; }
+.pic ~ .actions, .pic ~ .over { clear: both; }
 .art svg { display: block; width: 100%; height: auto; aspect-ratio: 160 / 100; overflow: visible; }
 .art.sq svg { aspect-ratio: 1; }
 /* ---- a stop: one template, nothing moves between stops ---- */
 #scene .pic { width: 150px; margin: 0 0 10px 26px; padding: 16px; }
 #back .pic { width: 110px; margin: 0 0 8px 22px; padding: 12px; }
-:is(#turn, #result) .pic { width: 150px; padding: 16px; }
+#turn .pic { width: 150px; padding: 16px; }
+#result .pic { width: 92px; padding: 12px; }
 #scene .text p { margin: 0; }
 #scene .tale { color: var(--dim); font-size: 16px; line-height: 1.55; }
 #scene .text .facts { margin-top: 12px; }
