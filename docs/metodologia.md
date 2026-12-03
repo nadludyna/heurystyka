@@ -56,7 +56,8 @@ liczy, czego celowo nie robi i gdzie są ograniczenia.
 - Odpowiedź podświetla się pod kursorem dopiero, gdy kursor się ruszy: kursor
   zostawiony tam, gdzie był przycisk „Dalej”, nie może wyglądać jak wybór
   następnej odpowiedzi.
-- Okno ma niebo w nagłówku i dalekie wzgórza za drogą. Nie zmieniają się w
+- Okno ma niebo w nagłówku i pas trawy pod drogą; nic, co jest na drodze,
+  na niego nie zachodzi. Nie zmieniają się w
   trakcie gry i nie ma w nich pieniędzy, kości ani słów. Wóz jedzie według
   numeru przystanku, a kropki to przystanki: zapełniają się tylko te już
   minięte, bez względu na odpowiedzi. Nagłówek to sama nazwa gry, bez hasła:
@@ -211,7 +212,7 @@ były. Wersja 1.3 zostawia 16 przystanków i brak liczb, a dokłada początek i
 koniec:
 
 - **Ekran startowy** mówi, co się wydarzy, i obiecuje sekret.
-- **Rysunki scen, niebo i wzgórza** wróciły, z poprawionymi rysunkami, które
+- **Rysunki scen i niebo** wróciły, z poprawionymi rysunkami, które
   podpowiadały.
 - **Sytuacja i pytanie** stoją osobno, a teksty są krótsze. Liczby i struktura
   zadań są bez zmian; „Statek” ma nową treść (patrz „Już zapłacone”).

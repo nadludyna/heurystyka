@@ -1,7 +1,7 @@
 "use strict";
 
 // The frame both pages share: the window itself, with the sky in its header
-// and the land under its road, and its buttons.
+// and the ground under its road, and its buttons.
 // - The theme is the one picked with the button, else the system's. It is set
 //   before the page is drawn, so this file loads in <head>.
 // - In the game's own Windows window (WebView2) the page is the whole window:
@@ -39,14 +39,9 @@
     <g class="dots"><circle cx="66" cy="10" r="1.2"/><circle cx="136" cy="18" r="1"/><circle cx="4" cy="18" r="1"/><circle cx="126" cy="50" r="1"/></g>
   </svg>`;
 
-  // viewBox 0 0 760 80: far hills with a windmill and a town, and the ground
-  // with tufts of grass. Nothing stands near the road, so nothing crosses it.
-  const LAND = `<svg viewBox="0 0 760 80" preserveAspectRatio="xMidYMax slice">
-    <g class="o1">
-      <path d="M0 50C70 38 140 35 210 43S350 33 430 39S580 31 660 39S730 44 760 37"/>
-      <path d="M255 42l3.5-15h7l3.5 15M262 24l-9-9M262 24l9-9M262 24l-9 9M262 24l9 9"/><circle cx="262" cy="24" r="1.4"/>
-      <path d="M452 37V25l4.5-5.5 4.5 5.5v12M467 36v-8h11v8M472.5 28v-3.5M484 35V18l5.5-6.5 5.5 6.5v17M489.5 11.5V5l5.5 2.2-5.5 2.2M501 35v-9l6.5-5.5 6.5 5.5v9"/>
-    </g>
+  // The ground with tufts of grass: a strip of its own under the road, so the
+  // wagon, the stops and the flag never cross it.
+  const LAND = `<svg viewBox="0 62 760 16" preserveAspectRatio="xMidYMid slice">
     <path class="o3" d="M0 74C40 70 80 72 120 74S220 70 280 73S400 76 460 72S600 70 680 74S740 72 760 73"/>
     <g class="o3">
       <path d="M136 73l-2-6M139 73v-8M142 73l2-6M226 73l-2-5M229 73v-7M232 73l2-5M392 74l-2-5M395 74v-7M398 74l2-5M536 72l-2-6M539 72v-8M542 72l2-6M722 73q2-9 6-13M729 73q-1-8 1-12M735 73q1-7 4-9"/>
