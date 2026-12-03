@@ -20,6 +20,30 @@ const priceTag = (x, y) => `
     <circle class="a t" cx="${x - 16}" cy="${y + 5}" r="1.4"/>
     <text class="big a" x="${x + 3}" y="${y + 10}" text-anchor="middle">?</text>`;
 
+// The merchant's wagon, horse and driver: the same drawing on the road and on
+// the start screen. 92 × 36, the ground at y = 35.5, heading right.
+const RIG = `
+  <g class="dust"><circle cx="5" cy="31" r="2.2"/><circle cx="1" cy="27.5" r="1.5"/><circle cx="8" cy="26.5" r="1.2"/></g>
+  <path class="rein" d="M51.6 18.6L86.8 14.4"/>
+  <path class="tint" d="M10 23V14Q10 5 19 5H29Q38 5 38 14V23Z"/>
+  <path class="thin" d="M17 6.4V23M24 5V23M31 6.4V23M10 11.5H5.5V14"/>
+  <rect class="glow" x="3.8" y="14" width="3.4" height="4.6" rx="1.2"/>
+  <path class="tint" d="M41.4 23V17.6C41.4 14.9 42.8 13.6 44.5 13.6S47.6 14.9 47.6 17.6V23Z"/>
+  <path d="M46.8 16.6L51.6 18.6"/>
+  <circle class="solid" cx="44.5" cy="10.6" r="2.5"/>
+  <path class="hat" d="M42.2 8.5C42.2 5.3 43.1 3.9 44.5 3.9S46.8 5.3 46.8 8.5Z"/>
+  <path d="M40 8.7Q44.5 7.5 49 8.7"/>
+  <path class="solid" d="M7 23H48.5L50.5 21.2V28H7Z"/>
+  <path d="M50.5 26L79.5 21.4"/>
+  <path d="M60.4 19C57.6 20 57 24 57.9 28"/>
+  <path d="M62.2 23.4L61.2 29.6L62.3 35.3M65.2 24.6L66.3 30L64.9 35.3M75.8 24.5L74.9 30L75.6 35.3M78.6 24L79.1 30L78.4 35.3"/>
+  <path class="solid" d="M60.5 18.5C63 16.5 70 16.8 75 16.5C77.5 15 79.5 11 81 7.5L81.6 4.6L83 7C84.5 8 87.5 11.5 88.6 13.6C89 14.6 88.2 15.6 87 15.4C85.5 15 84.5 14 83.6 13.4C83 16 82.8 19 81.5 21.5C80.5 23.5 78 24.5 76 24.5L66 24.8C63 25 60.5 23.5 60 21C59.8 20 60 19 60.5 18.5Z"/>
+  <path class="mane" d="M76.4 15.4C78.1 13.4 79.5 10.6 80.6 8"/>
+  <path class="thin" d="M79.3 15.6C80.5 17.5 81 19.5 80.8 21.6"/>
+  <circle class="dot" cx="84.6" cy="10.6" r=".55"/>
+  <g class="wheel"><circle cx="16" cy="29" r="6.5"/><path class="spokes" d="M16 22.5V35.5M10.37 25.75L21.63 32.25M10.37 32.25L21.63 25.75"/><circle class="hub" cx="16" cy="29" r="1.7"/></g>
+  <g class="wheel"><circle cx="38" cy="29" r="6.5"/><path class="spokes" d="M38 22.5V35.5M32.37 25.75L43.63 32.25M32.37 32.25L43.63 25.75"/><circle class="hub" cx="38" cy="29" r="1.7"/></g>`;
+
 const ART = {
   // --- riddles (CRT) ---
   kowal: `
@@ -122,7 +146,7 @@ const ART = {
     <circle class="f" cx="130" cy="72" r="8"/>
     <path class="a t" d="M127 79l-3 10M133 79l3 10"/>
     <text class="big" x="42" y="50" text-anchor="middle">2000</text>
-    <text class="s" x="42" y="62" text-anchor="middle">na start</text>`,
+    <text class="s" x="42" y="62" text-anchor="middle">od cechu</text>`,
   // --- sunk costs ---
   karawany: `
     <path d="M80 94V10"/>
@@ -135,7 +159,7 @@ const ART = {
     <text x="117" y="57" text-anchor="middle">Srebrna</text>
     <text x="117" y="67" text-anchor="middle">Przystań</text>
     <text class="s" x="117" y="77" text-anchor="middle">50 monet</text>
-    <text class="s" x="92" y="96">lepszy targ</text>
+    <text class="s" x="92" y="96">lepszy handel</text>
     <path class="t" d="M66 94H88"/>`,
   statek: `
     <path d="M10 60H82L74 74H18Z"/>
@@ -168,23 +192,9 @@ const ART = {
     <text class="s" x="45" y="92">30</text>`,
   // --- intro and result ---
   intro: `
-    <g transform="translate(4 88) scale(.55)">
-      <path d="M-6 -50C-2 -74 6 -92 20 -96Q62 -104 104 -96C116 -92 122 -74 124 -50Z"/>
-      <path class="t" d="M34 -99V-50M60 -101V-50M86 -99V-50"/>
-      <circle class="h" cx="138" cy="-84" r="8"/>
-      <path d="M127 -91H149M138 -76V-52H150V-36M138 -68L154 -62"/>
-      <path class="t" d="M154 -62L268 -74"/>
-      <path d="M4 -50H144L138 -30H10Z"/>
-      <circle class="h" cx="36" cy="-24" r="22"/><circle class="h" cx="116" cy="-18" r="17"/>
-      <path class="t" d="M36 -46V-2M14 -24H58M116 -35V-1M99 -18H133"/>
-      <path d="M144 -40L228 -50"/>
-      <path class="t" d="M170 -54Q158 -48 162 -24"/>
-      <path class="h" d="M170 -52C170 -66 186 -66 200 -63C214 -60 226 -62 234 -70L248 -96L252 -108L257 -96L274 -78L268 -70L256 -76L246 -54C246 -40 240 -34 232 -34H182C174 -34 170 -42 170 -52Z"/>
-      <path d="M182 -34L178 -2M192 -34L196 -2M228 -34L224 -2M238 -36L244 -2"/>
-      <path class="t" d="M144 -40L228 -50M236 -68L242 -50"/>
-    </g>
-    <path class="a t" d="M4 92Q80 80 156 92"/>
-    <path class="a" d="M16 18a10 10 0 1 0 8 15a8 8 0 1 1 -8 -15Z"/>`,
+    <g class="rig" transform="translate(6 28) scale(1.6)">${RIG}</g>
+    <path class="a t" d="M6 86H154"/>
+    <path class="a" d="M16 12a10 10 0 1 0 8 15a8 8 0 1 1 -8 -15Z"/>`,
   result: `
     <path d="M80 22v62M62 86h36"/>
     <path d="M42 46l76 -16"/>
