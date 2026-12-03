@@ -20,6 +20,7 @@ function plural(n, one, few, many) {
 
 function only(id) {
   for (const s of ["intro", "scene", "result", "error"]) $(s).hidden = s !== id;
+  $("app").scrollTop = 0;
   enter($(id));
 }
 
@@ -319,11 +320,11 @@ async function info() {
     const res = await fetch("api/info");
     if (!res.ok) return;
     const { version, games } = await res.json();
-    if (/^v\d/.test(version)) $("version").textContent = version;
-    if (games > 0) {
-      $("games").textContent = `Na tym komputerze rozegrano już ${games} ${plural(games, "grę", "gry", "gier")}.`;
-      $("games").hidden = false;
-    }
+    const line = [];
+    if (games > 0) line.push(`Na tym komputerze rozegrano już ${games} ${plural(games, "grę", "gry", "gier")}.`);
+    if (/^v\d/.test(version)) line.push(`Wersja ${version}`);
+    $("games").textContent = line.join(" · ");
+    $("games").hidden = line.length === 0;
   } catch {
     // the start screen works without it
   }

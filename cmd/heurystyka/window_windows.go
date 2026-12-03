@@ -6,6 +6,11 @@ package main
 // with Windows 10 and 11. The window gets the pages and the API straight from
 // the handler, with no network port, so the firewall never asks. A second
 // launch from the same folder brings up the window that is already open.
+//
+// The window has no system frame and no background: the page draws it (a
+// rounded frame with its own buttons, web/frame.js) and the desktop shows
+// around it. The page's buttons and dragging reach the window as WebView2
+// messages, not through the HTTP API.
 
 import (
 	"crypto/sha256"
@@ -18,9 +23,11 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/wailsapp/wails/v3/pkg/w32"
 )
 
-const winWidth, winHeight = 760, 880
+// The page's frame is 760×880; the rest is room for its shadow.
+const winWidth, winHeight = 780, 900
 
 func runWindow(h http.Handler, dir string) error {
 	abs, err := filepath.Abs(dir)
@@ -30,6 +37,7 @@ func runWindow(h http.Handler, dir string) error {
 	id := sha256.Sum256([]byte(strings.ToLower(abs)))
 
 	var win *application.WebviewWindow
+	var app *application.App
 	bringUp := func() {
 		if win == nil {
 			return
@@ -40,7 +48,7 @@ func runWindow(h http.Handler, dir string) error {
 		}
 		win.Focus()
 	}
-	app := application.New(application.Options{
+	app = application.New(application.Options{
 		Name:        "Heurystyka",
 		Description: "Gra, która mierzy błędy poznawcze",
 		Assets: application.AssetOptions{
@@ -54,19 +62,23 @@ func runWindow(h http.Handler, dir string) error {
 		Windows: application.WindowsOptions{
 			WebviewUserDataPath: filepath.Join(abs, "webview"), // not AppData: the game is portable
 		},
+		RawMessageHandler: func(_ application.Window, msg string, _ *application.OriginInfo) {
+			control(app, win, msg)
+		},
 	})
 	win = app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:            "Heurystyka",
-		Width:            winWidth,
-		Height:           winHeight,
-		MinWidth:         420,
-		MinHeight:        520,
-		InitialPosition:  application.WindowCentered,
-		Hidden:           true, // shown by place, once it fits the screen
-		URL:              "/",
-		BackgroundColour: application.NewRGB(0x13, 0x10, 0x16), // the page's dark background, no white flash
+		Title:           "Heurystyka",
+		Width:           winWidth,
+		Height:          winHeight,
+		DisableResize:   true,
+		InitialPosition: application.WindowCentered,
+		Hidden:          true, // shown by place, once it fits the screen
+		URL:             "/",
+		Frameless:       true,
+		BackgroundType:  application.BackgroundTypeTransparent,
 		Windows: application.WindowsWindow{
-			Theme: application.SystemDefault,
+			Theme:                             application.SystemDefault,
+			DisableFramelessWindowDecorations: true, // no square frame or shadow around the page's own
 		},
 	})
 
@@ -81,7 +93,7 @@ func runWindow(h http.Handler, dir string) error {
 		}
 		if sc, err := win.GetScreen(); err == nil && sc != nil && sc.WorkArea.Height > 0 {
 			if hgt := min(winHeight, sc.WorkArea.Height-24); hgt < winHeight {
-				win.SetSize(winWidth, max(hgt, 520))
+				win.SetSize(winWidth, max(hgt, 540))
 			}
 		}
 		win.Center()
@@ -93,4 +105,30 @@ func runWindow(h http.Handler, dir string) error {
 	})
 	go func() { time.Sleep(3 * time.Second); place() }() // in case the event never comes
 	return app.Run()
+}
+
+// control does what the page's window buttons ask (web/frame.js).
+func control(app *application.App, win *application.WebviewWindow, msg string) {
+	if win == nil {
+		return
+	}
+	switch msg {
+	case "heurystyka:drag":
+		// Started the way Windows' own title bars start it. Wails' "wails:drag"
+		// gives up when nothing holds the mouse capture; this doesn't.
+		application.InvokeSync(func() {
+			if h := w32.HWND(uintptr(win.NativeWindow())); h != 0 {
+				w32.ReleaseCapture()
+				w32.PostMessage(h, w32.WM_NCLBUTTONDOWN, w32.HTCAPTION, 0)
+			}
+		})
+	case "heurystyka:min":
+		win.Minimise()
+	case "heurystyka:close":
+		app.Quit()
+	case "heurystyka:top:on":
+		win.SetAlwaysOnTop(true)
+	case "heurystyka:top:off":
+		win.SetAlwaysOnTop(false)
+	}
 }
