@@ -138,3 +138,17 @@ func TestOptionsCarryTheChoice(t *testing.T) {
 		}
 	}
 }
+
+func TestEverySceneIsASituationAndThenAQuestion(t *testing.T) {
+	for _, st := range NewRun(7).Steps {
+		if !strings.HasSuffix(st.Ask, "?") {
+			t.Errorf("%s: the question %q does not end with a question mark", st.ID, st.Ask)
+		}
+		if strings.HasSuffix(st.Text, "?") {
+			t.Errorf("%s: the situation %q ends with a question", st.ID, st.Text)
+		}
+		if strings.Contains(st.Text, st.Ask) {
+			t.Errorf("%s: the situation repeats the question", st.ID)
+		}
+	}
+}

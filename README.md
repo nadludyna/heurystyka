@@ -22,7 +22,7 @@ You play a travelling merchant. On the road you get riddles where the first answ
 > At every crossroads there are two roads, fast and slow. The game watches which one you take.
 
 <p align="center">
-  <img src="docs/screenshot.png" width="640" alt="The game window at one of its 16 stops: the riddle about a pit of 3 × 3 × 3 cubits, with a field for the answer; the wagon on the road at the bottom shows how far the journey has gone">
+  <img src="docs/screenshot.png" width="640" alt="The game window at one of its 16 stops: the riddle about a sword and its scabbard, with a drawing of both, the question and a field for the answer; the wagon on the road at the bottom shows how far the journey has gone">
 </p>
 
 ---
@@ -31,7 +31,7 @@ You play a travelling merchant. On the road you get riddles where the first answ
 
 1. Download the archive for your system from [Releases](https://github.com/nadludyna/heurystyka/releases/latest) and unpack it.
 2. Run `heurystyka.exe` on Windows or `heurystyka` on Linux. The game opens in a window of its own.
-3. Go through 16 stops on the road, a few minutes. At the end you see your answers gone through; the **Wyniki graczy** button shows everyone's results.
+3. Go through 16 stops on the road, a few minutes. At the end you learn what the stops were and see your answers gone through; the **Wyniki graczy** button shows everyone's results.
 
 ---
 
@@ -42,7 +42,9 @@ You play a travelling merchant. On the road you get riddles where the first answ
 - **Already paid for.** Three chances to throw good money after bad (Arkes and Blumer 1985).
 - **Prices.** Three things to price, each asked with a high number, a low one or none. The pull of the number shows only across many players, so it is on the **Wyniki graczy** page, not in your result (Tversky and Kahneman 1974; Jacowitz and Kahneman 1995).
 - **A different game every time.** The order of situations and the numbers in the price questions are drawn for each player.
-- **No score.** One game is too few questions to rate anyone, so the result is plain sentences and your answers, and it says that this is a game, not a diagnosis.
+- **A drawing at every stop.** It shows what the text says and nothing that leans toward an answer.
+- **The road has a secret.** The start says what will happen, not what is watched. The end says it: every stop was a trap for a mental shortcut. You get the four traps by name, which ones caught you, a nickname for the day, and your answers gone through.
+- **No score.** One game is too few questions to rate anyone, so there are no points or percentages, and the result says that this is a game, not a diagnosis.
 
 Formulas, sources and limitations are in [docs/metodologia.md](docs/metodologia.md) (in Polish).
 

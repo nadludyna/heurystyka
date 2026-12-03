@@ -3,8 +3,8 @@
 ## Jedno zdanie
 
 Heurystyka to krótka gra, w której gracz jest wędrownym kupcem i trafia na
-klasyczne pułapki myślenia z badań Kahnemana i Tversky'ego, a na końcu widzi
-swoje odpowiedzi z wyjaśnieniem.
+klasyczne pułapki myślenia z badań Kahnemana i Tversky'ego, a na końcu
+dowiaduje się, czym były przystanki i w które pułapki wpadł.
 
 ## Pokaz (5 minut)
 
@@ -14,7 +14,8 @@ swoje odpowiedzi z wyjaśnieniem.
 2. Daj komisji zagrać na swoim laptopie albo zagraj, mówiąc na głos, co
    wybierasz. Najlepiej działa, gdy ktoś z komisji odpowie „10” w pytaniu o
    miecz i pochwę.
-3. Pokaż koniec gry: trzy zdania i przegląd odpowiedzi z wyjaśnieniami.
+3. Pokaż koniec gry: sekret drogi, przydomek, cztery pułapki z nazwami i pod
+   nimi odpowiedzi z wyjaśnieniami.
 4. Otwórz „Wyniki graczy” (`/stats.html`): zagadki, ramowanie, utopione
    koszty i mediany wycen po wysokiej, niskiej i bez liczby (od 5 gier).
 5. Pokaż w DevTools odpowiedź `/api/run`: przeglądarka nie dostaje ani klucza
@@ -75,6 +76,19 @@ metodologia (rozdział „Co wycięliśmy i dlaczego”).
 **Dlaczego efekt kotwicy jest tylko na stronie wyników?** Kotwica działa na
 grupę: widać ją, porównując wyceny po wysokiej i niskiej liczbie u wielu osób.
 Z trzech wycen jednej osoby nie da się jej rzetelnie policzyć.
+
+**Czy rysunki nie podpowiadają?** Rysunek pokazuje tylko to, co stoi w treści:
+dane zagadki bez rozwiązania, przedmiot z pustą metką, obie strony wyboru z tą
+samą wagą. Trzy rysunki, które w wersji 1.1 podpowiadały, są narysowane od
+nowa.
+
+**Dlaczego gra na początku nie mówi, co sprawdza?** Bo gracz uprzedzony o
+ramowaniu albo kotwicy odpowiadałby inaczej. Ekran startowy mówi, co się
+wydarzy, i obiecuje sekret. Wyjaśnienie przychodzi po ostatniej odpowiedzi.
+
+**Skąd przydomek, skoro gra nie daje wyniku?** To żart bez liczby: dostaje go
+pułapka, w którą gracz wpadał najczęściej. Pod spodem stoją odpowiedzi, z
+których się wziął.
 
 **Czy jedna gra może kogoś zdiagnozować?** Nie, i gra mówi to wprost. Mało pytań
 na zjawisko i plan wewnątrzosobowy przy ramowaniu. To

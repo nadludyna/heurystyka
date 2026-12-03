@@ -23,22 +23,44 @@ liczy, czego celowo nie robi i gdzie są ograniczenia.
 - Gra nie pokazuje wyników po drodze, żeby wcześniejsze odpowiedzi nie
   zmieniały kolejnych.
 
+### Początek, przystanek, koniec
+
+- **Ekran startowy mówi, co się wydarzy, a nie co gra sprawdza.** Gracz
+  dowiaduje się, że jedzie na jarmark, że czeka go 16 przystanków trzech
+  rodzajów (zagadki, wybory, wyceny) i że droga ma sekret, który pozna na
+  końcu. Nazwy pułapek padają dopiero po grze: gracz uprzedzony o ramowaniu
+  albo o kotwicy odpowiadałby inaczej. Zdanie o sekrecie nie każe się
+  zastanawiać ani spieszyć, tylko obiecuje wyjaśnienie.
+- **Przystanek to sytuacja i osobno pytanie.** Sytuacja stoi na górze obok
+  rysunku, pytanie i odpowiedzi na dole karty, zawsze w tym samym miejscu.
+- **Koniec zaczyna się od wyjaśnienia.** Najpierw dwa zdania o tym, czym były
+  przystanki i co to heurystyka, potem cztery pułapki z nazwami, a dopiero pod
+  nimi odpowiedzi jedna po drugiej (patrz „Koniec gry”).
+
 ### Dźwięk i rysunki
 
 - **Po każdej odpowiedzi słychać ten sam neutralny stuk**, niezależnie od
   wyboru. Melodia podróży zależy tylko od numeru przystanku. Dźwięk jest
   syntetyzowany w przeglądarce (Web Audio API) i można go wyłączyć.
-- **Sceny to sam tekst, bez rysunków.** Każdy rysunek powtarzał dane z treści,
-  a niektóre same coś podpowiadały: akcent na jednym z drogowskazów (Dwie
-  karawany), kolor na jednej stronie wyboru (Statek), dół narysowany jako pusta
-  przestrzeń, czyli rozwiązanie (Grabarz).
+- **Każdy przystanek ma rysunek, który pokazuje tylko to, co stoi w treści.**
+  Zagadka: same dane, nigdy rozwiązanie ani „pierwsza myśl”. Wycena: przedmiot
+  z pustą metką, nigdy liczba z pytania. Para ramowania: samo miejsce akcji,
+  a dwie sceny jednej pary nie są do siebie podobne. „Już zapłacone”: obie
+  strony wyboru narysowane z tą samą wagą. Wersja 1.2 nie miała rysunków, bo
+  trzy z nich podpowiadały: akcent na jednym drogowskazie (Dwie karawany),
+  kolor tylko po jednej stronie wyboru (Statek), dół narysowany jako pusta
+  przestrzeń (Grabarz). Te trzy są narysowane od nowa, a w „Wyścigu” zniknął
+  akcent na pierwszym miejscu podium.
+- Rysunek jest tak duży, jak pozwala miejsce: maleje, aż przystanek zmieści
+  się w oknie 640×560 bez przewijania.
 - Odpowiedź podświetla się pod kursorem dopiero, gdy kursor się ruszy: kursor
   zostawiony tam, gdzie był przycisk „Dalej”, nie może wyglądać jak wybór
   następnej odpowiedzi.
-- Okno nie ma ozdób poza drogą z wozem na dole. Wóz jedzie według numeru
-  przystanku, a kropki to przystanki: zapełniają się tylko te już minięte, bez
-  względu na odpowiedzi. Nagłówek to sama nazwa gry, bez hasła: hasło w rodzaju
-  „szybko czy wolno?” podpowiadałoby, żeby się zastanowić.
+- Okno ma niebo w nagłówku i dalekie wzgórza za drogą. Nie zmieniają się w
+  trakcie gry i nie ma w nich pieniędzy, kości ani słów. Wóz jedzie według
+  numeru przystanku, a kropki to przystanki: zapełniają się tylko te już
+  minięte, bez względu na odpowiedzi. Nagłówek to sama nazwa gry, bez hasła:
+  hasło w rodzaju „szybko czy wolno?” podpowiadałoby, żeby się zastanowić.
 
 ## Co gra sprawdza
 
@@ -80,11 +102,17 @@ Trzy sytuacje, w których wcześniejszy wydatek nie powinien mieć znaczenia:
 | Sytuacja | Pierwowzór |
 |---|---|
 | Dwie karawany (droższa i gorsza czy tańsza i lepsza) | wycieczka narciarska, Arkes i Blumer (1985) |
-| Statek (dokończyć, choć konkurent ma lepszy) | samolot niewidzialny dla radarów, Arkes i Blumer (1985) |
+| Statek (dokończyć statek na sprzedaż, choć inny szkutnik wystawił lepszy i tańszy) | samolot niewidzialny dla radarów, Arkes i Blumer (1985) |
 | Wędrowna trupa (zostać na nudnym przedstawieniu) | bilet do teatru, Arkes i Blumer (1985) |
 
 Gracz widzi, w ilu sytuacjach został przy tym, co już opłacone, i przy
 każdej, dlaczego zapłacone pieniądze nie powinny decydować.
+
+Do wersji 1.2 gracz budował statek dla siebie. Wtedy dopłata 100 monet do
+prawie gotowego statku była rozsądna i wybór „kończę” nie świadczył o
+utopionych kosztach. Od wersji 1.3 statek jest na sprzedaż, jak samolot w
+pierwowzorze: lepszy i tańszy produkt konkurenta odbiera mu kupców. Liczby
+(900 z 1000) są bez zmian.
 
 ### 4. Wyceny (efekt zakotwiczenia)
 
@@ -100,16 +128,32 @@ była jego wycena, a efekt pokazuje strona „Wyniki graczy”: środkowa wycena
 
 ## Koniec gry
 
-Gracz nie dostaje wyniku w punktach, procentach ani etykiety. Dostaje trzy
-zdania w zwykłych słowach (zagadki, pary, już zapłacone) i swoje odpowiedzi
-jedną po drugiej, z dobrą odpowiedzią i wyjaśnieniem tam, gdzie ma to sens. Na
-końcu zdanie: „To gra, nie diagnoza”.
+Gracz nie dostaje wyniku w punktach ani w procentach. Ekran końcowy ma trzy
+części:
+
+1. **Sekret drogi.** Dwa zdania: każdy przystanek zastawiał pułapkę na skrót
+   myślowy, czyli heurystykę.
+2. **Cztery pułapki.** Każda ma zwykłą nazwę, nazwę z literatury, jedno zdanie
+   o tym, na czym polega, i jedno o odpowiedziach gracza („Dobrze 4 z 6.
+   Pierwsza myśl wygrała 2 razy.”). Pułapka, w którą gracz wpadł choć raz, jest
+   wyróżniona. Przy wycenach karta mówi tylko, że u jednej osoby efektu nie
+   widać.
+3. **Odpowiedzi jedna po drugiej**, z dobrą odpowiedzią i wyjaśnieniem tam,
+   gdzie ma to sens. Na końcu zdanie: „To gra, nie diagnoza”.
+
+Nad pułapkami stoi **przydomek na dziś**: Szybka ręka (zagadki), Czułe ucho
+(ramowanie), Zaciśnięta pięść (już zapłacone) albo Chłodna głowa. Dostaje go
+pułapka, w którą gracz wpadał najczęściej, liczona udziałem jej przystanków
+(pierwsze myśli wśród zagadek, pary ze zmienionym wyborem, sytuacje, w których
+gracz został przy opłaconym). Poniżej 40% w każdej z trzech przydomkiem jest
+Chłodna głowa. Przydomek to żart z puentą, a nie pomiar: nie ma przy nim
+liczby ani skali, a pod spodem stoją odpowiedzi, z których się wziął. Wersja
+1.1 miała archetyp z sześcioma skalami co do punktu procentowego i to one
+zostały wycięte.
 
 Zdania o parach i o tym, co już zapłacone, opisują wybór i go nie oceniają
-(„wybierasz inaczej przy opisie zysku niż przy opisie straty”, „zostajesz przy
-tym, co już opłacone”): ekran startowy mówi, że w wyborach nie ma dobrej
-odpowiedzi, więc wynik nie może twierdzić, że był „lepszy wybór”. Ocena zostaje
-w wyjaśnieniu pod każdą sytuacją.
+(„wybierasz inaczej”, „zostajesz przy opłaconym”). Ocena zostaje w wyjaśnieniu
+pod każdą sytuacją.
 
 ## Wyniki graczy
 
@@ -159,6 +203,24 @@ części szumem. Dlatego:
   gracz idzie przez góry: 600 osób w karawanie nie pasowało do świata gry.
   Liczby i struktura zadania są bez zmian.
 
+## Co wróciło i dlaczego (wersja 1.3)
+
+Wersja 1.2 była rzetelna, ale nowy gracz nie wiedział, w co gra: 16 kart
+tekstu bez związku i przegląd odpowiedzi, który nigdzie nie mówił, o czym
+były. Wersja 1.3 zostawia 16 przystanków i brak liczb, a dokłada początek i
+koniec:
+
+- **Ekran startowy** mówi, co się wydarzy, i obiecuje sekret.
+- **Rysunki scen, niebo i wzgórza** wróciły, z poprawionymi rysunkami, które
+  podpowiadały.
+- **Sytuacja i pytanie** stoją osobno, a teksty są krótsze. Liczby i struktura
+  zadań są bez zmian; „Statek” ma nową treść (patrz „Już zapłacone”).
+- **Koniec gry** zaczyna się od wyjaśnienia i czterech pułapek z nazwami.
+- **Przydomek** wrócił jako żart bez liczb.
+- Ekran startowy nie mówi już, że w wyborach „dobrej odpowiedzi nie ma”, bo
+  wyjaśnienia po grze mówią, że wydane pieniądze nie powinny decydować. Mówi,
+  że w wyborach i wycenach liczy się zdanie gracza.
+
 ## Ograniczenia
 
 - **Mało pytań.** 2 do 6 pytań na zjawisko wystarczy, żeby pokazać je w grupie
@@ -171,6 +233,11 @@ części szumem. Dlatego:
 - **Kotwice nie są jeszcze dobrane do rozkładu.** Jacowitz i Kahneman ustawiali
   kotwice na 15. i 85. percentylu odpowiedzi grupy kontrolnej. Gdy zbierze się
   grupa kontrolna, kotwice warto przestawić w ten sposób.
+- **„Statek” przed wersją 1.3 i po niej to inne pytanie.** Stare odpowiedzi
+  dalej liczą się w „Wynikach graczy” razem z nowymi; rozdzielić je można po
+  dacie gry w pliku wyników.
+- **Obietnica sekretu.** Gracz wie, że gra coś ukrywa, choć nie wie co. Może
+  to trochę zwiększać czujność.
 - **Znajomość zadań.** Zagadki CRT i problem epidemii są znane z internetu i
   wykładów. Historia kupca częściowo to maskuje.
 - **Dobór próby.** Grają osoby, które same zechciały zagrać (najczęściej

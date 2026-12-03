@@ -17,6 +17,7 @@
       <img class="logo" src="icon.svg" alt="">
       <h1 class="title">HEURYSTYKA</h1>
     </a>
+    <div class="sky" data-ornament="sky" aria-hidden="true"></div>
     <div class="end">
       <button class="ibtn" id="pin" type="button" data-win aria-pressed="false" aria-label="Okno nad innymi" title="Przypnij okno nad innymi">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6M10 3.5v5.5l-3.5 4h11L14 9V3.5M12 13v7.5"/></svg>
@@ -39,11 +40,12 @@
 
   <main id="app" class="scroll">
     <section id="intro" class="card">
+      <div class="pic" id="intro-art"></div>
       <h2>Jesteś wędrownym kupcem</h2>
-      <p class="lead">Po drodze trafisz na zagadki i&nbsp;na wybory. Zagadka ma jedną dobrą odpowiedź.
-        W&nbsp;wyborze dobrej odpowiedzi nie ma, liczy się twoje zdanie. Na końcu zobaczysz
-        swoje odpowiedzi i&nbsp;to, co w&nbsp;nich widać.</p>
-      <p class="fine">16 przystanków, kilka minut. Odpowiedzi zostają na tym komputerze, bez imienia.</p>
+      <p class="lead">Jedziesz na jarmark. Po drodze 16 przystanków: zagadki, wybory i&nbsp;wyceny.
+        Zagadka ma jedną dobrą odpowiedź, w&nbsp;reszcie liczy się twoje zdanie.</p>
+      <p class="lead secret">Ta droga ma sekret. Poznasz go na końcu.</p>
+      <p class="fine">Kilka minut. Odpowiedzi zostają na tym komputerze, bez imienia.</p>
       <div class="actions">
         <button id="start" class="btn primary" type="button">Wyrusz w drogę</button>
       </div>
@@ -57,22 +59,36 @@
     </section>
 
     <section id="scene" class="card" hidden>
-      <h2 id="title" tabindex="-1"></h2>
-      <p class="text" id="text"></p>
+      <div class="body">
+        <div class="pic" id="scene-art"></div>
+        <h2 id="title" tabindex="-1"></h2>
+        <p class="text" id="text"></p>
+      </div>
+      <p class="ask" id="ask"></p>
       <form class="numeric" id="numeric" hidden autocomplete="off" novalidate>
         <label class="field">
-          <input id="number" type="text" inputmode="decimal" placeholder="Twoja odpowiedź" aria-label="Twoja odpowiedź" aria-describedby="title text unit">
+          <input id="number" type="text" inputmode="decimal" placeholder="Twoja odpowiedź" aria-label="Twoja odpowiedź" aria-describedby="title text ask unit">
           <span class="unit" id="unit"></span>
         </label>
         <button class="btn primary" id="next" type="submit">Dalej</button>
         <p class="hint" id="hint" role="alert" hidden>Wpisz liczbę cyframi.</p>
       </form>
-      <div class="choices" id="choices" role="group" aria-labelledby="title" aria-describedby="text"></div>
+      <div class="choices" id="choices" role="group" aria-labelledby="title" aria-describedby="text ask"></div>
     </section>
 
     <section id="result" class="card" hidden>
-      <h2 id="result-title" tabindex="-1">Koniec drogi</h2>
-      <ul class="sum" id="sum"></ul>
+      <div class="pic" id="result-art"></div>
+      <h2 id="result-title" tabindex="-1">Sekret tej drogi</h2>
+      <p class="lead">Każdy przystanek zastawiał pułapkę na skrót myślowy, czyli heurystykę:
+        szybką odpowiedź, która zwykle wystarcza, a&nbsp;czasem myli. Pułapki były czterech
+        rodzajów.</p>
+      <div class="nick" id="nick">
+        <div class="label">Twój przydomek na dziś</div>
+        <div class="name" id="nick-name"></div>
+        <p id="nick-text"></p>
+      </div>
+      <div class="traps" id="traps"></div>
+      <h3 class="over">Twoje odpowiedzi</h3>
       <div id="review"></div>
       <p class="fine">To gra, nie diagnoza: kilkanaście pytań mówi tylko o&nbsp;tym, jak odpowiadasz dziś.</p>
     </section>
@@ -101,9 +117,11 @@
         <g class="wheel"><circle cx="40" cy="29" r="6.5"/><path class="spokes" d="M40 22.5V35.5M34.37 25.75L45.63 32.25M34.37 32.25L45.63 25.75"/><circle class="hub" cx="40" cy="29" r="1.7"/></g>
       </svg></div>
     </div>
+    <div class="land" data-ornament="land" aria-hidden="true"></div>
   </footer>
 </div>
   <script src="sound.js"></script>
+  <script src="art.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
