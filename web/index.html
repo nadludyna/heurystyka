@@ -106,12 +106,17 @@
     <p class="count" id="count" hidden><span class="word">Przystanek </span><b id="step">1</b> z <span id="total">23</span></p>
     <div class="road" id="road" aria-hidden="true">
       <div class="track"></div><div class="done"></div>
-      <div class="wagon"><svg viewBox="0 0 34 26">
-        <path class="cover" d="M7 16V10Q7 4 13 4H21Q27 4 27 10V16Z"/>
-        <path d="M13 4.5V16M21 4.5V16"/>
-        <path d="M4 16H30V19H4Z"/>
-        <path d="M30 17.5L33 15"/>
-        <circle class="wheel" cx="10" cy="21" r="3.6"/><circle class="wheel" cx="24" cy="21" r="3.6"/>
+      <div class="stops" id="stops"></div>
+      <svg class="goal" viewBox="0 0 16 26"><path d="M3 25V2"/><path class="flag" d="M3.5 2.5l10 3.5-10 3.5z"/></svg>
+      <div class="wagon"><svg viewBox="0 0 58 36">
+        <g class="dust"><circle cx="5" cy="31" r="2.2"/><circle cx="1" cy="27.5" r="1.5"/><circle cx="8" cy="26.5" r="1.2"/></g>
+        <path class="cover" d="M12 23V14Q12 5 21 5H35Q44 5 44 14V23Z"/>
+        <path class="rib" d="M20 6.2V23M28 5V23M36 6.2V23"/>
+        <path class="bed" d="M8 23H48V28H8Z"/>
+        <path d="M48 26L57 22.5"/>
+        <path class="rib" d="M44 11.5h5v3"/><rect class="lamp" x="47.3" y="14.5" width="3.4" height="4.6" rx="1.2"/>
+        <g class="wheel"><circle cx="17" cy="29" r="6.5"/><path class="spokes" d="M17 22.5V35.5M11.37 25.75L22.63 32.25M11.37 32.25L22.63 25.75"/><circle class="hub" cx="17" cy="29" r="1.7"/></g>
+        <g class="wheel"><circle cx="40" cy="29" r="6.5"/><path class="spokes" d="M40 22.5V35.5M34.37 25.75L45.63 32.25M34.37 32.25L45.63 25.75"/><circle class="hub" cx="40" cy="29" r="1.7"/></g>
       </svg></div>
     </div>
     <div class="land" data-ornament="land" aria-hidden="true"></div>

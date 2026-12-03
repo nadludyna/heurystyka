@@ -48,4 +48,5 @@ go test ./...
 
 Then look at the result as a player: `go run ./cmd/heurystyka -serve` and Playwright at 760×880, the
 whole run, the result and `stats.html`, dark and light, narrow (~420 px), keyboard only. The
-Windows window can only be checked on Windows: say so in the PR when it wasn't.
+Windows window can only be checked on Windows: say so in the PR when it wasn't. For anything the player
+sees, go through `.claude/skills/tidy-up` (size, placement, empty space, alignment, text, pictures).

@@ -51,7 +51,8 @@ na pomiar:
   Hasło w nagłówku, „Na szlaku kupców”, też jest neutralne: hasło w rodzaju
   „szybko czy wolno?” podpowiadałoby, żeby się zastanowić, i zawyżało wynik
   zagadek CRT. Wóz na drodze nad krajobrazem jedzie tylko według numeru
-  przystanku. Motyw (ciemny albo jasny) wybiera gracz albo system, nie scena.
+  przystanku, a kropki na drodze to przystanki: zapełniają się tylko te
+  już minięte, bez względu na odpowiedzi. Motyw (ciemny albo jasny) wybiera gracz albo system, nie scena.
 
 ## Wskaźniki
 

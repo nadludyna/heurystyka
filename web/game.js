@@ -45,6 +45,15 @@ function fail(message, again) {
 function road(done, total) {
   const r = $("road");
   r.style.setProperty("--p", total ? done / total : 0);
+  const stops = $("stops");
+  if (stops.children.length !== total) {
+    stops.replaceChildren(...Array.from({ length: total }, (_, k) => {
+      const d = document.createElement("i");
+      d.style.setProperty("--k", k / total);
+      return d;
+    }));
+  }
+  [...stops.children].forEach((d, k) => d.classList.toggle("passed", k < done));
   r.classList.remove("moving");
   void r.offsetWidth;
   r.classList.add("moving");
@@ -339,7 +348,7 @@ soundLabel();
 soundButton.onclick = () => { Sound.toggle(); soundLabel(); };
 $("intro-art").replaceChildren(art("intro"));
 $("result-art").replaceChildren(art("result"));
-road(0, 1);
+road(0, Number($("total").textContent));
 
 $("start").onclick = start;
 $("again").onclick = start;

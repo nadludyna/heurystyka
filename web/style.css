@@ -99,6 +99,17 @@ html.win [data-win] { display: grid !important; }
 /* One card at a time sits in the middle; a long one scrolls from its top. */
 .scroll:not(.wide) { display: flex; flex-direction: column; }
 .scroll:not(.wide) > .card { flex: none; margin-block: auto; }
+/* The start and the scenes fill the height: the drawing takes what the text
+   leaves, so a short scene gets a bigger picture instead of empty space. */
+.scroll > #intro, .scroll > #scene { flex: 1 0 auto; margin-block: 6px 0; display: flex; flex-direction: column; }
+#intro-art, #scene-art {
+  flex: 1 1 0; min-height: 170px; container-type: size; display: grid; place-items: center;
+  margin: -10px -10px 20px; padding: 14px; border-radius: 14px;
+  background: radial-gradient(60% 70% at 50% 55%, color-mix(in srgb, var(--acc) 8%, transparent), transparent), color-mix(in srgb, var(--fg) 2.5%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+#intro-art .art, #scene-art .art { margin: 0; }
+#intro-art .art svg, #scene-art .art svg { width: min(100cqw, 160cqh, 360px); max-width: none; }
 .scroll.wide > * { max-width: 880px; }
 .scroll::-webkit-scrollbar { width: 10px; }
 .scroll::-webkit-scrollbar-thumb { background: var(--line2); border: 3px solid transparent; border-radius: 6px; background-clip: padding-box; }
@@ -113,7 +124,7 @@ html.win [data-win] { display: grid !important; }
 }
 .title { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .title small { font-size: 12.5px; line-height: 1.1; color: var(--dim); letter-spacing: .02em; white-space: nowrap; }
-h1 { margin: 0; font-size: 20px; line-height: 1.1; font-weight: 800; letter-spacing: .38em; }
+h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; letter-spacing: .38em; }
 .sky { flex: 1 1 0; min-width: 0; max-width: 250px; height: 56px; align-self: flex-start; margin: -8px auto 0 4px; }
 .sky svg { display: block; width: 100%; height: 100%; }
 .top .end { margin-left: auto; display: flex; align-items: center; gap: 2px; align-self: flex-start; }
@@ -132,26 +143,52 @@ h1 { margin: 0; font-size: 20px; line-height: 1.1; font-weight: 800; letter-spac
 
 /* ---- the bottom: the road with the wagon (how far the journey has gone) over the land ---- */
 .foot { flex: none; position: relative; padding: 0 24px; }
-.count { position: absolute; right: 24px; top: -6px; margin: 0; font-size: 13.5px; color: var(--dim); white-space: nowrap; }
+.count { position: absolute; right: 24px; top: -10px; margin: 0; font-size: 13.5px; color: var(--dim); white-space: nowrap; }
 .count b { color: var(--fg); font-weight: 600; }
-.land { height: 80px; margin: -6px -24px 0; pointer-events: none; }
+.land { height: 80px; margin: 0 -24px; pointer-events: none; }
 .land svg { display: block; width: 100%; height: 100%; }
 
-.road { position: relative; z-index: 1; height: 40px; }
-.road .track, .road .done { position: absolute; left: 0; bottom: 9px; height: 0; }
-.road .track { right: 0; border-top: 2px dashed var(--line2); }
-/* --p is how far the journey has gone, 0..1; the wagon stays on the road at both ends. */
-.road { --p: 0; }
-.road .done { border-top: 2px solid var(--acc); width: calc(var(--p) * (100% - 34px) + 17px); transition: width .6s var(--ease); }
+/* --p is how far the journey has gone, 0..1. The wagon (--w wide) goes from the
+   start of the road to the flag at its end (--g); a stop is a dot on the way. */
+.road { --p: 0; --w: 62px; --g: 18px; --run: calc(100% - var(--w) - var(--g)); position: relative; z-index: 1; height: 50px; margin-bottom: 8px; }
+.road .track, .road .done { position: absolute; bottom: 10px; height: 2px; border-radius: 1px; }
+.road .track { left: calc(var(--w) / 2); right: calc(var(--g) - 3px); background: var(--line2); }
+.road .done {
+  left: 0; width: calc(var(--p) * var(--run) + var(--w) / 2);
+  background: linear-gradient(90deg, transparent, var(--acc) 40px);
+  box-shadow: 0 0 10px var(--glow);
+  transition: width .6s var(--ease);
+}
+.road .stops i {
+  position: absolute; bottom: 8px; left: calc(var(--k) * var(--run) + var(--w) / 2); width: 6px; height: 6px; margin-left: -3px;
+  border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--line2);
+  transition: background .3s, box-shadow .3s;
+}
+.road .stops i.passed { background: var(--acc); box-shadow: none; }
+.road .goal { position: absolute; right: 0; bottom: 10px; width: 16px; height: 26px; overflow: visible; }
+.road .goal path { fill: none; stroke: var(--dim); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.road .goal .flag { fill: color-mix(in srgb, var(--acc) 30%, transparent); stroke: var(--acc); }
 .road .wagon {
-  position: absolute; bottom: 4px; left: calc(var(--p) * (100% - 34px)); width: 34px; height: 26px;
+  position: absolute; bottom: 12px; left: calc(var(--p) * var(--run)); width: var(--w); height: 38.5px;
   transition: left .6s var(--ease);
 }
 .road .wagon svg { width: 100%; height: 100%; overflow: visible; }
-.road .wagon path, .road .wagon circle { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.road .wagon .cover { fill: var(--bg); }
-.road .wagon .wheel { stroke: var(--acc); stroke-width: 2.2; fill: var(--bg); }
+.road .wagon path, .road .wagon circle, .road .wagon rect { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.road .wagon .cover { fill: color-mix(in srgb, var(--acc) 16%, var(--bg)); }
+.road .wagon .rib { stroke-width: 1.2; opacity: .55; }
+.road .wagon .bed { fill: var(--bg); }
+.road .wagon .wheel circle { fill: var(--bg); stroke: var(--acc); stroke-width: 2; }
+.road .wagon .wheel .spokes { stroke: var(--acc); stroke-width: 1.2; transform-box: fill-box; transform-origin: center; }
+.road .wagon .wheel .hub { fill: var(--acc); stroke: none; }
+.road .wagon .lamp { fill: var(--acc); stroke: none; filter: drop-shadow(0 0 3px var(--acc)); }
+.road .wagon .dust circle { fill: var(--dim); stroke: none; opacity: 0; }
 .road.moving .wagon svg { animation: bump .6s var(--ease); }
+.road.moving .wagon .spokes { animation: roll .6s var(--ease); }
+.road.moving .wagon .dust circle { animation: dust .7s ease-out; }
+.road.moving .wagon .dust circle:nth-child(2) { animation-delay: .08s; }
+.road.moving .wagon .dust circle:nth-child(3) { animation-delay: .16s; }
+@keyframes roll { to { transform: rotate(270deg); } }
+@keyframes dust { 20% { opacity: .5; } to { opacity: 0; transform: translate(-7px, -3px) scale(1.6); } }
 @keyframes bump { 30% { transform: translateY(-3px) rotate(-3deg); } 60% { transform: translateY(0) rotate(1deg); } }
 
 /* ---- cards ---- */
@@ -168,8 +205,10 @@ h1 { margin: 0; font-size: 20px; line-height: 1.1; font-weight: 800; letter-spac
 .enter { animation: rise .32s var(--ease) backwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.25; font-weight: 650; letter-spacing: -.005em; }
-p { margin: 0 0 14px; }
+p { margin: 0 0 14px; text-wrap: pretty; }
+h2, .hero .name { text-wrap: balance; }
 .text { font-size: 16.5px; line-height: 1.62; max-width: 62ch; }
+#scene .text { margin-bottom: 0; }
 .dim { color: var(--dim); }
 .small { font-size: 14px; line-height: 1.5; }
 
@@ -285,7 +324,6 @@ button { font: inherit; color: inherit; }
 .art .d { stroke-dasharray: 4 5; }
 .art .w { stroke-width: 5; }
 .art .n circle { fill: var(--card); stroke: none; }
-#intro .art svg { max-width: 320px; }
 
 /* ---- start ---- */
 .lead { font-size: 17px; line-height: 1.6; }
