@@ -91,7 +91,7 @@ func StepsFor(variants map[string]string) []Step {
 				st.Variant = VariantControl
 			}
 			if st.Anchor != 0 {
-				st.Text = fmt.Sprintf(s.AnchorText, strconv.FormatFloat(st.Anchor, 'f', -1, 64))
+				st.Text = fmt.Sprintf(s.AnchorText, Number(st.Anchor))
 			}
 		}
 		steps = append(steps, st)

@@ -85,7 +85,7 @@ func Aggregate(records []Record) Stats {
 			case KindCRT:
 				if it.Right {
 					t.a++
-				} else if n, _ := ParseNumber(it.Value); n == *it.Intuitive {
+				} else if it.First {
 					t.b++
 				}
 			case KindAnchor:

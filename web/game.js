@@ -15,8 +15,21 @@ function plural(n, one, few, many) {
   return d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
 }
 
+const RESULT = "heurystyka-result";
+const kept = () => { try { return JSON.parse(sessionStorage.getItem(RESULT)); } catch { return null; } };
+const keep = (review) => {
+  try {
+    if (review) sessionStorage.setItem(RESULT, JSON.stringify(review));
+    else sessionStorage.removeItem(RESULT);
+  } catch { /* the result is then shown once */ }
+};
+
+// A one-letter word (w, z, i, o, a, u) stays with the word after it.
+const tidy = (t) => t.replace(/(?<=^|[\s(„])([aiouwzAIOUWZ]) /g, "$1" + String.fromCharCode(160));
+
 function only(id) {
   for (const s of ["intro", "scene", "result", "error"]) $(s).hidden = s !== id;
+  $("ended").hidden = id !== "result";
   $("app").scrollTop = 0;
   enter($(id));
 }
@@ -42,6 +55,7 @@ function fail(message, again) {
 function road(done, total) {
   const r = $("road");
   r.style.setProperty("--p", total ? done / total : 0);
+  r.classList.toggle("arrived", total > 0 && done === total);
   const stops = $("stops");
   if (stops.children.length !== total) {
     stops.replaceChildren(...Array.from({ length: total }, (_, k) => {
@@ -68,6 +82,7 @@ async function start() {
   }
   answers = [];
   i = 0;
+  keep(null);
   Sound.start();
   $("total").textContent = run.steps.length;
   $("count").hidden = false;
@@ -81,7 +96,7 @@ function show() {
   road(i, run.steps.length);
   Sound.stage(i);
   $("title").textContent = s.title;
-  $("text").textContent = s.text;
+  $("text").textContent = tidy(s.text);
 
   const numeric = !s.options || s.options.length === 0;
   $("numeric").hidden = !numeric;
@@ -91,12 +106,12 @@ function show() {
   if (numeric) {
     $("number").value = "";
     $("unit").textContent = s.unit || "";
-    $("next").disabled = true;
+    refuse(false);
   } else {
     $("choices").replaceChildren(...s.options.map((o, k) => option(k + 1, o.label, () => choose(o.value, k))));
   }
   only("scene");
-  if (numeric) $("number").focus({ preventScroll: true });
+  (numeric ? $("number") : $("title")).focus({ preventScroll: true });
 }
 
 function option(key, label, onclick) {
@@ -107,7 +122,7 @@ function option(key, label, onclick) {
   k.className = "key";
   k.textContent = key;
   const l = document.createElement("span");
-  l.textContent = label;
+  l.textContent = tidy(label);
   b.append(k, l);
   b.onclick = onclick;
   return b;
@@ -129,8 +144,13 @@ function choose(value, k) {
 }
 
 function number() {
-  const v = $("number").value.trim().replace(/\s/g, "").replace(",", ".");
-  return v !== "" && Number.isFinite(Number(v)) ? v : null;
+  const v = $("number").value.replace(/\s/g, "").replace(",", ".");
+  return /^-?\d+(\.\d+)?$/.test(v) ? v : null;
+}
+
+function refuse(on) {
+  $("hint").hidden = !on;
+  $("number").setAttribute("aria-invalid", String(on));
 }
 
 function answer(value) {
@@ -156,9 +176,14 @@ async function finish() {
   } catch {
     return fail("Nie udało się zapisać wyniku. Odpowiedzi są zachowane, spróbuj jeszcze raz.", finish);
   }
-  renderReview(out.review);
+  keep(out.review);
+  ended(out.review);
+}
+
+function ended(review) {
+  renderReview(review);
   only("result");
-  $("again").focus({ preventScroll: true });
+  $("result-title").focus({ preventScroll: true });
 }
 
 // Answers light up under the pointer only after it moves: a pointer left where
@@ -182,18 +207,16 @@ const tag = (t, cls, text) => {
   if (text != null) e.textContent = text;
   return e;
 };
-const num = (v, unit) => `${String(v).replace(".", ",")} ${unit || ""}`.trim();
-
-function section(title, rows) {
+function section(title, rows, note) {
   if (rows.length === 0) return [];
-  return [tag("h3", null, title), ...rows];
+  return [tag("h3", null, title), ...(note ? [tag("p", "why", tidy(note))] : []), ...rows];
 }
 
 function row(title, lines, why) {
   const d = tag("div", "item");
   d.append(tag("div", "name", title));
-  for (const l of lines) d.append(tag("div", "said", l));
-  if (why) d.append(tag("p", "why", why));
+  for (const l of lines) d.append(tag("div", "said", tidy(l)));
+  if (why) d.append(tag("p", "why", tidy(why)));
   return d;
 }
 
@@ -203,34 +226,33 @@ function renderReview(items) {
   const right = crt.filter((x) => x.right).length;
   const pairs = Object.values(Object.groupBy(frames, (x) => x.pair)).filter((p) => p.length === 2);
   const changed = pairs.filter(([a, b]) => a.value !== b.value).length;
-  const kept = sunk.filter((x) => x.value === "keep").length;
+  const stayed = sunk.filter((x) => x.value === "keep").length;
 
   const sum = [];
   if (crt.length) sum.push(`Zagadki: dobrze ${right} z ${crt.length}.`);
   if (pairs.length) sum.push(changed
-    ? `Ten sam wybór opisany dwa razy: w ${changed} z ${pairs.length} par zmieniasz decyzję, choć zmieniły się tylko słowa.`
-    : `Ten sam wybór opisany dwa razy: za każdym razem wybierasz tak samo.`);
-  if (sunk.length) sum.push(kept
-    ? `Już zapłacone: w ${kept} z ${sunk.length} sytuacji zostajesz przy tym, za co już zapłacono, choć jest lepszy wybór.`
-    : `Już zapłacone: ani razu nie trzymasz się tego, co opłacone, gdy jest lepszy wybór.`);
-  $("sum").replaceChildren(...sum.map((t) => tag("li", null, t)));
+    ? `Ten sam wybór, inne słowa: w ${changed} z ${pairs.length} par wybierasz inaczej przy opisie zysku niż przy opisie straty.`
+    : `Ten sam wybór, inne słowa: wybierasz tak samo przy opisie zysku i przy opisie straty.`);
+  if (sunk.length) sum.push(stayed
+    ? `Już zapłacone: w ${stayed} z ${sunk.length} sytuacji zostajesz przy tym, co już opłacone.`
+    : `Już zapłacone: ani razu nie zostajesz przy tym, co już opłacone.`);
+  $("sum").replaceChildren(...sum.map((t) => tag("li", null, tidy(t))));
 
   $("review").replaceChildren(
     ...section("Zagadki", crt.map((x) => row(x.title, [
-      `Twoja odpowiedź: ${num(x.value, x.unit)}${x.right ? ", dobrze." : "."}`,
-      ...(x.right ? [] : [`Dobrze: ${num(x.correct, x.unit)}.${Number(x.value.replace(",", ".")) === x.intuitive ? " Twoja odpowiedź to ta, która przychodzi do głowy pierwsza." : ""}`]),
-    ], x.right ? "" : x.why))),
+      `Twoja odpowiedź: ${x.said}${x.right ? ", dobrze." : x.first ? " (pierwsza myśl)." : "."}`,
+      ...(x.right ? [] : [`Dobra odpowiedź: ${x.answer}.`]),
+    ], x.right ? "" : x.why)),
+    crt.some((x) => x.first) ? "„Pierwsza myśl” to odpowiedź, która w tej zagadce zwykle przychodzi do głowy najpierw." : ""),
     ...section("Ten sam wybór, inne słowa", pairs.map((p) => {
       const [g, l] = p[0].frame === "gain" ? p : [p[1], p[0]];
       return row(g.group, [`Opisany jako zysk: ${g.label}.`, `Opisany jako strata: ${l.label}.`], g.why);
     })),
     ...section("Już zapłacone", sunk.map((x) => row(x.title, [`Twój wybór: ${x.label}.`], x.why))),
-    ...section("Wyceny", [
-      ...prices.map((x) => row(x.title, [x.anchor
-        ? `W pytaniu padła liczba ${num(x.anchor)}. Twoja wycena: ${num(x.value, x.unit)}.`
-        : `Pytanie bez liczby. Twoja wycena: ${num(x.value, x.unit)}.`])),
-      ...(prices.length ? [tag("p", "why", "Czy liczba w pytaniu przyciąga wycenę, widać dopiero przy wielu graczach: na stronie Wyniki graczy.")] : []),
-    ]),
+    ...section("Wyceny", prices.map((x) => row(x.title, [x.question
+      ? `W pytaniu padła liczba ${x.question}. Twoja wycena: ${x.said}.`
+      : `Pytanie bez liczby. Twoja wycena: ${x.said}.`])),
+    "Czy liczba w pytaniu przyciąga wycenę, widać dopiero przy wielu graczach. Pokazuje to strona „Wyniki graczy”."),
   );
 }
 
@@ -258,9 +280,10 @@ async function info() {
     if (!res.ok) return;
     const { version, games } = await res.json();
     const line = [];
-    if (games > 0) line.push(`Na tym komputerze rozegrano już ${games} ${plural(games, "grę", "gry", "gier")}.`);
-    if (/^v\d/.test(version)) line.push(`Wersja ${version}`);
-    $("games").textContent = line.join(" · ");
+    if (games > 0) line.push(`Na tym komputerze rozegrano już ${games} ${plural(games, "grę", "gry", "gier")}`);
+    if (/^v\d/.test(version)) line.push(`wersja ${version.slice(1)}`);
+    const text = line.join(" · ");
+    $("games").textContent = text.charAt(0).toUpperCase() + text.slice(1);
     $("games").hidden = line.length === 0;
   } catch {
     // the start screen works without it
@@ -279,13 +302,23 @@ road(0, Number($("total").textContent));
 $("start").onclick = start;
 $("again").onclick = start;
 $("retry").onclick = () => retry && retry();
-$("number").oninput = () => { $("next").disabled = number() == null; };
+$("number").oninput = () => { if (number() != null) refuse(false); };
 $("numeric").onsubmit = (e) => {
   e.preventDefault();
+  if (busy) return;
   const v = number();
-  if (v == null || busy) return;
+  if (v == null) return refuse(true);
   busy = true;
   Sound.click();
   answer(v);
 };
 info();
+
+// Coming back from "Wyniki graczy": the result of the game just played is still here.
+const back = location.hash === "#wynik" && kept();
+if (back) {
+  history.replaceState(null, "", "./");
+  const stops = Number($("total").textContent);
+  road(stops, stops);
+  ended(back);
+}

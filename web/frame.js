@@ -25,7 +25,7 @@
   function ready() {
     const themeButton = document.getElementById("theme");
     const themeLabel = () => {
-      const t = root.dataset.theme === "dark" ? "Jasny motyw" : "Ciemny motyw";
+      const t = root.dataset.theme === "dark" ? "Włącz jasny motyw" : "Włącz ciemny motyw";
       themeButton.title = t;
       themeButton.setAttribute("aria-label", t);
     };
