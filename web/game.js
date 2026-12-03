@@ -262,6 +262,7 @@ function wayBack(items) {
         said("Twoja odpowiedź: ", x.said),
         x.right ? verdict(false, MISSED) : x.first ? verdict(true, `${WORKED}: to pierwsza myśl`) : verdict(false, "Pomyłka, ale nie ta z pułapki"),
         tag("p", "why", (x.right ? "" : `Dobra odpowiedź: ${x.answer}. `) + x.why),
+        tag("p", "why study", x.study),
       ] });
     } else if (x.kind === "sunk") {
       const stays = x.value === "keep";
@@ -270,6 +271,7 @@ function wayBack(items) {
         said("Twój wybór: ", x.label),
         verdict(stays, stays ? `${WORKED}: trzymasz się opłaconego` : MISSED),
         tag("p", "why", x.why),
+        tag("p", "why study", x.study),
       ] });
     } else if (x.kind === "frame") {
       const pair = pairs.find((p) => p[0].pair === x.pair);
@@ -307,7 +309,7 @@ function reveal() {
   $("onward").focus({ preventScroll: true });
 }
 
-// ---- home: how many traps worked, a nickname and the four traps by name ----
+// ---- home: how many traps worked and the four traps by name ----
 
 // One of the four traps, as the result names it: what it is and what the
 // player's answers show. A trap the player fell into at least once is marked.
@@ -319,20 +321,6 @@ function trap(name, effect, what, you, caught) {
   return d;
 }
 
-// The nickname goes to the trap the player fell into most often, by share of
-// its stops; below 40% in every trap it goes to the cool head.
-const NICKS = [
-  ["Szybka ręka", "Ufasz pierwszej myśli. Zwykle oszczędza to czas, czasem kosztuje monety."],
-  ["Czułe ucho", "Słowa „uratujesz” i „umrze” ważą u ciebie więcej niż same liczby."],
-  ["Zaciśnięta pięść", "Trudno ci puścić to, co już kosztowało cię monety."],
-];
-const COOL = ["Chłodna głowa", "Droga próbowała, ale tym razem wygrał rachunek."];
-
-function nickname(shares) {
-  const top = Math.max(...shares);
-  return top < 0.4 ? COOL : NICKS[shares.indexOf(top)];
-}
-
 function renderResult(items) {
   const of = (kind) => items.filter((x) => x.kind === kind);
   const crt = of("crt"), sunk = of("sunk"), prices = of("anchor"), pairs = pairsOf(items);
@@ -340,16 +328,12 @@ function renderResult(items) {
   const first = crt.filter((x) => x.first).length;
   const changed = pairs.filter(([a, b]) => a.value !== b.value).length;
   const stayed = sunk.filter((x) => x.value === "keep").length;
-  const share = (n, of) => (of ? n / of : 0);
   const caught = first + changed + stayed, traps = crt.length + pairs.length + sunk.length;
 
   $("result-title").textContent = tidy(caught
     ? `Droga wyprowadziła cię w pole ${caught} ${plural(caught, "raz", "razy", "razy")} na ${traps}`
     : "Droga ani razu nie wyprowadziła cię w pole");
 
-  const [name, text] = nickname([share(first, crt.length), share(changed, pairs.length), share(stayed, sunk.length)]);
-  $("nick-name").textContent = name;
-  $("nick-text").textContent = tidy(text);
 
   const cards = [];
   if (crt.length) cards.push(trap("Zagadki", "refleksja poznawcza",

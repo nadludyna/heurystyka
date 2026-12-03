@@ -49,7 +49,7 @@ type Item struct {
 	Intuitive *float64 `json:"intuitive,omitempty"`
 	Right     bool     `json:"right,omitempty"`
 	Why       string   `json:"why,omitempty"`
-	Study     string   `json:"study,omitempty"` // frame: what the published experiment found
+	Study     string   `json:"study,omitempty"` // what the published experiment was or found
 
 	Said     string `json:"said,omitempty"`     // a numeric answer in words: "5 monet"
 	Answer   string `json:"answer,omitempty"`   // crt: the correct answer in words
@@ -102,9 +102,10 @@ func Review(steps []Step, answers []Answer) []Item {
 		case KindCRT:
 			n, _ := ParseNumber(v)
 			it.Correct, it.Intuitive, it.Right, it.Why = ptr(s.Correct), ptr(s.Intuitive), n == s.Correct, s.Why
+			it.Study = s.Study
 			it.Said, it.Answer, it.First = Amount(n, s.Unit), Amount(s.Correct, s.Unit), n == s.Intuitive
 		case KindSunk:
-			it.Why = s.Why
+			it.Why, it.Study = s.Why, s.Study
 		case KindFrame:
 			it.Group, it.Why, it.Study = PairTitles[s.Pair], PairNotes[s.Pair], PairStudies[s.Pair]
 		case KindAnchor:

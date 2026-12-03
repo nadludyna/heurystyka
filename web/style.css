@@ -54,7 +54,7 @@ body {
 }
 /* An app, not a document: a stray click or Ctrl+A doesn't paint the buttons blue.
    The story text, the results and the tables stay selectable. */
-.text, .ask, table, .lead, .reveal, .nick, .traps { -webkit-user-select: text; user-select: text; }
+.text, .ask, table, .lead, .reveal, .traps { -webkit-user-select: text; user-select: text; }
 a { color: var(--tonal); }
 
 /* ---- the frame: the window itself ----
@@ -70,7 +70,7 @@ a { color: var(--tonal); }
 }
 @media (min-width: 700px) and (min-height: 620px) {
   html:not(.win) .frame {
-    width: min(640px, 100% - 48px); height: min(560px, 100% - 48px);
+    width: min(760px, 100% - 48px); height: min(660px, 100% - 48px);
     border: 1px solid var(--line); border-radius: 20px;
     box-shadow: 0 30px 80px -40px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0, 0, 0, .04);
   }
@@ -95,7 +95,7 @@ html.win [data-win] { display: grid !important; }
   -webkit-mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 22px), transparent);
   mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 22px), transparent);
 }
-.scroll > * { max-width: 640px; margin-inline: auto; width: 100%; }
+.scroll > * { max-width: 760px; margin-inline: auto; width: 100%; }
 /* One card at a time sits in the middle; a long one scrolls from its top.
    A stop starts at the same height every time, so its title doesn't jump. */
 .scroll:not(.wide) { display: flex; flex-direction: column; }
@@ -104,7 +104,7 @@ html.win [data-win] { display: grid !important; }
    and the answers at the bottom, both always in the same place. */
 .scroll:not(.wide) > :is(#scene, #back) { flex: 1 0 auto; margin-block: 6px 0; display: flex; flex-direction: column; }
 :is(#scene, #back) .body { flex: 1 0 auto; display: flow-root; }
-#back .actions { margin-top: 12px; }
+#back .actions { margin-top: 14px; }
 #turn .lead { margin-bottom: 11px; }
 .scroll.wide > * { max-width: 880px; }
 .scroll::-webkit-scrollbar { width: 10px; }
@@ -297,16 +297,17 @@ button { font: inherit; color: inherit; }
 /* ---- drawings (art.js): beside the text, which flows around them ---- */
 .pic { float: right; width: var(--pic, 190px); margin: 0 0 10px 20px; border-radius: 14px; padding: 8px; background: color-mix(in srgb, var(--acc) 6%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
 .pic:empty { display: none; }
-.pic ~ .actions, .pic ~ .nick { clear: both; }
+.pic ~ .actions { clear: both; }
 .art svg { display: block; width: 100%; height: auto; aspect-ratio: 160 / 100; overflow: visible; }
 .art.sq svg { aspect-ratio: 1; }
 /* ---- a stop: one template, nothing moves between stops ---- */
-#scene .pic { width: 132px; margin: 0 0 8px 22px; padding: 14px; }
-#back .pic { width: 96px; margin: 0 0 6px 18px; padding: 10px; }
-:is(#turn, #result) .pic { width: 132px; padding: 14px; }
+#scene .pic { width: 150px; margin: 0 0 10px 26px; padding: 16px; }
+#back .pic { width: 110px; margin: 0 0 8px 22px; padding: 12px; }
+:is(#turn, #result) .pic { width: 150px; padding: 16px; }
 #scene .text p { margin: 0; }
-#scene .tale { color: var(--dim); font-size: 16px; line-height: 1.5; }
-#scene .text .facts { margin-top: 10px; }
+#scene .tale { color: var(--dim); font-size: 16px; line-height: 1.55; }
+#scene .text .facts { margin-top: 12px; }
+#scene .ask { margin-top: 18px; }
 #scene :is(.numeric, .choices) { min-height: 114px; align-content: start; }
 .art path, .art circle, .art ellipse {
   fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
@@ -341,10 +342,6 @@ button { font: inherit; color: inherit; }
 #intro .actions { margin-top: 16px; }
 
 /* ---- result: the answers gone through ---- */
-.nick { margin: 4px 0 18px; padding: 14px 18px; border-radius: 14px; background: color-mix(in srgb, var(--acc) 9%, transparent); }
-.nick .label { font-size: 13.5px; color: var(--dim); }
-.nick .name { font-size: 28px; line-height: 1.2; font-weight: 750; color: var(--tonal); letter-spacing: -.01em; }
-.nick p { margin: 4px 0 0; }
 .traps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .trap { border: 1px solid var(--line2); border-radius: 14px; padding: 12px 14px; }
 .trap.caught { border-color: color-mix(in srgb, var(--acc) 55%, transparent); background: color-mix(in srgb, var(--acc) 7%, transparent); }

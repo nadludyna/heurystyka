@@ -9,8 +9,10 @@ liczy, czego celowo nie robi i gdzie są ograniczenia.
 
 ## Przebieg gry
 
-- 16 sytuacji w losowej kolejności, wyznaczonej przez ziarno (seed) losowane
-  przy starcie gry. Ziarno wraca do serwera razem z odpowiedziami, więc serwer
+- 16 sytuacji w stałej kolejności, bo razem tworzą jedną drogę: kuźnia, staw,
+  wioska, miasto, rozstaje, przełęcz, port, jarmark. Każdy przystanek zaczyna
+  się tam, gdzie skończył się poprzedni. Losowane są tylko liczby w pytaniach
+  o cenę; wyznacza je ziarno (seed) losowane przy starcie gry. Ziarno wraca do serwera razem z odpowiedziami, więc serwer
   odtwarza przebieg bez przechowywania sesji.
 - Kolejność jest losowana z ograniczeniami: dwie sytuacje tego samego rodzaju
   nie stoją obok siebie, a dwie wersje tej samej pary ramowania dzieli co
@@ -59,7 +61,7 @@ liczy, czego celowo nie robi i gdzie są ograniczenia.
   (Dwa targi, wtedy Dwie karawany), kolor tylko po jednej stronie wyboru
   (Statek), dół narysowany jako pusta przestrzeń (Grabarz).
 - Rysunek ma na każdym przystanku ten sam rozmiar i to samo miejsce. Cały
-  przystanek mieści się w oknie 640×560 bez przewijania.
+  przystanek mieści się w oknie 760×660 bez przewijania.
 - Odpowiedź podświetla się pod kursorem dopiero, gdy kursor się ruszy: kursor
   zostawiony tam, gdzie był przycisk „Dalej”, nie może wyglądać jak wybór
   następnej odpowiedzi.
@@ -158,7 +160,7 @@ Koniec ma trzy kroki.
    (72% i 22%; 84% i 31%). Trzy wyceny mają jedną kartę bez werdyktu: liczby z
    pytań, wyceny gracza i zdanie, że tę pułapkę widać dopiero w grupie. Razem
    12 kart. Dźwięk karty zależy tylko od numeru przystanku, nie od werdyktu.
-3. **Dom.** Zdanie „Droga wyprowadziła cię w pole N razy na 11”, przydomek i cztery
+3. **Dom.** Zdanie „Droga wyprowadziła cię w pole N razy na 11” i cztery
    pułapki: zwykła nazwa, nazwa z literatury, jedno zdanie o tym, na czym
    polega, i jedno o odpowiedziach gracza („Dobrze 4 z 6. Pierwsza myśl wygrała
    2 razy.”). Pułapka, w którą gracz wpadł choć raz, jest wyróżniona. Na końcu
@@ -171,15 +173,9 @@ poza rachunkiem. To liczba zdarzeń z tej jednej gry, a nie wynik na skali:
 nie ma przy niej normy, procentu ani porównania z innymi. Wersja 1.2 nie
 pokazywała żadnej liczby i przez to gracz nie wiedział, po co grał.
 
-Nad pułapkami stoi **przydomek na dziś**: Szybka ręka (zagadki), Czułe ucho
-(ramowanie), Zaciśnięta pięść (już zapłacone) albo Chłodna głowa. Dostaje go
-pułapka, w którą gracz wpadał najczęściej, liczona udziałem jej przystanków
-(pierwsze myśli wśród zagadek, pary ze zmienionym wyborem, sytuacje, w których
-gracz został przy opłaconym). Poniżej 40% w każdej z trzech przydomkiem jest
-Chłodna głowa. Przydomek to żart z puentą, a nie pomiar: nie ma przy nim
-liczby ani skali, a pod spodem stoją odpowiedzi, z których się wziął. Wersja
-1.1 miała archetyp z sześcioma skalami co do punktu procentowego i to one
-zostały wycięte.
+Wersja 1.1 miała archetyp z sześcioma skalami co do punktu procentowego,
+a wczesna 1.3 przydomek („Szybka ręka”). Oba zostały wycięte: gra pokazuje
+odpowiedzi i ich wyjaśnienia, a nie etykietę dla gracza.
 
 Zdania o parach i o tym, co już zapłacone, opisują wybór i go nie oceniają
 („wybierasz inaczej”, „zostajesz przy opłaconym”). Ocena zostaje w wyjaśnieniu
@@ -249,7 +245,19 @@ koniec:
   ile razy jej się udało.
 - **Droga powrotna** zastąpiła listę odpowiedzi: wyjaśnienie przychodzi przy
   przystanku, którego dotyczy, razem z jego rysunkiem.
-- **Przydomek** wrócił jako żart bez skali.
+- **Przydomek** wrócił jako żart bez skali, a potem zniknął: mówienie graczowi,
+  „jaki jest”, na podstawie kilku odpowiedzi było dziecinne. Zostały same
+  odpowiedzi i ich wyjaśnienia.
+- **Jedna droga zamiast losowej kolejności.** Przystanki w losowej kolejności
+  nie składały się w historię i gracz odpowiadał byle jak. Teraz kolejność
+  jest stała, a opowieść ma logikę snu: trochę dziwną, ale ciągłą (majster
+  czeka od rana, koń sam skręca do stawu, w księdze cechu jest już twoje
+  imię). Postaci mówią własnymi słowami, w cudzysłowie; dane zadań są bez
+  zmian. Dwa przystanki jednej pary ramowania dzieli co najmniej 7 innych.
+- **Skąd zadanie.** Karta drogi powrotnej podaje przy zagadce i przy „już
+  zapłacone” pierwowzór zadania (np. kij i piłka za 1,10 dolara).
+- **Większe okno.** 760×660 zamiast 640×560, żeby opowieść miała miejsce
+  bez ściskania tekstu.
 - **Wóz ma konia i woźnicę.**
 - **Rysunki jako pojedyncze piktogramy.** Własne rysunki (zestawy znaków,
   potem całe scenki) trzeba było odczytywać, a i tak nie były jasne. Zamiast
@@ -282,6 +290,10 @@ koniec:
 - **Mało pytań.** 2 do 6 pytań na zjawisko wystarczy, żeby pokazać je w grupie
   i porozmawiać o nim, ale nie do oceny jednej osoby. Dlatego „N razy na 11”
   jest rachunkiem jednej gry, bez normy i bez porównań.
+- **Stała kolejność.** Każdy gracz przechodzi przystanki w tej samej
+  kolejności, a w parze ramowania zawsze najpierw widzi wersję o zysku.
+  Wpływu kolejności nie da się więc oddzielić od wpływu samych zadań. To cena
+  za spójną historię; do wersji 1.2 kolejność była losowa.
 - **Ramowanie w planie wewnątrzosobowym.** Każdy gracz widzi obie wersje pary.
   W oryginale (Tversky i Kahneman, 1981) różne osoby widziały różne wersje.
   Gracz, który rozpozna parę, może chcieć być konsekwentny, co zaniża efekt.

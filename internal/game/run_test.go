@@ -19,13 +19,12 @@ func TestRunIsDeterministic(t *testing.T) {
 	}
 }
 
-func TestRunsDiffer(t *testing.T) {
-	orders := map[string]bool{}
+func TestTheRoadIsTheSameForEveryone(t *testing.T) {
+	want := ids(StepsFor(nil))
 	for seed := range uint64(20) {
-		orders[strings.Join(ids(NewRun(seed).Steps), ",")] = true
-	}
-	if len(orders) < 15 {
-		t.Errorf("only %d different orders out of 20 seeds", len(orders))
+		if got := ids(NewRun(seed).Steps); !slices.Equal(got, want) {
+			t.Fatalf("seed %d: stops in another order: %v", seed, got)
+		}
 	}
 }
 
@@ -41,9 +40,6 @@ func TestRunContainsEveryScenarioOnce(t *testing.T) {
 		slices.Sort(want)
 		if !slices.Equal(got, want) {
 			t.Fatalf("seed %d: steps %v", seed, got)
-		}
-		if !wellSpread(r.Steps) {
-			t.Fatalf("seed %d: order not spread out", seed)
 		}
 	}
 }
@@ -78,9 +74,9 @@ func TestEveryPlayerGetsEachAnchorVariantOnce(t *testing.T) {
 	}
 }
 
-func TestPoolOrderIsSpreadOut(t *testing.T) {
-	if !wellSpread(StepsFor(nil)) {
-		t.Error("fallback order in Scenarios is not spread out")
+func TestFramesOfAPairAreFarApartOnTheRoad(t *testing.T) {
+	if !pairsApart(StepsFor(nil)) {
+		t.Error("two frames of one pair are closer than 4 stops")
 	}
 }
 
