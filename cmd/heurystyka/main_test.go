@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -144,5 +145,32 @@ func TestStaticFiles(t *testing.T) {
 	res.Body.Close()
 	if res.StatusCode != http.StatusOK {
 		t.Errorf("GET /: %s", res.Status)
+	}
+}
+
+// Every message the page's window buttons send (web/frame.js) is one the
+// Windows window handles (window_windows.go), checked on any system.
+func TestWindowButtonsReachTheWindow(t *testing.T) {
+	page, err := os.ReadFile(filepath.Join("..", "..", "web", "frame.js"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	win, err := os.ReadFile("window_windows.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sent []string
+	for _, call := range regexp.MustCompile(`send\(([^)]*)\)`).FindAllStringSubmatch(string(page), -1) {
+		for _, m := range regexp.MustCompile(`"([^"]+)"`).FindAllStringSubmatch(call[1], -1) {
+			sent = append(sent, m[1])
+		}
+	}
+	if len(sent) < 5 {
+		t.Fatalf("found only %q in frame.js", sent)
+	}
+	for _, m := range sent {
+		if !strings.Contains(string(win), `case "heurystyka:`+m+`":`) {
+			t.Errorf("the page sends %q, the window doesn't handle it", "heurystyka:"+m)
+		}
 	}
 }

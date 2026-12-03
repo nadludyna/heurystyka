@@ -44,6 +44,15 @@ na pomiar:
   samej pary wyglądają zupełnie inaczej (domy i flakony medyka przy zarazie,
   pusty worek i miska przy głodzie), żeby gracz nie rozpoznał drugiej wersji
   tego samego problemu.
+- Okno ma własne ozdoby: niebo w nagłówku i krajobraz na dole (drzewo,
+  płot, kamień milowy, owca, studnia, drogowskaz, wiatrak i miasteczko w
+  oddali). Są zawsze takie same, przez całą grę i dla każdej odpowiedzi, i
+  nie ma w nich pieniędzy, kości ani napisów (drogowskaz ma puste strzałki).
+  Hasło w nagłówku, „Na szlaku kupców”, też jest neutralne: hasło w rodzaju
+  „szybko czy wolno?” podpowiadałoby, żeby się zastanowić, i zawyżało wynik
+  zagadek CRT. Wóz na drodze nad krajobrazem jedzie tylko według numeru
+  przystanku, a kropki na drodze to przystanki: zapełniają się tylko te
+  już minięte, bez względu na odpowiedzi. Motyw (ciemny albo jasny) wybiera gracz albo system, nie scena.
 
 ## Wskaźniki
 

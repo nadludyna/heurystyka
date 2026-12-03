@@ -24,8 +24,8 @@ func TestEveryScenarioHasArt(t *testing.T) {
 
 func TestPagesLoadTheirScripts(t *testing.T) {
 	for page, scripts := range map[string][]string{
-		"index.html": {"sound.js", "art.js", "game.js"},
-		"stats.html": {"stats.js"},
+		"index.html": {"frame.js", "sound.js", "art.js", "game.js"},
+		"stats.html": {"frame.js", "stats.js"},
 	} {
 		b, err := fs.ReadFile(Web(), page)
 		if err != nil {

@@ -22,7 +22,7 @@ You play a travelling merchant: you haggle, take bets, save a village and decide
 > At every crossroads there are two roads, fast and slow. The game watches which one you take.
 
 <p align="center">
-  <img src="docs/screenshot.png" width="640" alt="Stop 12 of 23: the ferryman offers a coin toss, drawn as a coin with two branches, heads +150 and tails −100, with the answers Gram and Nie gram">
+  <img src="docs/screenshot.png" width="640" alt="The game window at stop 12 of 23: the ferryman offers a coin toss, drawn as a coin with two branches, heads +150 and tails −100, with the answers Gram and Nie gram; the wagon is halfway along the road at the bottom, over a landscape with a windmill, a sheep and a well">
 </p>
 
 ---
@@ -53,7 +53,7 @@ Formulas, sources and limitations are in [docs/metodologia.md](docs/metodologia.
 ### // Good to know
 
 - **Where results go.** Into the `heurystyka-data` folder next to the program: `results.jsonl` holds one line per game, `heurystyka.log` what the program did. Nothing identifies the player: no IP, no names, no cookies. Delete `results.jsonl` to start the statistics from zero. The folder travels with the program, so a copy on a USB stick keeps its own results.
-- **The window.** On Windows it is a native window (WebView2, which Windows 10 and 11 already have). On Linux it is an app window of Chrome, Chromium, Brave, Edge or Vivaldi, whichever is installed, with its own profile in `heurystyka-data/browser`; without any of them the game opens in your default browser. Closing the window ends the game.
+- **The window.** On Windows it is a window of its own with no system frame (WebView2, which Windows 10 and 11 already have): the game draws the frame, a sky over the header and the land along the bottom, and has its own buttons to pin the window over the others, turn the sound off, switch between the dark and the light theme, minimise and close. Drag it by the header or the land. On Linux it is an app window of Chrome, Chromium, Brave, Edge or Vivaldi, whichever is installed, with its own profile in `heurystyka-data/browser`; without any of them the game opens in your default browser. Closing the window ends the game.
 - **What it talks to.** Nothing on the internet, and nobody else on your network either: the game listens only on your own computer.
 - **A whole group on one computer's statistics.** Start it with `heurystyka -serve`. It then runs as a server at port 8080 (another one if that is taken), and anyone on the same network can play at `http://<your computer's address>:8080`. Their games land in the same `results.jsonl`. Stop it with Ctrl+C.
 - **First launch.** Windows SmartScreen may warn about an unknown publisher: "More info" → "Run anyway".
@@ -75,7 +75,7 @@ It opens the game window, with the data in `heurystyka-data` in the current fold
 |---|---|
 | `cmd/heurystyka/` | the program: the window (`window_windows.go`, `window_other.go`), the API (`/api/run`, `/api/results`, `/api/stats`, `/api/info`), saving results |
 | `internal/game/` | the 23 situations, drawing a run, computing the profile and the statistics |
-| `web/` | the game, sound, scene drawings and the statistics page |
+| `web/` | the game, sound, scene drawings, the window frame (`frame.js`) and the statistics page |
 | `docs/` | methodology, defence notes (both in Polish), screenshot and cover |
 | `winres/` | the Windows icon and version info, compiled into the `.syso` file |
 | `scripts/release.sh` | builds the archives for Windows and Linux (x64) |

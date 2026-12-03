@@ -32,6 +32,7 @@ an embedded page (`web/`). Releases are Windows and Linux, x64 only. The game an
 
 ### I/O
 - The page talks to the server only at `/api/run`, `/api/results`, `/api/stats` and `/api/info`, and shows every failure in plain Polish with what to do next.
+- The window's own buttons (pin, minimise, close, dragging) reach the Windows window as WebView2 messages `heurystyka:*` from `web/frame.js`, never through HTTP (`TestWindowButtonsReachTheWindow`).
 
 ### Context
 - Hand searches, logs and self-contained tasks to sub-agents. Write decisions into the repo before `/compact`.
@@ -53,4 +54,5 @@ go test ./...
 
 Then look at the result as a player: `go run ./cmd/heurystyka -serve` and Playwright at 760×880, the
 whole run, the result and `stats.html`, dark and light, narrow (~420 px), keyboard only. The
-Windows window can only be checked on Windows: say so in the PR when it wasn't.
+Windows window can only be checked on Windows: say so in the PR when it wasn't. For anything the player
+sees, go through `.claude/skills/tidy-up` (size, placement, empty space, alignment, text, pictures).

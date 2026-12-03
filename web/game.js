@@ -20,6 +20,7 @@ function plural(n, one, few, many) {
 
 function only(id) {
   for (const s of ["intro", "scene", "result", "error"]) $(s).hidden = s !== id;
+  $("app").scrollTop = 0;
   enter($(id));
 }
 
@@ -44,6 +45,15 @@ function fail(message, again) {
 function road(done, total) {
   const r = $("road");
   r.style.setProperty("--p", total ? done / total : 0);
+  const stops = $("stops");
+  if (stops.children.length !== total) {
+    stops.replaceChildren(...Array.from({ length: total }, (_, k) => {
+      const d = document.createElement("i");
+      d.style.setProperty("--k", k / total);
+      return d;
+    }));
+  }
+  [...stops.children].forEach((d, k) => d.classList.toggle("passed", k < done));
   r.classList.remove("moving");
   void r.offsetWidth;
   r.classList.add("moving");
@@ -319,11 +329,11 @@ async function info() {
     const res = await fetch("api/info");
     if (!res.ok) return;
     const { version, games } = await res.json();
-    if (/^v\d/.test(version)) $("version").textContent = version;
-    if (games > 0) {
-      $("games").textContent = `Na tym komputerze rozegrano już ${games} ${plural(games, "grę", "gry", "gier")}.`;
-      $("games").hidden = false;
-    }
+    const line = [];
+    if (games > 0) line.push(`Na tym komputerze rozegrano już ${games} ${plural(games, "grę", "gry", "gier")}.`);
+    if (/^v\d/.test(version)) line.push(`Wersja ${version}`);
+    $("games").textContent = line.join(" · ");
+    $("games").hidden = line.length === 0;
   } catch {
     // the start screen works without it
   }
@@ -338,7 +348,7 @@ soundLabel();
 soundButton.onclick = () => { Sound.toggle(); soundLabel(); };
 $("intro-art").replaceChildren(art("intro"));
 $("result-art").replaceChildren(art("result"));
-road(0, 1);
+road(0, Number($("total").textContent));
 
 $("start").onclick = start;
 $("again").onclick = start;

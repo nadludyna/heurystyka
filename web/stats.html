@@ -8,19 +8,39 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script src="frame.js"></script>
 </head>
 <body>
-  <main class="wide">
-    <header class="top">
-      <a class="brand" href="./" aria-label="Heurystyka, ekran startowy">
-        <img class="logo" src="icon.svg" alt="">
-        <span class="title"><small></small><h1>HEURYSTYKA</h1></span>
-      </a>
-      <div class="end"><a class="btn" href="./">Wróć do gry</a></div>
-    </header>
+<div class="frame">
+  <header class="top" data-drag>
+    <a class="brand" href="./" aria-label="Heurystyka, ekran startowy">
+      <img class="logo" src="icon.svg" alt="">
+      <span class="title"><small>Na szlaku kupców</small><h1>HEURYSTYKA</h1></span>
+    </a>
+    <div class="sky" data-ornament="sky" aria-hidden="true"></div>
+    <div class="end">
+      <button class="ibtn" id="pin" type="button" data-win aria-pressed="false" title="Przypnij okno nad innymi">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6M10 3.5v5.5l-3.5 4h11L14 9V3.5M12 13v7.5"/></svg>
+      </button>
+      <button class="ibtn" id="theme" type="button" title="Motyw">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg>
+      </button>
+      <span class="wsep" data-win></span>
+      <button class="ibtn" id="min" type="button" data-win title="Zwiń okno" aria-label="Zwiń okno">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>
+      </button>
+      <button class="ibtn close" id="close" type="button" data-win title="Zamknij grę" aria-label="Zamknij grę">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+      </button>
+    </div>
+  </header>
 
+  <main class="scroll wide">
     <section class="card enter">
-      <h2>Wyniki graczy</h2>
+      <div class="headline">
+        <h2>Wyniki graczy</h2>
+        <a class="btn small" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Wróć do gry</a>
+      </div>
       <p class="dim" id="summary">Wczytuję wyniki…</p>
       <div class="tiles" id="tiles"></div>
     </section>
@@ -71,9 +91,14 @@
       <p class="dim small">Odsetek graczy, którzy zostali przy czymś tylko dlatego, że było już opłacone.</p>
       <div class="chart" id="sunk"></div>
       <details><summary>Tabela</summary><table id="sunk-table"></table></details>
-      <p class="fine"><a href="api/stats">Surowe dane (JSON)</a></p>
+      <p class="fine raw"><a href="api/stats">Surowe dane (JSON)</a></p>
     </section>
   </main>
+
+  <footer class="foot" data-drag>
+    <div class="land" data-ornament="land" aria-hidden="true"></div>
+  </footer>
+</div>
   <div id="tip" hidden></div>
   <script src="stats.js"></script>
 </body>
