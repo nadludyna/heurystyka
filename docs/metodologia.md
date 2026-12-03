@@ -77,7 +77,7 @@ Sześć zagadek, w których pierwsza, szybka odpowiedź jest błędna:
 |---|---|---|---|
 | Miecz i pochwa | 5 | 10 | Frederick (2005) |
 | Kuźnia (podkowy) | 5 | 100 | Frederick (2005) |
-| Zielony staw (mech) | 47 | 24 | Frederick (2005) |
+| Zielony staw (rzęsa) | 47 | 24 | Frederick (2005) |
 | Wyścig | 2 | 1 | Thomson i Oppenheimer (2016) |
 | Pasterz | 8 | 7 | Thomson i Oppenheimer (2016) |
 | Grabarz (dół 3×3×3) | 0 | 27 | Thomson i Oppenheimer (2016) |
