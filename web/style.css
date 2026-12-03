@@ -64,9 +64,9 @@ a { color: var(--tonal); }
   background: var(--bg);
   overflow: hidden;
 }
-@media (min-width: 820px) and (min-height: 720px) {
+@media (min-width: 700px) and (min-height: 620px) {
   html:not(.win) .frame {
-    width: min(760px, 100% - 48px); height: min(760px, 100% - 48px);
+    width: min(640px, 100% - 48px); height: min(560px, 100% - 48px);
     border: 1px solid var(--line); border-radius: 22px;
     box-shadow: 0 30px 80px -40px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0, 0, 0, .04);
   }

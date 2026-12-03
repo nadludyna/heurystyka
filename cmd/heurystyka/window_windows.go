@@ -26,8 +26,8 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/w32"
 )
 
-// The page's frame is 760×760; the rest is room for its shadow.
-const winWidth, winHeight = 780, 780
+// The page's frame is 640×560; the rest is room for its shadow.
+const winWidth, winHeight = 660, 580
 
 func runWindow(h http.Handler, dir string) error {
 	abs, err := filepath.Abs(dir)
