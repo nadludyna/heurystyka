@@ -7,15 +7,14 @@ import (
 )
 
 // Step is one scenario as a particular player sees it. Only the id, title,
-// text, options, unit and the confidence flag are sent to the browser, so a curious
+// text, options and unit are sent to the browser, so a curious
 // player cannot read in the developer tools what is being measured.
 type Step struct {
-	ID         string   `json:"id"`
-	Title      string   `json:"title"`
-	Text       string   `json:"text"`
-	Options    []Option `json:"options,omitempty"` // empty = numeric input
-	Unit       string   `json:"unit,omitempty"`
-	Confidence bool     `json:"confidence,omitempty"`
+	ID      string   `json:"id"`
+	Title   string   `json:"title"`
+	Text    string   `json:"text"`
+	Options []Option `json:"options,omitempty"` // empty = numeric input
+	Unit    string   `json:"unit,omitempty"`
 
 	Scenario Scenario `json:"-"`
 	Variant  string   `json:"-"` // anchor: high, low or control
@@ -80,8 +79,7 @@ func ParseSeed(s string) (uint64, error) {
 func StepsFor(variants map[string]string) []Step {
 	steps := make([]Step, 0, len(Scenarios))
 	for _, s := range Scenarios {
-		st := Step{ID: s.ID, Title: s.Title, Text: s.Text, Options: s.Options, Unit: s.Unit,
-			Confidence: s.Confidence, Scenario: s}
+		st := Step{ID: s.ID, Title: s.Title, Text: s.Text, Options: s.Options, Unit: s.Unit, Scenario: s}
 		if s.Kind == KindAnchor {
 			st.Variant = variants[s.ID]
 			switch st.Variant {

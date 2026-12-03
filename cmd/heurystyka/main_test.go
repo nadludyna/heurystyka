@@ -84,8 +84,8 @@ func TestFullGame(t *testing.T) {
 	if err := json.NewDecoder(res.Body).Decode(&out); err != nil {
 		t.Fatal(err)
 	}
-	if out.Profile.Answered != len(game.Scenarios) || out.Players != 0 {
-		t.Errorf("answered = %d, players before = %d", out.Profile.Answered, out.Players)
+	if out.Profile.Answered != len(game.Scenarios) || len(out.Review) != len(game.Scenarios) {
+		t.Errorf("answered = %d, review = %d", out.Profile.Answered, len(out.Review))
 	}
 
 	var stats game.Stats

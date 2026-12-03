@@ -16,13 +16,13 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-101510?style=flat-square" alt="License: MIT"></a>
 </p>
 
-You play a travelling merchant: you haggle, take bets, save a village and decide whether to finish a ship a rival has already outbuilt. Meanwhile the game measures how much you give in to well-known thinking shortcuts and, at the end, shows your profile next to everyone who played before you. Made as a university course project (*Projekt w wybranym zakresie kształcenia*), with the tasks taken from classic behavioural economics research.
+You play a travelling merchant. On the road you get riddles where the first answer that comes to mind is wrong, the same choice told once as a gain and once as a loss, things already paid for, and prices to guess after hearing a number. At the end you see your answers gone through in plain words: what was right, why, and where your choice moved for no good reason. Made as a university course project (*Projekt w wybranym zakresie kształcenia*), with the tasks taken from classic behavioural economics research.
 
 > *Na rozstaju zawsze są dwie drogi: szybko i wolno. Gra patrzy, którą wybierasz.*<br>
 > At every crossroads there are two roads, fast and slow. The game watches which one you take.
 
 <p align="center">
-  <img src="docs/screenshot.png" width="640" alt="The game window at stop 12 of 23: the ferryman offers a coin toss, drawn as a coin with two branches, heads +150 and tails −100, with the answers Gram and Nie gram; the wagon is halfway along the road at the bottom, over a landscape with a windmill, a sheep and a well">
+  <img src="docs/screenshot.png" width="640" alt="The game window at one of its 16 stops: the riddle about a pit of 3 × 3 × 3 cubits, with a field for the answer; the wagon on the road at the bottom shows how far the journey has gone">
 </p>
 
 ---
@@ -31,20 +31,18 @@ You play a travelling merchant: you haggle, take bets, save a village and decide
 
 1. Download the archive for your system from [Releases](https://github.com/nadludyna/heurystyka/releases/latest) and unpack it.
 2. Run `heurystyka.exe` on Windows or `heurystyka` on Linux. The game opens in a window of its own.
-3. Go through 23 stops on the road. At the end you get your profile; the **Wyniki graczy** button shows everyone's results.
+3. Go through 16 stops on the road, a few minutes. At the end you see your answers gone through; the **Wyniki graczy** button shows everyone's results.
 
 ---
 
 ### // What it does
 
-- **Reflection.** Six riddles where the first answer that comes to mind is wrong (the Cognitive Reflection Test, Frederick 2005; Thomson and Oppenheimer 2016).
-- **Overconfidence.** After each riddle you say how sure you are; the game compares that with how often you were right (calibration, Lichtenstein, Fischhoff and Phillips 1982).
-- **Anchoring.** Three prices, each preceded by a high number, a low one or none. Players who got none form the control group, and the server calibrates its reference values from them (Tversky and Kahneman 1974; the anchoring index of Jacowitz and Kahneman 1995).
-- **Framing.** Three pairs of the same choice, once told as gains and once as losses (Tversky and Kahneman 1981).
-- **Loss aversion.** Five coin tosses, each risking 100 coins against a bigger win. The smallest win you still accept says how much more a loss hurts than a gain pleases (prospect theory, Kahneman and Tversky 1979; mixed gambles after Tom et al. 2007).
-- **Sunk costs.** Three chances to throw good money after bad (Arkes and Blumer 1985).
-- **A different game every time.** The order of situations and the anchors are drawn for each player, so the results can be compared between groups.
-- **A profile at the end.** The result names your archetype, puts each measure on a scale against the other players' average and says plainly that this is a game, not a diagnosis.
+- **Riddles.** Six riddles where the first answer that comes to mind is wrong (the Cognitive Reflection Test, Frederick 2005; Thomson and Oppenheimer 2016). After the game, each wrong answer gets the right one and why.
+- **The same choice, other words.** Two pairs of the same choice, once told as gains and once as losses (Tversky and Kahneman 1981; Kahneman and Tversky 1979). After the game you see both of your choices side by side.
+- **Already paid for.** Three chances to throw good money after bad (Arkes and Blumer 1985).
+- **Prices.** Three things to price, each asked with a high number, a low one or none. The pull of the number shows only across many players, so it is on the **Wyniki graczy** page, not in your result (Tversky and Kahneman 1974; Jacowitz and Kahneman 1995).
+- **A different game every time.** The order of situations and the numbers in the price questions are drawn for each player.
+- **No score.** One game is too few questions to rate anyone, so the result is plain sentences and your answers, and it says that this is a game, not a diagnosis.
 
 Formulas, sources and limitations are in [docs/metodologia.md](docs/metodologia.md) (in Polish).
 
@@ -53,7 +51,7 @@ Formulas, sources and limitations are in [docs/metodologia.md](docs/metodologia.
 ### // Good to know
 
 - **Where results go.** Into the `heurystyka-data` folder next to the program: `results.jsonl` holds one line per game, `heurystyka.log` what the program did. Nothing identifies the player: no IP, no names, no cookies. Delete `results.jsonl` to start the statistics from zero. The folder travels with the program, so a copy on a USB stick keeps its own results.
-- **The window.** On Windows it is a window of its own with no system frame (WebView2, which Windows 10 and 11 already have): the game draws the frame, a sky over the header and the land along the bottom, and has its own buttons to pin the window over the others, turn the sound off, switch between the dark and the light theme, minimise and close. Drag it by the header or the land. On Linux it is an app window of Chrome, Chromium, Brave, Edge or Vivaldi, whichever is installed, with its own profile in `heurystyka-data/browser`; without any of them the game opens in your default browser. Closing the window ends the game.
+- **The window.** On Windows it is a window of its own with no system frame (WebView2, which Windows 10 and 11 already have): the game draws the frame and has its own buttons to pin the window over the others, turn the sound off, switch between the dark and the light theme, minimise and close. Drag it by the header or the road at the bottom. On Linux it is an app window of Chrome, Chromium, Brave, Edge or Vivaldi, whichever is installed, with its own profile in `heurystyka-data/browser`; without any of them the game opens in your default browser. Closing the window ends the game.
 - **What it talks to.** Nothing on the internet, and nobody else on your network either: the game listens only on your own computer.
 - **A whole group on one computer's statistics.** Start it with `heurystyka -serve`. It then runs as a server at port 8080 (another one if that is taken), and anyone on the same network can play at `http://<your computer's address>:8080`. Their games land in the same `results.jsonl`. Stop it with Ctrl+C.
 - **First launch.** Windows SmartScreen may warn about an unknown publisher: "More info" → "Run anyway".
@@ -74,8 +72,8 @@ It opens the game window, with the data in `heurystyka-data` in the current fold
 | | |
 |---|---|
 | `cmd/heurystyka/` | the program: the window (`window_windows.go`, `window_other.go`), the API (`/api/run`, `/api/results`, `/api/stats`, `/api/info`), saving results |
-| `internal/game/` | the 23 situations, drawing a run, computing the profile and the statistics |
-| `web/` | the game, sound, scene drawings, the window frame (`frame.js`) and the statistics page |
+| `internal/game/` | the 16 situations, drawing a run, going through the answers and the statistics |
+| `web/` | the game, sound, the window frame (`frame.js`) and the statistics page |
 | `docs/` | methodology, defence notes (both in Polish), screenshot and cover |
 | `winres/` | the Windows icon and version info, compiled into the `.syso` file |
 | `scripts/release.sh` | builds the archives for Windows and Linux (x64) |
@@ -89,7 +87,7 @@ A new release: write `.github/release-notes/vX.Y.Z.md`, then Actions → Release
 Built for the course *Projekt w wybranym zakresie kształcenia* at university, with Claude as the coding agent. The tasks are adaptations of published experiments; the Polish versions are mine and not validated, which the methodology says too.
 
 - One dependency: [Wails](https://wails.io) for the window on Windows. Everything else is Go's standard library and plain HTML, CSS and JavaScript.
-- Sound is synthesized with the Web Audio API, the drawings are hand-written SVG (`web/art.js`), and the font is [Onest](https://github.com/googlefonts/onest) (SIL OFL), bundled in `web/fonts`.
+- Sound is synthesized with the Web Audio API, and the font is [Onest](https://github.com/googlefonts/onest) (SIL OFL), bundled in `web/fonts`.
 - Research the game is built on: the bibliography in [docs/metodologia.md](docs/metodologia.md#bibliografia).
 
 ---

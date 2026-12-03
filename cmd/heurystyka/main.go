@@ -166,8 +166,7 @@ func (s *server) run(w http.ResponseWriter, _ *http.Request) {
 
 type resultsResponse struct {
 	Profile game.Profile `json:"profile"`
-	Others  game.Average `json:"others"`
-	Players int          `json:"players"` // games the averages are based on
+	Review  []game.Item  `json:"review"` // the answers with the answer key, in the order they were given
 }
 
 func (s *server) results(w http.ResponseWriter, r *http.Request) {
@@ -187,19 +186,17 @@ func (s *server) results(w http.ResponseWriter, r *http.Request) {
 	}
 	run := game.NewRun(seed)
 
-	before := s.store.snapshot()
-	p := game.Compute(run.Steps, req.Answers, game.References(before))
+	p := game.Compute(run.Steps, req.Answers)
 	if p.Answered == 0 {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "brak odpowiedzi"})
 		return
 	}
-	others := game.Aggregate(before)
 	rec := game.Record{Version: game.RecordVersion, Time: time.Now().UTC(), Seed: run.Seed,
 		Variants: run.Variants(), Answers: req.Answers, Profile: p}
 	if err := s.store.add(rec); err != nil {
 		log.Printf("save: %v", err) // the player still gets their profile
 	}
-	writeJSON(w, http.StatusOK, resultsResponse{Profile: p, Others: others.Average, Players: others.Players})
+	writeJSON(w, http.StatusOK, resultsResponse{Profile: p, Review: game.Review(run.Steps, req.Answers)})
 }
 
 // info is what the start screen shows: the version and how many games

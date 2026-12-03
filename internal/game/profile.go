@@ -10,137 +10,133 @@ import (
 type Answer struct {
 	ID    string `json:"id"`
 	Value string `json:"value"`
-	// Confidence in percent (0..100) that the answer is correct, for steps
-	// that ask for it.
-	Confidence *float64 `json:"confidence,omitempty"`
 }
 
-// Profile is the result shown to the player at the end. A nil metric means
+// Profile is what one finished game says, saved with it. A nil share means
 // the player gave no usable answer for it.
 type Profile struct {
-	// Reflection: share of CRT questions answered correctly (0..1).
+	// Reflection: share of riddles answered correctly (0..1).
 	Reflection *float64 `json:"reflection"`
-	// IntuitiveErrors: how many CRT answers were the typical fast wrong answer.
+	// IntuitiveErrors: how many riddles got the typical fast wrong answer.
 	IntuitiveErrors int `json:"intuitiveErrors"`
-	// Overconfidence: mean stated confidence minus the share of correct CRT
-	// answers (-1..1). Above 0 = more sure than right.
-	Overconfidence *float64 `json:"overconfidence"`
-	// Anchoring: mean pull of the estimate towards the anchor.
-	// 0 = ignored the anchor, 1 = answered the anchor itself.
-	Anchoring *float64 `json:"anchoring"`
 	// Framing: share of frame pairs where the choice flipped in the predicted
 	// way (sure option for gains, risky option for losses).
 	Framing *float64 `json:"framing"`
-	// LossAversion: smallest win/lose ratio the player accepted.
-	// About 1 = neutral, about 2 = typical loss aversion.
-	LossAversion *float64 `json:"lossAversion"`
-	// LossAversionAbove: no bet was accepted, the real value is above LossAversion.
-	LossAversionAbove bool `json:"lossAversionAbove,omitempty"`
 	// SunkCost: share of choices that kept paying for a lost cause.
 	SunkCost *float64 `json:"sunkCost"`
 	Answered int      `json:"answered"`
 }
 
-// Compute builds the profile from the answers to the given steps.
-// refs holds calibrated reference values of anchor items (id -> unanchored
-// estimate); items missing there use the initial Scenario.Reference.
-// Unknown ids, repeated ids and unusable values are skipped.
-func Compute(steps []Step, answers []Answer, refs map[string]float64) Profile {
-	byID := make(map[string]Step, len(steps))
-	for _, st := range steps {
-		byID[st.ID] = st
+// Item is one answer as the player sees it after the game: what they gave
+// and the answer key: for a riddle the correct answer and why, for a pair and
+// a paid-for choice why the words or the money paid do not change it. Sent
+// only with the result.
+type Item struct {
+	ID     string   `json:"id"`
+	Title  string   `json:"title"`
+	Kind   string   `json:"kind"`
+	Value  string   `json:"value"`           // as given: a number or an option value
+	Label  string   `json:"label,omitempty"` // the option's words
+	Unit   string   `json:"unit,omitempty"`
+	Pair   string   `json:"pair,omitempty"`
+	Group  string   `json:"group,omitempty"` // frame: the pair's name
+	Frame  string   `json:"frame,omitempty"`
+	Anchor *float64 `json:"anchor,omitempty"` // the number in the question; none for the control variant
+
+	Correct   *float64 `json:"correct,omitempty"`
+	Intuitive *float64 `json:"intuitive,omitempty"`
+	Right     bool     `json:"right,omitempty"`
+	Why       string   `json:"why,omitempty"`
+}
+
+// usable checks that a value fits its step's kind and returns it trimmed.
+func usable(st Step, v string) (string, bool) {
+	v = strings.TrimSpace(v)
+	switch st.Scenario.Kind {
+	case KindCRT, KindAnchor:
+		_, ok := ParseNumber(v)
+		return v, ok
+	case KindFrame:
+		return v, v == "sure" || v == "risky"
+	case KindSunk:
+		return v, v == "keep" || v == "drop"
 	}
+	return v, false
+}
 
-	var p Profile
-	var crtN, crtCorrect, confN, confCorrect int
-	var confSum, anchorSum float64
-	var anchorN, sunkN, sunkYes int
-	frames := map[string]map[string]string{} // pair -> frame -> choice
-	minAccepted, maxRejected := math.Inf(1), math.Inf(-1)
-	seen := map[string]bool{}
-
+// Review lists the usable answers in the order of the given steps. Unknown
+// ids, repeated ids (the first counts) and unusable values are skipped.
+func Review(steps []Step, answers []Answer) []Item {
+	given := map[string]string{}
 	for _, a := range answers {
-		st, ok := byID[a.ID]
-		if !ok || seen[a.ID] {
+		if _, dup := given[a.ID]; !dup {
+			given[a.ID] = a.Value
+		}
+	}
+	var out []Item
+	for _, st := range steps {
+		raw, ok := given[st.ID]
+		if !ok {
+			continue
+		}
+		v, ok := usable(st, raw)
+		if !ok {
 			continue
 		}
 		s := st.Scenario
-		v := strings.TrimSpace(a.Value)
+		it := Item{ID: s.ID, Title: s.Title, Kind: s.Kind, Value: v, Unit: s.Unit, Pair: s.Pair, Frame: s.Frame}
+		for _, o := range s.Options {
+			if o.Value == v {
+				it.Label = o.Label
+			}
+		}
 		switch s.Kind {
 		case KindCRT:
-			n, ok := ParseNumber(v)
-			if !ok {
-				continue
+			n, _ := ParseNumber(v)
+			it.Correct, it.Intuitive, it.Right, it.Why = ptr(s.Correct), ptr(s.Intuitive), n == s.Correct, s.Why
+		case KindSunk:
+			it.Why = s.Why
+		case KindFrame:
+			it.Group, it.Why = PairTitles[s.Pair], PairNotes[s.Pair]
+		case KindAnchor:
+			if st.Anchor != 0 {
+				it.Anchor = ptr(st.Anchor)
 			}
+		}
+		out = append(out, it)
+	}
+	return out
+}
+
+// Compute builds the profile from the answers to the given steps.
+func Compute(steps []Step, answers []Answer) Profile {
+	var p Profile
+	var crtN, crtCorrect, sunkN, sunkYes int
+	frames := map[string]map[string]string{} // pair -> frame -> choice
+	for _, it := range Review(steps, answers) {
+		p.Answered++
+		switch it.Kind {
+		case KindCRT:
 			crtN++
-			correct := n == s.Correct
-			if correct {
+			if it.Right {
 				crtCorrect++
-			} else if n == s.Intuitive {
+			} else if n, _ := ParseNumber(it.Value); n == *it.Intuitive {
 				p.IntuitiveErrors++
 			}
-			if c := a.Confidence; c != nil && *c >= 0 && *c <= 100 {
-				confN++
-				confSum += *c / 100
-				if correct {
-					confCorrect++
-				}
-			}
-		case KindAnchor:
-			n, ok := ParseNumber(v)
-			if !ok {
-				continue
-			}
-			if st.Variant != VariantControl {
-				ref, ok := refs[s.ID]
-				if !ok {
-					ref = s.Reference
-				}
-				if st.Anchor != ref {
-					anchorSum += clamp((n-ref)/(st.Anchor-ref), -1, 2)
-					anchorN++
-				}
-			}
 		case KindFrame:
-			if v != "sure" && v != "risky" {
-				continue
+			if frames[it.Pair] == nil {
+				frames[it.Pair] = map[string]string{}
 			}
-			if frames[s.Pair] == nil {
-				frames[s.Pair] = map[string]string{}
-			}
-			frames[s.Pair][s.Frame] = v
-		case KindGamble:
-			if (v != "yes" && v != "no") || s.Lose <= 0 {
-				continue
-			}
-			if r := s.Win / s.Lose; v == "yes" {
-				minAccepted = math.Min(minAccepted, r)
-			} else {
-				maxRejected = math.Max(maxRejected, r)
-			}
+			frames[it.Pair][it.Frame] = it.Value
 		case KindSunk:
-			if v != "keep" && v != "drop" {
-				continue
-			}
 			sunkN++
-			if v == "keep" {
+			if it.Value == "keep" {
 				sunkYes++
 			}
-		default:
-			continue
 		}
-		seen[a.ID] = true
-		p.Answered++
 	}
-
 	if crtN > 0 {
 		p.Reflection = ptr(float64(crtCorrect) / float64(crtN))
-	}
-	if confN > 0 {
-		p.Overconfidence = ptr(confSum/float64(confN) - float64(confCorrect)/float64(confN))
-	}
-	if anchorN > 0 {
-		p.Anchoring = ptr(anchorSum / float64(anchorN))
 	}
 	var pairs, flipped int
 	for _, f := range frames {
@@ -156,13 +152,6 @@ func Compute(steps []Step, answers []Answer, refs map[string]float64) Profile {
 	}
 	if pairs > 0 {
 		p.Framing = ptr(float64(flipped) / float64(pairs))
-	}
-	switch {
-	case !math.IsInf(minAccepted, 1):
-		p.LossAversion = ptr(minAccepted)
-	case !math.IsInf(maxRejected, -1):
-		p.LossAversion = ptr(maxRejected)
-		p.LossAversionAbove = true
 	}
 	if sunkN > 0 {
 		p.SunkCost = ptr(float64(sunkYes) / float64(sunkN))
@@ -182,5 +171,3 @@ func ParseNumber(s string) (float64, bool) {
 }
 
 func ptr(x float64) *float64 { return &x }
-
-func clamp(x, lo, hi float64) float64 { return math.Max(lo, math.Min(hi, x)) }
