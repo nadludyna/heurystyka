@@ -44,17 +44,17 @@ liczy, czego celowo nie robi i gdzie są ograniczenia.
 - **Po każdej odpowiedzi słychać ten sam neutralny stuk**, niezależnie od
   wyboru. Melodia podróży zależy tylko od numeru przystanku. Dźwięk jest
   syntetyzowany w przeglądarce (Web Audio API) i można go wyłączyć.
-- **Każdy przystanek ma rysunek: małą scenę z osobami i rzeczami z treści.**
-  Wszystkie są w stylu wozu na drodze i składają się z tych samych elementów
-  (postać w tunice i kapeluszu, koń, dom, stół). Zagadka: kto mówi i gdzie,
-  bez liczb, rozwiązania i „pierwszej myśli”. Wycena: rzecz na sprzedaż, bez
-  żadnej liczby. Para ramowania: samo miejsce akcji,
-  a dwie sceny jednej pary nie są do siebie podobne. „Już zapłacone”: obie
-  strony wyboru narysowane z tą samą wagą. Wersja 1.2 nie miała rysunków, bo
-  trzy z nich podpowiadały: akcent na jednym drogowskazie (Dwa targi, wtedy Dwie karawany),
-  kolor tylko po jednej stronie wyboru (Statek), dół narysowany jako pusta
-  przestrzeń (Grabarz). Te trzy są narysowane od nowa, a w „Wyścigu” zniknął
-  akcent na pierwszym miejscu podium.
+- **Każdy przystanek ma rysunek: jeden znany piktogram rzeczy, o której
+  mowa** (miecz, podkowa, owca, statek). Opowiada tekst, rysunek ma tylko
+  dać oku punkt zaczepienia, więc musi być rozpoznawalny od pierwszego
+  spojrzenia. Piktogramy pochodzą z otwartego zbioru Material Design Icons
+  (Pictogrammers, licencja Apache 2.0); wóz z koniem i woźnicą jest
+  narysowany dla tej gry. Żaden piktogram nie pokazuje liczby, rozwiązania
+  ani „pierwszej myśli”, a dwa przystanki jednej pary ramowania mają różne
+  znaki (wirus i góry, prezent i moneta na dłoni). Wersja 1.2 nie miała
+  rysunków, bo trzy z nich podpowiadały: akcent na jednym drogowskazie
+  (Dwa targi, wtedy Dwie karawany), kolor tylko po jednej stronie wyboru
+  (Statek), dół narysowany jako pusta przestrzeń (Grabarz).
 - Rysunek jest tak duży, jak pozwala miejsce: maleje, aż przystanek zmieści
   się w oknie 640×560 bez przewijania.
 - Odpowiedź podświetla się pod kursorem dopiero, gdy kursor się ruszy: kursor
@@ -248,9 +248,11 @@ koniec:
   przystanku, którego dotyczy, razem z jego rysunkiem.
 - **Przydomek** wrócił jako żart bez skali.
 - **Wóz ma konia i woźnicę.**
-- **Rysunki jako sceny.** Wcześniejsze rysunki były zestawami znaków (metka
-  z pytajnikiem, dokument, podium) i nie dawało się z nich odczytać sytuacji.
-  Teraz każdy pokazuje, kto i gdzie mówi do kupca.
+- **Rysunki jako pojedyncze piktogramy.** Własne rysunki (zestawy znaków,
+  potem całe scenki) trzeba było odczytywać, a i tak nie były jasne. Zamiast
+  nich każdy przystanek ma jeden powszechnie znany piktogram.
+- **Rzęsa zamiast mchu.** W zagadce o stawie rośnie rzęsa, bo to ona
+  zarasta stawy; liczby i budowa zadania z Fredericka (2005) bez zmian.
 - **Zwykły język.** Postać mówi do kupca w mowie zależnej („Majster chwali
   się, że u niego 5 kowali robi 5 podków w 5 minut”), bez dialogów z myślnikami.
 - **Jeden narrator i jedna historia.** Każdy przystanek zaczyna się od zdania,

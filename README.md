@@ -22,7 +22,7 @@ You play a travelling merchant. On the road you get riddles where the first answ
 > At every crossroads there are two roads, fast and slow. The game watches which one you take.
 
 <p align="center">
-  <img src="docs/screenshot.png" width="640" alt="The game window at one of its 16 stops: the riddle about a sword and its scabbard, with a drawing of both, the question and a field for the answer; the wagon on the road at the bottom shows how far the journey has gone">
+  <img src="docs/screenshot.png" width="640" alt="The game window at one of its 16 stops: the riddle about a sword and its scabbard, with a pictogram of a sword, the question and a field for the answer; the wagon on the road at the bottom shows how far the journey has gone">
 </p>
 
 ---
@@ -42,7 +42,7 @@ You play a travelling merchant. On the road you get riddles where the first answ
 - **Already paid for.** Three chances to throw good money after bad (Arkes and Blumer 1985).
 - **Prices.** Three things to price, each asked with a high number, a low one or none. The pull of the number shows only across many players, so it is on the **Wyniki graczy** page, not in your result (Tversky and Kahneman 1974; Jacowitz and Kahneman 1995).
 - **A different game every time.** The order of situations and the numbers in the price questions are drawn for each player.
-- **A drawing at every stop.** It shows what the text says and nothing that leans toward an answer.
+- **A drawing at every stop.** One familiar pictogram of what the stop is about, and nothing that leans toward an answer.
 - **The road leads merchants astray.** The start says so, without saying how. At the fair you learn that every stop was a trap for a mental shortcut; then you ride back the same road and each stop shows whether its trap worked and why. Home gives the count out of 11, a nickname for the day and the four traps by name.
 - **A count, not a rating.** One game is too few questions to rate anyone. The result counts the traps that worked in this one game, with no norm or percentile, and says that this is a game, not a diagnosis.
 
@@ -58,6 +58,7 @@ Formulas, sources and limitations are in [docs/metodologia.md](docs/metodologia.
 - **A whole group on one computer's statistics.** Start it with `heurystyka -serve`. It then runs as a server at port 8080 (another one if that is taken), and anyone on the same network can play at `http://<your computer's address>:8080`. Their games land in the same `results.jsonl`. Stop it with Ctrl+C.
 - **First launch.** Windows SmartScreen may warn about an unknown publisher: "More info" → "Run anyway".
 - **Sound** is synthesized in the browser and can be turned off with the button in the corner. Every answer makes the same click, so the sound can't nudge you toward any option.
+- **Pictograms** at the stops are [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers, under Apache 2.0.
 
 ---
 

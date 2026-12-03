@@ -311,6 +311,7 @@ button { font: inherit; color: inherit; }
 .art .h, .art .h * { fill: var(--card); }
 .art .t { stroke-width: 1.4; }
 .art .k { fill: var(--ink); }
+.art .g { fill: var(--ink); stroke: none; }
 .art .c { fill: color-mix(in srgb, var(--acc) 18%, var(--card)); }
 .art .d { stroke-dasharray: 4 5; }
 .art .rig path, .art .rig circle { stroke-width: calc(2.2px / var(--s, 1)); }
