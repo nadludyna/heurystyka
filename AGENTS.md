@@ -1,7 +1,7 @@
 # Rules for AI agents working on Heurystyka
 
 Heurystyka is a game for a university course (*Projekt w wybranym zakresie kształcenia*): the
-player is a travelling merchant, and 23 stops on the road measure six cognitive biases. One Go
+player is a travelling merchant, and 16 stops on the road show four cognitive biases. One Go
 program with its own window (Wails and WebView2 on Windows, a Chromium app window on Linux) serves
 an embedded page (`web/`). Releases are Windows and Linux, x64 only. The game and its docs
 (`docs/`) are in Polish; code, comments, commits, PRs and the README are in English.
@@ -54,4 +54,5 @@ go test ./...
 
 Then look at the result as a player: `go run ./cmd/heurystyka -serve` and Playwright at 640×560, the
 whole run, the result and `stats.html`, dark and light, narrow (~420 px), keyboard only. The
+Windows window's look is the same page with `window.chrome.webview` defined, in a 660×580 viewport. The
 Windows window can only be checked on Windows: say so in the PR when it wasn't.

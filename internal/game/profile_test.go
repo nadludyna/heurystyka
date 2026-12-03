@@ -72,7 +72,10 @@ func TestReviewShowsTheKeyAndTheNumberHeard(t *testing.T) {
 	if k.Value != "10" || k.Right || *k.Correct != 5 || *k.Intuitive != 10 || k.Why == "" || k.Unit != "monet" {
 		t.Errorf("kowal = %+v", k)
 	}
-	if d := byID["dywan"]; d.Anchor == nil || *d.Anchor != 900 {
+	if k.Said != "10 monet" || k.Answer != "5 monet" || !k.First {
+		t.Errorf("kowal in words = %q, %q, first %v", k.Said, k.Answer, k.First)
+	}
+	if d := byID["dywan"]; d.Anchor == nil || *d.Anchor != 900 || d.Said != "500 monet" || d.Question != "900" {
 		t.Errorf("dywan = %+v", d)
 	}
 	if byID["pierscien"].Anchor != nil {

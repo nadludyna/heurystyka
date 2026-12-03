@@ -18,11 +18,10 @@
       <h1 class="title">HEURYSTYKA</h1>
     </a>
     <div class="end">
-      <button class="ibtn" id="pin" type="button" data-win aria-pressed="false" title="Przypnij okno nad innymi">
+      <button class="ibtn" id="pin" type="button" data-win aria-pressed="false" aria-label="Okno nad innymi" title="Przypnij okno nad innymi">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6M10 3.5v5.5l-3.5 4h11L14 9V3.5M12 13v7.5"/></svg>
       </button>
-      <span class="ibtn slot" aria-hidden="true"></span>
-      <button class="ibtn" id="theme" type="button" title="Motyw">
+      <button class="ibtn" id="theme" type="button" title="Zmień motyw" aria-label="Zmień motyw">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg>
       </button>
       <span class="wsep" data-win></span>
@@ -35,13 +34,14 @@
     </div>
   </header>
 
-  <main class="scroll wide">
+  <main class="scroll" id="app">
     <section class="card enter">
       <div class="headline">
         <h2>Wyniki graczy</h2>
-        <a class="btn small" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Wróć do gry</a>
+        <a class="btn small" id="back" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span>Wróć do gry</span></a>
       </div>
-      <p class="dim" id="summary">Wczytuję wyniki…</p>
+      <p class="dim" id="summary" role="status">Wczytuję wyniki…</p>
+      <div class="actions" id="failed" hidden><button id="retry" class="btn primary" type="button">Spróbuj jeszcze raz</button></div>
     </section>
 
     <div id="charts" hidden>
@@ -50,31 +50,27 @@
         <div class="legend">
           <span><span class="swatch" style="background:var(--series-1)"></span>dobra odpowiedź</span>
           <span><span class="swatch" style="background:var(--series-2)"></span>pierwsza myśl, błędna</span>
-          <span><span class="swatch" style="background:var(--series-rest)"></span>inna odpowiedź</span>
+          <span><span class="swatch rest" style="background:var(--series-rest)"></span>inna odpowiedź</span>
         </div>
         <div class="chart" id="crt"></div>
       </section>
 
       <section class="card enter">
         <h2>Ten sam wybór, inne słowa</h2>
-        <p class="dim small">Ilu graczy wybrało pewną opcję, gdy ten sam wybór opisano jako zysk albo jako stratę.</p>
-        <div class="legend">
-          <span><span class="swatch" style="background:var(--series-1)"></span>opis jako zysk</span>
-          <span><span class="swatch" style="background:var(--series-2)"></span>opis jako strata</span>
-        </div>
+        <p class="dim small">W ilu grach wybrano pewny wynik zamiast ryzyka, gdy ten sam wybór opisano jako zysk, a&nbsp;w&nbsp;ilu, gdy jako stratę.</p>
         <div class="chart" id="frames"></div>
       </section>
 
       <section class="card enter">
         <h2>Już zapłacone</h2>
-        <p class="dim small">Ilu graczy zostało przy tym, za co już zapłacili, choć był lepszy wybór.</p>
+        <p class="dim small">W ilu grach wybrano to, co już opłacone.</p>
         <div class="chart" id="sunk"></div>
       </section>
 
       <section class="card enter">
-        <h2>Wyceny</h2>
-        <p class="dim small">Środkowa wycena graczy, zależnie od liczby, która padła w pytaniu.</p>
-        <table id="anchors"></table>
+        <h2 id="anchors-title">Wyceny</h2>
+        <p class="dim small">Środkowa wycena w&nbsp;monetach, zależnie od liczby, która padła w&nbsp;pytaniu. Pokazuje się od 5 wycen.</p>
+        <table id="anchors" aria-labelledby="anchors-title"></table>
       </section>
     </div>
   </main>

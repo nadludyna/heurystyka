@@ -56,9 +56,9 @@ Sześć zagadek, w których pierwsza, szybka odpowiedź jest błędna:
 | Grabarz (dół 3×3×3) | 0 | 27 | Thomson i Oppenheimer (2016) |
 
 Gracz dostaje liczbę dobrych odpowiedzi („dobrze 4 z 6”) i przy każdej błędnej
-dobrą odpowiedź z wyjaśnieniem. Gdy błędna odpowiedź to ta typowa, gra mówi, że
-to ta, która przychodzi do głowy pierwsza: to ona, a nie dowolny błąd, świadczy
-o „Systemie 1” (Kahneman, 2011).
+dobrą odpowiedź z wyjaśnieniem. Gdy błędna odpowiedź to ta typowa, gra oznacza
+ją jako „pierwszą myśl”: to ona, a nie dowolny błąd, świadczy o „Systemie 1”
+(Kahneman, 2011).
 
 ### 2. Ten sam wybór, inne słowa (efekt ramowania)
 
@@ -83,7 +83,7 @@ Trzy sytuacje, w których wcześniejszy wydatek nie powinien mieć znaczenia:
 | Statek (dokończyć, choć konkurent ma lepszy) | samolot niewidzialny dla radarów, Arkes i Blumer (1985) |
 | Wędrowna trupa (zostać na nudnym przedstawieniu) | bilet do teatru, Arkes i Blumer (1985) |
 
-Gracz widzi, w ilu sytuacjach został przy tym, za co już zapłacono, i przy
+Gracz widzi, w ilu sytuacjach został przy tym, co już opłacone, i przy
 każdej, dlaczego zapłacone pieniądze nie powinny decydować.
 
 ### 4. Wyceny (efekt zakotwiczenia)
@@ -105,6 +105,12 @@ zdania w zwykłych słowach (zagadki, pary, już zapłacone) i swoje odpowiedzi
 jedną po drugiej, z dobrą odpowiedzią i wyjaśnieniem tam, gdzie ma to sens. Na
 końcu zdanie: „To gra, nie diagnoza”.
 
+Zdania o parach i o tym, co już zapłacone, opisują wybór i go nie oceniają
+(„wybierasz inaczej przy opisie zysku niż przy opisie straty”, „zostajesz przy
+tym, co już opłacone”): ekran startowy mówi, że w wyborach nie ma dobrej
+odpowiedzi, więc wynik nie może twierdzić, że był „lepszy wybór”. Ocena zostaje
+w wyjaśnieniu pod każdą sytuacją.
+
 ## Wyniki graczy
 
 Strona `/stats.html` pokazuje wyniki wszystkich gier na tym komputerze: przy
@@ -112,7 +118,14 @@ każdej zagadce udział dobrych odpowiedzi i typowej pomyłki, przy każdej parz
 ramowania udział pewnej opcji przy opisie zysku i straty, przy sytuacjach
 „już zapłacone” udział zostających przy opłaconym, a przy wycenach mediany po
 wysokiej liczbie, niskiej i bez liczby. Wykresy pojawiają się od 5 gier:
-wcześniej procenty mówią więcej o przypadku niż o graczach.
+wcześniej procenty mówią więcej o przypadku niż o graczach. Z tego samego
+powodu mediana wyceny pokazuje się dopiero od 5 wycen w danym wariancie; każdy
+gracz daje jedną wycenę na wariant, więc trzeba na to kilkunastu gier.
+
+Na stronę prowadzi tylko przycisk na ekranie końcowym, nie ma go na starcie.
+Strona nazywa typowe błędne odpowiedzi i pokazuje liczby, które padają w
+pytaniach o cenę, więc gracz, który zajrzałby tam przed pierwszą grą, znałby
+zadania. Z wyników wraca się do przeglądu swoich odpowiedzi.
 
 ## Dane i prywatność
 

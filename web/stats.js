@@ -10,59 +10,53 @@ const el = (tag, cls, text) => {
   return e;
 };
 
-// Below this many games a percentage says more about chance than about players.
+// Below this many answers a percentage or a median says more about chance
+// than about players.
 const ENOUGH = 5;
 
-function few(n) {
+// Polish plural: one, few (2-4, not 12-14), many.
+function plural(n, one, few, many) {
+  if (n === 1) return one;
   const d = n % 10, h = n % 100;
-  return d >= 2 && d <= 4 && (h < 12 || h > 14);
+  return d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
 }
-const people = (n) => `${n} ${n === 1 ? "osoba" : few(n) ? "osoby" : "osób"}`;
+const games = (n) => `${n} ${plural(n, "gra", "gry", "gier")}`;
+const estimates = (n) => `${n} ${plural(n, "wycena", "wyceny", "wycen")}`;
 
-function games(n) {
-  if (n === 1) return "gra";
-  return few(n) ? "gry" : "gier";
-}
-
-const none = () => el("span", "val none", "brak odpowiedzi");
-
-// One horizontal bar with its value at the end. share is 0..1.
-function bar(share, n, color, tip) {
-  const row = el("div", "row");
+// One row of a chart: parts of a track that is the whole group, then the
+// number in words. A part is [share 0..1, colour, class].
+function row(parts, n, text, tip) {
+  const r = el("div", "row");
   if (n === 0) {
-    row.append(none());
-    return row;
+    r.append(el("span", "val none", "brak odpowiedzi"));
+    return r;
   }
-  const f = el("div", "fill");
-  f.style.width = `calc(${share * 100}% - 48px * ${share})`;
-  f.style.background = color;
-  row.dataset.tip = `${tip} (${people(n)})`;
-  row.append(f, el("span", "val", pct(share)));
-  return row;
+  const track = el("div", "track");
+  for (const [share, color, cls] of parts) {
+    if (share <= 0) continue;
+    const part = el("div", cls);
+    part.style.width = share * 100 + "%";
+    part.style.background = color;
+    track.append(part);
+  }
+  r.append(track, el("span", "val", text));
+  r.setAttribute("role", "img");
+  r.setAttribute("aria-label", tip);
+  r.dataset.tip = tip;
+  return r;
 }
+
+const of = (share, n) => `${Math.round(share * n)} z ${n}`;
 
 function crt(s) {
   $("crt").replaceChildren(...s.crt.flatMap((q) => {
-    const stack = el("div", "stack");
-    if (q.n === 0) stack.append(none());
     const other = Math.max(0, 1 - q.correct - q.intuitive);
-    for (const [share, color, what] of [
-      [q.correct, "var(--series-1)", "dobra odpowiedź"],
-      [q.intuitive, "var(--series-2)", "pierwsza myśl, błędna"],
-      [other, "var(--series-rest)", "inna"],
-    ]) {
-      if (q.n === 0 || share <= 0) continue;
-      const seg = el("div");
-      seg.style.flex = String(share);
-      seg.style.background = color;
-      seg.dataset.tip = `${q.title}: ${what} ${pct(share)} (${people(q.n)})`;
-      stack.append(seg);
-    }
-    const row = el("div", "row");
-    stack.style.flex = "1";
-    row.append(stack);
-    if (q.n > 0) row.append(el("span", "val", `dobrze ${pct(q.correct)}`));
-    return [el("div", "label", q.title), row];
+    return [el("div", "label", q.title), row([
+      [q.correct, "var(--series-1)"],
+      [q.intuitive, "var(--series-2)"],
+      [other, "var(--series-rest)", "rest"],
+    ], q.n, `dobrze ${pct(q.correct)} · ${of(q.correct, q.n)}`,
+    `${q.title}: dobra odpowiedź ${pct(q.correct)}, pierwsza myśl ${pct(q.intuitive)}, inna odpowiedź ${pct(other)}; ${games(q.n)}`)];
   }));
 }
 
@@ -70,8 +64,10 @@ function frames(s) {
   $("frames").replaceChildren(...s.frames.flatMap((f) => {
     const bars = el("div", "bars");
     bars.append(
-      bar(f.sureGain, f.gainN, "var(--series-1)", `${f.title}, opis jako zysk: ${pct(f.sureGain)} wybrało pewną opcję`),
-      bar(f.sureLoss, f.lossN, "var(--series-2)", `${f.title}, opis jako strata: ${pct(f.sureLoss)} wybrało pewną opcję`),
+      row([[f.sureGain, "var(--series-1)"]], f.gainN, `zysk ${pct(f.sureGain)} · ${of(f.sureGain, f.gainN)}`,
+        `${f.title}, opis jako zysk: pewny wynik wybrano w ${of(f.sureGain, f.gainN)} gier`),
+      row([[f.sureLoss, "var(--series-2)"]], f.lossN, `strata ${pct(f.sureLoss)} · ${of(f.sureLoss, f.lossN)}`,
+        `${f.title}, opis jako strata: pewny wynik wybrano w ${of(f.sureLoss, f.lossN)} gier`),
     );
     return [el("div", "label", f.title), bars];
   }));
@@ -79,60 +75,94 @@ function frames(s) {
 
 function sunk(s) {
   $("sunk").replaceChildren(...s.sunk.flatMap((q) => [el("div", "label", q.title),
-    bar(q.share, q.n, "var(--series-1)", `${q.title}: ${pct(q.share)} zostało przy opłaconym`)]));
+    row([[q.share, "var(--series-2)"]], q.n, `${pct(q.share)} · ${of(q.share, q.n)}`,
+      `${q.title}: to, co już opłacone, wybrano w ${of(q.share, q.n)} gier`)]));
 }
 
 function anchors(s) {
-  const variants = [["high", "Po wysokiej liczbie"], ["low", "Po niskiej liczbie"], ["control", "Bez liczby"]];
+  const variants = [["low", "Niska liczba"], ["control", "Bez liczby"], ["high", "Wysoka liczba"]];
   const head = el("tr");
-  for (const h of ["Przedmiot", ...variants.map(([, n]) => n)]) head.append(el("th", null, h));
-  $("anchors").replaceChildren(head, ...s.anchors.map((a) => {
+  for (const h of ["Przedmiot", ...variants.map(([, n]) => n)]) {
+    const th = el("th", null, h);
+    th.scope = "col";
+    head.append(th);
+  }
+  const thead = el("thead");
+  thead.append(head);
+  const tbody = el("tbody");
+  tbody.append(...s.anchors.map((a) => {
     const tr = el("tr");
-    const name = el("td", null, a.title);
-    name.append(el("div", "dim small", `liczby ${fmt(a.high)} i ${fmt(a.low)}`));
+    const name = el("th", null, a.title);
+    name.scope = "row";
+    name.append(el("div", "dim small", `liczby ${fmt(a.low)} i ${fmt(a.high)}`));
     tr.append(name);
     for (const [v] of variants) {
-      const m = a.median[v];
-      tr.append(el("td", m == null ? "dim" : null, m == null ? "–" : `${fmt(m)} monet (${people(a.n[v])})`));
+      const n = a.n[v], m = a.median[v];
+      const td = el("td", n < ENOUGH ? "dim" : null, n < ENOUGH ? "za mało wycen" : fmt(m));
+      td.append(el("div", "dim small", n < ENOUGH ? `${n} z ${ENOUGH}` : estimates(n)));
+      tr.append(td);
     }
     return tr;
   }));
+  $("anchors").replaceChildren(thead, tbody);
 }
 
-// Hover tooltip for every mark with data-tip.
+// A pointer over a row shows its numbers in full above that row's bar, clear
+// of the numbers beside the bars; below it when there is no room above.
 const tip = $("tip");
+let shown = null;
+const hideTip = () => { tip.hidden = true; shown = null; };
 document.addEventListener("mousemove", (e) => {
   const t = e.target.closest("[data-tip]");
-  if (!t) {
-    tip.hidden = true;
-    return;
-  }
+  if (!t) return hideTip();
+  if (t === shown) return;
+  shown = t;
   tip.textContent = t.dataset.tip;
   tip.hidden = false;
-  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px";
-  tip.style.top = e.clientY + 14 + "px";
+  const row = t.getBoundingClientRect(), box = $("app").getBoundingClientRect();
+  const above = row.top - tip.offsetHeight - 6;
+  tip.style.left = Math.max(8, Math.min(row.left, innerWidth - tip.offsetWidth - 8)) + "px";
+  tip.style.top = (above < box.top ? row.bottom + 6 : above) + "px";
 });
+document.addEventListener("mouseleave", hideTip);
+$("app").addEventListener("scroll", hideTip);
 
-(async () => {
+// The game just played is still open on the other page: go back to its result.
+try {
+  if (sessionStorage.getItem("heurystyka-result")) {
+    $("back").href = "./#wynik";
+    $("back").querySelector("span").textContent = "Wróć do wyniku";
+  }
+} catch { /* the link then leads to the start */ }
+
+async function load() {
+  $("failed").hidden = true;
+  $("summary").textContent = "Wczytuję wyniki…";
   let s;
   try {
     const res = await fetch("api/stats");
     if (!res.ok) throw new Error(res.status);
     s = await res.json();
   } catch {
-    $("summary").textContent = "Nie udało się wczytać wyników. Odśwież stronę, a jeśli to nie pomoże, uruchom grę ponownie.";
+    $("summary").textContent = "Nie udało się wczytać wyników. Spróbuj jeszcze raz, a jeśli to nie pomoże, uruchom grę ponownie.";
+    $("failed").hidden = false;
+    $("retry").focus();
     return;
   }
   if (s.players < ENOUGH) {
     $("summary").textContent = s.players === 0
-      ? `Na tym komputerze nikt jeszcze nie zagrał. Wykresy pojawią się po ${ENOUGH} grach.`
-      : `Na tym komputerze: ${s.players} ${games(s.players)}. Wykresy pojawią się po ${ENOUGH} grach, wcześniej procenty mówią więcej o przypadku niż o graczach.`;
+      ? `Na tym komputerze nie ma jeszcze żadnej gry. Wykresy pojawią się po ${ENOUGH} grach.`
+      : `Na tym komputerze: ${games(s.players)}. Wykresy pojawią się po ${ENOUGH} grach, wcześniej procenty mówią więcej o przypadku niż o graczach.`;
     return;
   }
-  $("summary").textContent = `Na tym komputerze: ${s.players} ${games(s.players)}.`;
+  $("summary").textContent = `Na tym komputerze: ${games(s.players)}.`;
   crt(s);
   frames(s);
   sunk(s);
   anchors(s);
+  $("app").classList.add("wide");
   $("charts").hidden = false;
-})();
+}
+
+$("retry").onclick = load;
+load();

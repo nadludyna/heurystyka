@@ -47,6 +47,11 @@ type Item struct {
 	Intuitive *float64 `json:"intuitive,omitempty"`
 	Right     bool     `json:"right,omitempty"`
 	Why       string   `json:"why,omitempty"`
+
+	Said     string `json:"said,omitempty"`     // a numeric answer in words: "5 monet"
+	Answer   string `json:"answer,omitempty"`   // crt: the correct answer in words
+	First    bool   `json:"first,omitempty"`    // crt: the typical fast wrong answer was given
+	Question string `json:"question,omitempty"` // anchor: the number in the question, in words
 }
 
 // usable checks that a value fits its step's kind and returns it trimmed.
@@ -94,13 +99,16 @@ func Review(steps []Step, answers []Answer) []Item {
 		case KindCRT:
 			n, _ := ParseNumber(v)
 			it.Correct, it.Intuitive, it.Right, it.Why = ptr(s.Correct), ptr(s.Intuitive), n == s.Correct, s.Why
+			it.Said, it.Answer, it.First = Amount(n, s.Unit), Amount(s.Correct, s.Unit), n == s.Intuitive
 		case KindSunk:
 			it.Why = s.Why
 		case KindFrame:
 			it.Group, it.Why = PairTitles[s.Pair], PairNotes[s.Pair]
 		case KindAnchor:
+			n, _ := ParseNumber(v)
+			it.Said = Amount(n, s.Unit)
 			if st.Anchor != 0 {
-				it.Anchor = ptr(st.Anchor)
+				it.Anchor, it.Question = ptr(st.Anchor), Number(st.Anchor)
 			}
 		}
 		out = append(out, it)
@@ -120,7 +128,7 @@ func Compute(steps []Step, answers []Answer) Profile {
 			crtN++
 			if it.Right {
 				crtCorrect++
-			} else if n, _ := ParseNumber(it.Value); n == *it.Intuitive {
+			} else if it.First {
 				p.IntuitiveErrors++
 			}
 		case KindFrame:
