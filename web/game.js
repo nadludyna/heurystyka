@@ -5,11 +5,8 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 let run = null;
 let answers = [];
 let i = 0;
-let pending = null; // a numeric answer waiting for its confidence rating
 let busy = false;   // an answer was given, the next scene is on its way
 let retry = null;
-
-const CONFIDENCE = [[20, "zgaduję"], [40, ""], [60, ""], [80, ""], [100, "na pewno"]];
 
 // Polish plural: one, few (2-4, not 12-14), many.
 function plural(n, one, few, many) {
@@ -80,20 +77,17 @@ async function start() {
 function show() {
   const s = run.steps[i];
   busy = false;
-  pending = null;
   $("step").textContent = i + 1;
   road(i, run.steps.length);
   Sound.stage(i);
-  const pic = art(s.id);
-  $("scene-art").replaceChildren(...(pic ? [pic] : []));
   $("title").textContent = s.title;
   $("text").textContent = s.text;
-  $("confidence").hidden = true;
 
   const numeric = !s.options || s.options.length === 0;
   $("numeric").hidden = !numeric;
   $("choices").hidden = numeric;
   $("choices").className = "choices";
+  calmPointer();
   if (numeric) {
     $("number").value = "";
     $("unit").textContent = s.unit || "";
@@ -131,7 +125,7 @@ function settle(box, k, then) {
 
 function choose(value, k) {
   if (busy) return;
-  settle($("choices"), k, () => answer({ value }));
+  settle($("choices"), k, () => answer(value));
 }
 
 function number() {
@@ -139,37 +133,8 @@ function number() {
   return v !== "" && Number.isFinite(Number(v)) ? v : null;
 }
 
-function askConfidence(value) {
-  pending = value;
-  const s = run.steps[i];
-  $("given").textContent = `${value.replace(".", ",")} ${s.unit || ""}`.trim();
-  $("numeric").hidden = true;
-  $("confidence").hidden = false;
-  const box = $("conf");
-  box.className = "seg";
-  box.replaceChildren(...CONFIDENCE.map(([c, note], k) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.append(`${c}%`);
-    const sm = document.createElement("small");
-    sm.textContent = note;
-    b.append(sm);
-    b.onclick = () => rate(c, k);
-    return b;
-  }));
-  enter($("confidence"));
-  box.firstChild.focus({ preventScroll: true });
-}
-
-function rate(c, k) {
-  if (busy) return;
-  settle($("conf"), k, () => answer({ value: pending, confidence: c }));
-}
-
-function answer({ value, confidence }) {
-  const a = { id: run.steps[i].id, value: String(value) };
-  if (confidence !== undefined) a.confidence = confidence;
-  answers.push(a);
+function answer(value) {
+  answers.push({ id: run.steps[i].id, value: String(value) });
   i++;
   if (i < run.steps.length) show();
   else finish();
@@ -191,119 +156,82 @@ async function finish() {
   } catch {
     return fail("Nie udało się zapisać wyniku. Odpowiedzi są zachowane, spróbuj jeszcze raz.", finish);
   }
-  renderProfile(out.profile, out.others, out.players);
+  renderReview(out.review);
   only("result");
   $("again").focus({ preventScroll: true });
 }
 
-// ---- the result ----
+// Answers light up under the pointer only after it moves: a pointer left where
+// the last button was must not make the next scene's answer look chosen.
+function calmPointer() {
+  const box = $("choices");
+  box.classList.remove("armed");
+  const arm = (e) => {
+    if (e.movementX === 0 && e.movementY === 0) return;
+    box.classList.add("armed");
+    removeEventListener("pointermove", arm);
+  };
+  addEventListener("pointermove", arm);
+}
 
-const pct = (x) => Math.round(x * 100) + "%";
-const clamp01 = (x) => Math.max(0, Math.min(1, x));
+// ---- the result: the answers gone through, in plain words ----
 
-// Each measure: how to show it and where it sits on a 0..1 scale.
-const METRICS = [
-  {
-    key: "reflection", name: "Refleksja",
-    show: (p) => pct(p.reflection),
-    pos: (v) => v,
-    note: (p) => `Zagadki rozwiązane dobrze. Szybkich, intuicyjnych pomyłek: ${p.intuitiveErrors}.`,
-  },
-  {
-    key: "overconfidence", name: "Nadmierna pewność siebie",
-    show: (p) => (p.overconfidence > 0 ? "+" : "") + Math.round(p.overconfidence * 100) + " pp",
-    pos: (v) => (v + 1) / 2,
-    note: () => "O ile punktów procentowych pewność przewyższa trafność. 0 to idealna kalibracja.",
-  },
-  {
-    key: "anchoring", name: "Efekt zakotwiczenia",
-    show: (p) => pct(p.anchoring),
-    pos: (v) => v,
-    note: () => "Jak mocno pierwsza usłyszana liczba przyciągnęła twoją wycenę. 0% to wcale.",
-  },
-  {
-    key: "framing", name: "Efekt ramowania",
-    show: (p) => pct(p.framing),
-    pos: (v) => v,
-    note: () => "W ilu parach wybór zmienił się tylko przez to, że opisano go jako zysk albo stratę.",
-  },
-  {
-    key: "lossAversion", name: "Awersja do straty",
-    show: (p) => (p.lossAversionAbove ? "> ×" : "×") + p.lossAversion.toFixed(1).replace(".", ","),
-    pos: (v) => (v - 1) / 2.5,
-    note: (p) => p.lossAversionAbove
-      ? "Żaden zakład cię nie skusił, nawet z wygraną 3 razy większą od straty."
-      : "Ile razy wygrana musi przewyższać stratę, żeby zakład cię skusił. Zwykle około ×2.",
-  },
-  {
-    key: "sunkCost", name: "Efekt utopionych kosztów",
-    show: (p) => pct(p.sunkCost),
-    pos: (v) => v,
-    note: () => "Jak często zostajesz przy czymś tylko dlatego, że to już opłacone.",
-  },
-];
+const tag = (t, cls, text) => {
+  const e = document.createElement(t);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+const num = (v, unit) => `${String(v).replace(".", ",")} ${unit || ""}`.trim();
 
-function stat(m, p, others) {
-  const d = document.createElement("div");
-  d.className = "stat";
-  d.innerHTML = `<div class="head"><span class="name"></span><span class="value"></span></div>
-    <div class="scale"><div class="bar"></div></div><div class="note"></div>`;
-  d.querySelector(".name").textContent = m.name;
-  const v = p[m.key];
-  const value = d.querySelector(".value");
-  value.textContent = v == null ? "brak danych" : m.show(p);
-  if (v == null) value.classList.add("none");
-  d.querySelector(".note").textContent = m.note(p);
-  const scale = d.querySelector(".scale");
-  const avg = others ? others[m.key] : null;
-  if (avg != null) {
-    const t = document.createElement("div");
-    t.className = "avg";
-    t.style.left = clamp01(m.pos(avg)) * 100 + "%";
-    t.title = "Średnia innych graczy";
-    scale.append(t);
-  }
-  if (v != null) {
-    const y = document.createElement("div");
-    y.className = "you";
-    y.style.left = clamp01(m.pos(v)) * 100 + "%";
-    scale.append(y);
-  }
+function section(title, rows) {
+  if (rows.length === 0) return [];
+  return [tag("h3", null, title), ...rows];
+}
+
+function row(title, lines, why) {
+  const d = tag("div", "item");
+  d.append(tag("div", "name", title));
+  for (const l of lines) d.append(tag("div", "said", l));
+  if (why) d.append(tag("p", "why", why));
   return d;
 }
 
-// The headline: the strongest of the measured tendencies.
-function archetype(p) {
-  const score = {
-    reflection: p.reflection == null ? 0 : 1 - p.reflection,
-    overconfidence: p.overconfidence == null ? 0 : clamp01(p.overconfidence * 2),
-    anchoring: p.anchoring == null ? 0 : clamp01(p.anchoring),
-    framing: p.framing == null ? 0 : p.framing,
-    lossAversion: p.lossAversion == null ? 0 : clamp01((p.lossAversion - 1) / 2) * (p.lossAversionAbove ? 1 : 0.9),
-    sunkCost: p.sunkCost == null ? 0 : p.sunkCost,
-  };
-  const names = {
-    reflection: ["Szybka ręka", "Ufasz pierwszej myśli. Zwykle oszczędza to czas, czasem kosztuje monety."],
-    overconfidence: ["Prorok z jarmarku", "Pewność wyprzedza u ciebie trafność. Handlarze bardzo to lubią."],
-    anchoring: ["Echo targowiska", "Pierwsza usłyszana liczba zostaje w głowie dłużej, niż powinna."],
-    framing: ["Słuchacz opowieści", "Słowa „uratujesz” i „stracisz” ważą dla ciebie więcej niż same liczby."],
-    lossAversion: ["Strażnik sakiewki", "Strata boli cię mocniej, niż cieszy taka sama wygrana."],
-    sunkCost: ["Obrońca straconych spraw", "Trudno ci odpuścić coś, co już kosztowało cię monety."],
-  };
-  const [key, top] = Object.entries(score).sort((a, b) => b[1] - a[1])[0];
-  if (top < 0.4) return ["Chłodny rachmistrz", "Heurystyki próbowały, ale tym razem wygrała zimna kalkulacja."];
-  return names[key];
-}
+function renderReview(items) {
+  const of = (kind) => items.filter((x) => x.kind === kind);
+  const crt = of("crt"), frames = of("frame"), sunk = of("sunk"), prices = of("anchor");
+  const right = crt.filter((x) => x.right).length;
+  const pairs = Object.values(Object.groupBy(frames, (x) => x.pair)).filter((p) => p.length === 2);
+  const changed = pairs.filter(([a, b]) => a.value !== b.value).length;
+  const kept = sunk.filter((x) => x.value === "keep").length;
 
-function renderProfile(p, others, players) {
-  const [name, text] = archetype(p);
-  $("arch-name").textContent = name;
-  $("arch-text").textContent = text;
-  $("legend").hidden = players === 0;
-  $("profile").replaceChildren(...METRICS.map((m) => stat(m, p, players > 0 ? others : null)));
-  $("players").textContent = players > 0
-    ? `Średnia z ${players} ${plural(players, "wcześniejszej gry", "wcześniejszych gier", "wcześniejszych gier")} na tym komputerze.`
-    : "To pierwsza gra na tym komputerze, więc nie ma jeszcze z kim porównać.";
+  const sum = [];
+  if (crt.length) sum.push(`Zagadki: dobrze ${right} z ${crt.length}.`);
+  if (pairs.length) sum.push(changed
+    ? `Ten sam wybór opisany dwa razy: w ${changed} z ${pairs.length} par zmieniasz decyzję, choć zmieniły się tylko słowa.`
+    : `Ten sam wybór opisany dwa razy: za każdym razem wybierasz tak samo.`);
+  if (sunk.length) sum.push(kept
+    ? `Już zapłacone: w ${kept} z ${sunk.length} sytuacji zostajesz przy tym, za co już zapłacono, choć jest lepszy wybór.`
+    : `Już zapłacone: ani razu nie trzymasz się tego, co opłacone, gdy jest lepszy wybór.`);
+  $("sum").replaceChildren(...sum.map((t) => tag("li", null, t)));
+
+  $("review").replaceChildren(
+    ...section("Zagadki", crt.map((x) => row(x.title, [
+      `Twoja odpowiedź: ${num(x.value, x.unit)}${x.right ? ", dobrze." : "."}`,
+      ...(x.right ? [] : [`Dobrze: ${num(x.correct, x.unit)}.${Number(x.value.replace(",", ".")) === x.intuitive ? " Twoja odpowiedź to ta, która przychodzi do głowy pierwsza." : ""}`]),
+    ], x.right ? "" : x.why))),
+    ...section("Ten sam wybór, inne słowa", pairs.map((p) => {
+      const [g, l] = p[0].frame === "gain" ? p : [p[1], p[0]];
+      return row(g.group, [`Opisany jako zysk: ${g.label}.`, `Opisany jako strata: ${l.label}.`], g.why);
+    })),
+    ...section("Już zapłacone", sunk.map((x) => row(x.title, [`Twój wybór: ${x.label}.`], x.why))),
+    ...section("Wyceny", [
+      ...prices.map((x) => row(x.title, [x.anchor
+        ? `W pytaniu padła liczba ${num(x.anchor)}. Twoja wycena: ${num(x.value, x.unit)}.`
+        : `Pytanie bez liczby. Twoja wycena: ${num(x.value, x.unit)}.`])),
+      ...(prices.length ? [tag("p", "why", "Czy liczba w pytaniu przyciąga wycenę, widać dopiero przy wielu graczach: na stronie Wyniki graczy.")] : []),
+    ]),
+  );
 }
 
 // ---- keys: 1, 2… pick an answer, Enter goes on ----
@@ -313,7 +241,7 @@ document.addEventListener("keydown", (e) => {
   if (e.target instanceof HTMLInputElement) return;
   const n = Number(e.key);
   if (!Number.isInteger(n) || n < 1) return;
-  const box = $("confidence").hidden ? $("choices") : $("conf");
+  const box = $("choices");
   if (box.hidden) return;
   const b = box.children[n - 1];
   if (b) {
@@ -346,8 +274,6 @@ const soundLabel = () => {
 };
 soundLabel();
 soundButton.onclick = () => { Sound.toggle(); soundLabel(); };
-$("intro-art").replaceChildren(art("intro"));
-$("result-art").replaceChildren(art("result"));
 road(0, Number($("total").textContent));
 
 $("start").onclick = start;
@@ -358,21 +284,8 @@ $("numeric").onsubmit = (e) => {
   e.preventDefault();
   const v = number();
   if (v == null || busy) return;
-  if (run.steps[i].confidence) {
-    Sound.click();
-    askConfidence(v);
-  } else {
-    busy = true;
-    Sound.click();
-    answer({ value: v });
-  }
-};
-$("change").onclick = () => {
-  $("confidence").hidden = true;
-  $("numeric").hidden = false;
-  $("number").value = pending.replace(".", ",");
-  $("next").disabled = false;
-  enter($("numeric"));
-  $("number").focus();
+  busy = true;
+  Sound.click();
+  answer(v);
 };
 info();

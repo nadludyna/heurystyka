@@ -19,7 +19,7 @@ an embedded page (`web/`). Releases are Windows and Linux, x64 only. The game an
 
 ### Measurement
 - `docs/metodologia.md` is the record of decisions: every task, formula and source, and why the game does what it does. Read it before changing a scenario, a metric or anything the player sees during a run; a change there gets its line in the same PR.
-- Nothing may hint at an answer. The answer key, the task kind and the anchor variant stay on the server (`TestAnswerKeyNotSentToClient`); a scene's drawing shows the givens, never the solution or the anchor; every answer makes the same sound; the two scenes of a framing pair must not look alike.
+- Nothing may hint at an answer. The answer key, the task kind and the anchor variant stay on the server (`TestAnswerKeyNotSentToClient`) until the game ends; scenes are text, with no drawings; nothing lights up an answer the player has not pointed at; every answer makes the same sound; the two scenes of a framing pair must not look alike.
 - The scenarios are adaptations of published experiments. Keep their numbers and structure; reword only so the meaning stays the same, and say in the PR what changed.
 
 ### Words
@@ -52,6 +52,6 @@ go vet ./... && GOOS=windows go vet ./...   # part of the code is Windows-only
 go test ./...
 ```
 
-Then look at the result as a player: `go run ./cmd/heurystyka -serve` and Playwright at 760×880, the
+Then look at the result as a player: `go run ./cmd/heurystyka -serve` and Playwright at 640×560, the
 whole run, the result and `stats.html`, dark and light, narrow (~420 px), keyboard only. The
 Windows window can only be checked on Windows: say so in the PR when it wasn't.

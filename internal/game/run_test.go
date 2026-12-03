@@ -90,7 +90,7 @@ func TestAnswerKeyNotSentToClient(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, field := range []string{"Kind", "kind", "Correct", "correct", "Intuitive", "Reference",
-		"Pair", "Frame", "Win", "Variant", "variant", "Anchor", "anchor", "Scenario"} {
+		"Pair", "Frame", "Why", "why", "Variant", "variant", "Anchor", "anchor", "Scenario"} {
 		if strings.Contains(string(b), `"`+field+`"`) {
 			t.Errorf("answer key field %q leaked into JSON", field)
 		}

@@ -15,13 +15,13 @@
   <header class="top" data-drag>
     <a class="brand" href="./" aria-label="Heurystyka, ekran startowy">
       <img class="logo" src="icon.svg" alt="">
-      <span class="title"><small>Na szlaku kupców</small><h1>HEURYSTYKA</h1></span>
+      <h1 class="title">HEURYSTYKA</h1>
     </a>
-    <div class="sky" data-ornament="sky" aria-hidden="true"></div>
     <div class="end">
       <button class="ibtn" id="pin" type="button" data-win aria-pressed="false" title="Przypnij okno nad innymi">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6M10 3.5v5.5l-3.5 4h11L14 9V3.5M12 13v7.5"/></svg>
       </button>
+      <span class="ibtn slot" aria-hidden="true"></span>
       <button class="ibtn" id="theme" type="button" title="Motyw">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg>
       </button>
@@ -42,61 +42,44 @@
         <a class="btn small" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Wróć do gry</a>
       </div>
       <p class="dim" id="summary">Wczytuję wyniki…</p>
-      <div class="tiles" id="tiles"></div>
     </section>
 
-    <section class="card enter" id="sections">
-      <h2>Ramowanie: ten sam wybór, inne słowa</h2>
-      <p class="dim small">Odsetek graczy, którzy wybrali pewną opcję. W klasycznym badaniu
-        epidemii (Tversky i Kahneman, 1981) było to 72% przy opisie zysków i 22% przy opisie strat;
-        para „pieniądze cechu” pochodzi z teorii perspektywy (Kahneman i Tversky, 1979).</p>
-      <div class="legend">
-        <span><span class="swatch" style="background:var(--series-1)"></span>opis jako zysk</span>
-        <span><span class="swatch" style="background:var(--series-2)"></span>opis jako strata</span>
-      </div>
-      <div class="chart" id="frames"></div>
-      <details><summary>Tabela</summary><table id="frames-table"></table></details>
-    </section>
+    <div id="charts" hidden>
+      <section class="card enter">
+        <h2>Zagadki</h2>
+        <div class="legend">
+          <span><span class="swatch" style="background:var(--series-1)"></span>dobra odpowiedź</span>
+          <span><span class="swatch" style="background:var(--series-2)"></span>pierwsza myśl, błędna</span>
+          <span><span class="swatch" style="background:var(--series-rest)"></span>inna odpowiedź</span>
+        </div>
+        <div class="chart" id="crt"></div>
+      </section>
 
-    <section class="card enter">
-      <h2>Zakotwiczenie: wycena po wysokiej i niskiej liczbie</h2>
-      <p class="dim small">Indeks zakotwiczenia (Jacowitz i Kahneman, 1995): różnica median
-        wycen po wysokiej i niskiej kotwicy podzielona przez różnicę kotwic. 0 to brak efektu,
-        1 to wyceny przesuwające się tak samo jak kotwica. Grupa kontrolna widzi pytanie bez liczby;
-        jej mediana staje się wartością odniesienia, gdy zbierze się co najmniej 10 odpowiedzi.</p>
-      <table id="anchors"></table>
-    </section>
+      <section class="card enter">
+        <h2>Ten sam wybór, inne słowa</h2>
+        <p class="dim small">Ilu graczy wybrało pewną opcję, gdy ten sam wybór opisano jako zysk albo jako stratę.</p>
+        <div class="legend">
+          <span><span class="swatch" style="background:var(--series-1)"></span>opis jako zysk</span>
+          <span><span class="swatch" style="background:var(--series-2)"></span>opis jako strata</span>
+        </div>
+        <div class="chart" id="frames"></div>
+      </section>
 
-    <section class="card enter">
-      <h2>Awersja do straty: kto przyjmuje zakład 50/50</h2>
-      <p class="dim small">Przegrana to zawsze 100 monet. Gracz obojętny na ryzyko
-        przyjmuje każdy zakład z wygraną powyżej 100.</p>
-      <div class="chart" id="gambles"></div>
-      <details><summary>Tabela</summary><table id="gambles-table"></table></details>
-    </section>
+      <section class="card enter">
+        <h2>Już zapłacone</h2>
+        <p class="dim small">Ilu graczy zostało przy tym, za co już zapłacili, choć był lepszy wybór.</p>
+        <div class="chart" id="sunk"></div>
+      </section>
 
-    <section class="card enter">
-      <h2>Zagadki (CRT)</h2>
-      <div class="legend">
-        <span><span class="swatch" style="background:var(--series-1)"></span>dobra odpowiedź</span>
-        <span><span class="swatch" style="background:var(--series-2)"></span>intuicyjna pomyłka</span>
-        <span><span class="swatch" style="background:var(--series-rest)"></span>inna</span>
-      </div>
-      <div class="chart" id="crt"></div>
-      <details><summary>Tabela</summary><table id="crt-table"></table></details>
-    </section>
-
-    <section class="card enter">
-      <h2>Utopione koszty</h2>
-      <p class="dim small">Odsetek graczy, którzy zostali przy czymś tylko dlatego, że było już opłacone.</p>
-      <div class="chart" id="sunk"></div>
-      <details><summary>Tabela</summary><table id="sunk-table"></table></details>
-      <p class="fine raw"><a href="api/stats">Surowe dane (JSON)</a></p>
-    </section>
+      <section class="card enter">
+        <h2>Wyceny</h2>
+        <p class="dim small">Środkowa wycena graczy, zależnie od liczby, która padła w pytaniu.</p>
+        <table id="anchors"></table>
+      </section>
+    </div>
   </main>
 
   <footer class="foot" data-drag>
-    <div class="land" data-ornament="land" aria-hidden="true"></div>
   </footer>
 </div>
   <div id="tip" hidden></div>

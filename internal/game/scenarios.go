@@ -1,13 +1,12 @@
 // Package game holds the scenarios of the game, builds a randomized run for
-// each player and computes the player's cognitive profile from the answers.
+// each player and, at the end, goes through the player's answers.
 package game
 
-// Kind of a scenario. Each kind measures one effect.
+// Kind of a scenario. Each kind is one effect.
 const (
-	KindCRT    = "crt"    // Cognitive Reflection Test style question (numeric answer)
-	KindAnchor = "anchor" // estimate after a high, a low or no anchor (numeric answer)
-	KindFrame  = "frame"  // same choice in a gain or a loss frame ("sure" / "risky")
-	KindGamble = "gamble" // 50/50 bet, accept or reject ("yes" / "no")
+	KindCRT    = "crt"    // a riddle where the first answer that comes to mind is wrong (numeric answer)
+	KindAnchor = "anchor" // an estimate after a high, a low or no number (numeric answer)
+	KindFrame  = "frame"  // the same choice told as a gain or as a loss ("sure" / "risky")
 	KindSunk   = "sunk"   // keep paying for a lost cause ("keep") or not ("drop")
 )
 
@@ -15,7 +14,7 @@ const (
 const (
 	VariantHigh    = "high"
 	VariantLow     = "low"
-	VariantControl = "control" // no anchor: calibrates the reference value
+	VariantControl = "control" // no number in the question
 )
 
 // Option is one button the player can press.
@@ -24,113 +23,102 @@ type Option struct {
 	Label string `json:"label"`
 }
 
-// Scenario is one item of the journey. Everything except the id, title, text
-// and options is the answer key and never leaves the server (see Step).
+// Scenario is one item of the journey. Everything except the id, title, text,
+// options and unit is the answer key and leaves the server only after the game
+// (see Step and Review).
 type Scenario struct {
 	ID         string
 	Kind       string
 	Title      string
-	Text       string // for anchor items: the control text, without an anchor
-	AnchorText string // anchor items: text with %s for the anchor value
+	Text       string // for anchor items: the text without a number
+	AnchorText string // anchor items: text with %s for the number
 	Options    []Option
 	Unit       string // numeric items: what the number counts, shown next to the input
-	Confidence bool   // ask how sure the player is (crt)
 
 	Correct   float64 // crt
 	Intuitive float64 // crt: the typical fast wrong answer
+	Why       string  // crt: why the correct answer is correct; sunk: why the money paid does not count. Shown after the game
 	High      float64 // anchor
 	Low       float64 // anchor
-	Reference float64 // anchor: initial guess of the unanchored estimate, replaced by the control median
 	Pair      string  // frame: id shared by the gain and loss version
 	Frame     string  // frame: "gain" or "loss"
-	Win       float64 // gamble
-	Lose      float64 // gamble
 }
 
-// PairTitles names the framing pairs on the statistics page.
+// PairTitles names the framing pairs after the game and on the statistics page.
 var PairTitles = map[string]string{
-	"disease": "Epidemia",
-	"wagons":  "Wozy karawany",
-	"money":   "Pieniądze cechu",
+	"disease": "Zaraza i głód",
+	"money":   "Dar i podatek cechu",
+}
+
+// PairNotes says, after the game, why the two versions of a pair are the same choice.
+var PairNotes = map[string]string{
+	"disease": "Z 600 osób uratować 200 to to samo, co stracić 400, a szansa 1/3 na wszystkich jest w obu wersjach ta sama. Różni się tylko opis: raz jako ratunek, raz jako śmierć.",
+	"money":   "W obu wersjach wybierasz między pewnymi 1500 monet a rzutem: 1000 albo 2000. Różni się tylko opis: raz jako dodatek, raz jako oddawanie.",
 }
 
 // frame gives a framing item its two options: the sure one and the risky one.
 func frame(sure, risky string) []Option { return []Option{{"sure", sure}, {"risky", risky}} }
 
-var gambleOptions = []Option{{"yes", "Gram"}, {"no", "Nie gram"}}
-
 // Scenarios is the full pool. The order here is also the fallback play order,
 // with related items spread out so the player does not notice what is measured.
 var Scenarios = []Scenario{
-	{ID: "kowal", Kind: KindCRT, Title: "Kowal", Confidence: true, Unit: "monet",
+	{ID: "kowal", Kind: KindCRT, Title: "Kowal", Unit: "monet",
 		Text:    "Miecz i pochwa kosztują razem 110 monet. Miecz jest o 100 monet droższy od pochwy. Ile monet kosztuje pochwa?",
-		Correct: 5, Intuitive: 10},
+		Correct: 5, Intuitive: 10,
+		Why: "Pochwa 5, miecz 105: razem 110, a różnica 100. Przy pochwie za 10 miecz kosztowałby 110, a razem wyszłoby 120."},
 	{ID: "dywan", Kind: KindAnchor, Title: "Dywan", Unit: "monet",
 		Text:       "Handlarz rozwija przed tobą dywan. Ile monet według ciebie jest wart?",
 		AnchorText: "Handlarz rozwija przed tobą dywan i pyta: „Jest wart więcej czy mniej niż %s monet?”. Ile monet według ciebie jest wart?",
-		High:       900, Low: 60, Reference: 300},
-	{ID: "karczma", Kind: KindGamble, Title: "Kości w karczmie", Options: gambleOptions,
-		Text: "Nieznajomy w karczmie proponuje rzut monetą. Orzeł: wygrywasz 120 monet. Reszka: tracisz 100. Grasz?",
-		Win:  120, Lose: 100},
+		High:       900, Low: 60},
 	{ID: "zaraza", Kind: KindFrame, Title: "Zaraza", Pair: "disease", Frame: "gain",
 		Text:    "Zaraza zagraża 600 mieszkańcom wioski. Medyk zna dwa sposoby leczenia. Który wybierasz?",
 		Options: frame("Na pewno uratujesz 200 osób", "1/3 szans, że uratujesz wszystkich, i 2/3, że nikogo")},
 	{ID: "karawany", Kind: KindSunk, Title: "Dwie karawany",
 		Text:    "Masz opłacone dwa miejsca: za 100 monet w karawanie do Złotogrodu i za 50 monet w karawanie do Srebrnej Przystani, gdzie czeka lepszy targ. Dopiero teraz okazuje się, że obie wyruszają tego samego ranka. Pieniędzy nikt nie zwróci. Z którą jedziesz?",
-		Options: []Option{{"keep", "Do Złotogrodu (miejsce za 100 monet)"}, {"drop", "Do Srebrnej Przystani (lepszy targ)"}}},
-	{ID: "podkowy", Kind: KindCRT, Title: "Podkowy", Confidence: true, Unit: "minut",
+		Options: []Option{{"keep", "Do Złotogrodu (miejsce za 100 monet)"}, {"drop", "Do Srebrnej Przystani (lepszy targ)"}},
+		Why:     "150 monet przepadło, niezależnie od tego, którą karawanę wybierzesz. Liczy się już tylko, gdzie czeka lepszy targ."},
+	{ID: "podkowy", Kind: KindCRT, Title: "Podkowy", Unit: "minut",
 		Text:    "5 kowali robi 5 podków w 5 minut. Ile minut zajmie 100 kowalom zrobienie 100 podków?",
-		Correct: 5, Intuitive: 100},
-	{ID: "napad", Kind: KindFrame, Title: "Napad na karawanę", Pair: "wagons", Frame: "gain",
-		Text:    "Bandyci napadli na twoją karawanę z 6 wozami. Możesz bronić się na dwa sposoby. Który wybierasz?",
-		Options: frame("Na pewno ocalisz 3 wozy", "50% szans, że ocalisz wszystkie, i 50%, że żadnego")},
-	{ID: "najemnik", Kind: KindGamble, Title: "Zakład z najemnikiem", Options: gambleOptions,
-		Text: "Najemnik rzuca monetą. Orzeł: wygrywasz 200 monet. Reszka: tracisz 100. Grasz?",
-		Win:  200, Lose: 100},
+		Correct: 5, Intuitive: 100,
+		Why: "Każdy kowal robi jedną podkowę w 5 minut. 100 kowali zrobi 100 podków w tym samym czasie."},
 	{ID: "kon", Kind: KindAnchor, Title: "Koń", Unit: "monet",
 		Text:       "Stajenny wyprowadza konia. Ile monet według ciebie jest wart?",
 		AnchorText: "Stajenny wyprowadza konia i pyta: „Jest wart więcej czy mniej niż %s monet?”. Ile monet według ciebie jest wart?",
-		High:       1200, Low: 40, Reference: 300},
-	{ID: "wyscig", Kind: KindCRT, Title: "Wyścig na jarmarku", Confidence: true, Unit: "miejsce",
-		Text:    "Bierzesz udział w wyścigu konnym na jarmarku. Wyprzedzasz jeźdźca, który jest na drugim miejscu. Na którym miejscu teraz jesteś?",
-		Correct: 2, Intuitive: 1},
+		High:       1200, Low: 40},
 	{ID: "dar", Kind: KindFrame, Title: "Dar cechu", Pair: "money", Frame: "gain",
 		Text:    "Cech kupiecki daje ci 1000 monet na start i pozwala wybrać dodatek. Który wybierasz?",
 		Options: frame("Na pewno dostajesz jeszcze 500 monet", "50% szans, że dostaniesz jeszcze 1000, i 50%, że nic")},
-	{ID: "przewoznik", Kind: KindGamble, Title: "Przewoźnik", Options: gambleOptions,
-		Text: "Przewoźnik proponuje zakład o rzut monetą. Orzeł: wygrywasz 150 monet. Reszka: tracisz 100. Grasz?",
-		Win:  150, Lose: 100},
+	{ID: "wyscig", Kind: KindCRT, Title: "Wyścig na jarmarku", Unit: "miejsce",
+		Text:    "Bierzesz udział w wyścigu konnym na jarmarku. Wyprzedzasz jeźdźca, który jest na drugim miejscu. Na którym miejscu teraz jesteś?",
+		Correct: 2, Intuitive: 1,
+		Why: "Zajmujesz miejsce tego, kogo wyprzedzasz, czyli drugie. Pierwszy jedzie dalej przed tobą."},
 	{ID: "statek", Kind: KindSunk, Title: "Statek",
 		Text:    "W budowę twojego statku handlowego poszło już 900 monet, do końca brakuje 100. Właśnie konkurent zwodował statek znacznie szybszy i tańszy w utrzymaniu. Dokładasz ostatnie 100 monet, żeby skończyć swój?",
-		Options: []Option{{"keep", "Tak, kończę statek"}, {"drop", "Nie, przerywam budowę"}}},
-	{ID: "mech", Kind: KindCRT, Title: "Mech na stawie", Confidence: true, Unit: "dni",
+		Options: []Option{{"keep", "Tak, kończę statek"}, {"drop", "Nie, przerywam budowę"}},
+		Why:     "900 monet nie wróci, cokolwiek zrobisz. Pytanie brzmi tylko, czy warto dać 100 na statek gorszy od tego, który już pływa."},
+	{ID: "mech", Kind: KindCRT, Title: "Mech na stawie", Unit: "dni",
 		Text:    "Mech na stawie co dzień podwaja swoją powierzchnię. Cały staw pokrywa po 48 dniach. Po ilu dniach pokrywa połowę stawu?",
-		Correct: 47, Intuitive: 24},
-	{ID: "glod", Kind: KindFrame, Title: "Głód w karawanie", Pair: "disease", Frame: "loss",
-		Text:    "Głód zagraża 600 osobom w twojej karawanie. Są dwa plany ratunku. Który wybierasz?",
+		Correct: 47, Intuitive: 24,
+		Why: "Skoro mech co dzień się podwaja, dzień przed całym stawem pokrywał połowę: dzień 47."},
+	{ID: "glod", Kind: KindFrame, Title: "Głód", Pair: "disease", Frame: "loss",
+		Text:    "Głód zagraża 600 pielgrzymom, z którymi przechodzisz przez góry. Przewodnik zna dwa plany ratunku. Który wybierasz?",
 		Options: frame("Na pewno umrze 400 osób", "1/3 szans, że nikt nie umrze, i 2/3, że umrą wszyscy")},
 	{ID: "pierscien", Kind: KindAnchor, Title: "Pierścień", Unit: "monet",
 		Text:       "Złotnik pokazuje pierścień z rubinem. Ile monet według ciebie jest wart?",
 		AnchorText: "Złotnik pokazuje pierścień z rubinem i pyta: „Jest wart więcej czy mniej niż %s monet?”. Ile monet według ciebie jest wart?",
-		High:       800, Low: 30, Reference: 200},
-	{ID: "pogoda", Kind: KindGamble, Title: "Zakład o pogodę", Options: gambleOptions,
-		Text: "Wróżka zakłada się z tobą, czy jutro będzie padać (szanse pół na pół). Jeśli wygrasz, dostajesz 250 monet. Jeśli przegrasz, tracisz 100. Grasz?",
-		Win:  250, Lose: 100},
-	{ID: "owce", Kind: KindCRT, Title: "Pasterz", Confidence: true, Unit: "owiec",
+		High:       800, Low: 30},
+	{ID: "owce", Kind: KindCRT, Title: "Pasterz", Unit: "owiec",
 		Text:    "Pasterz miał 15 owiec. Wszystkie oprócz 8 padły. Ile owiec mu zostało?",
-		Correct: 8, Intuitive: 7},
-	{ID: "powodz", Kind: KindFrame, Title: "Powódź", Pair: "wagons", Frame: "loss",
-		Text:    "Powódź zagraża 6 wozom twojej karawany. Są dwie drogi ucieczki. Którą wybierasz?",
-		Options: frame("Na pewno stracisz 3 wozy", "50% szans, że nie stracisz żadnego, i 50%, że stracisz wszystkie")},
+		Correct: 8, Intuitive: 7,
+		Why: "„Wszystkie oprócz 8 padły” znaczy, że 8 przeżyło. Odejmowanie 15 − 8 odpowiada na inne pytanie."},
 	{ID: "teatr", Kind: KindSunk, Title: "Wędrowna trupa",
 		Text:    "Bilet na przedstawienie wędrownej trupy kosztował cię 30 monet. Po godzinie wiadomo już, że jest nudne, a w karczmie obok czekają przyjaciele. Co robisz?",
-		Options: []Option{{"keep", "Zostaję do końca"}, {"drop", "Idę do przyjaciół"}}},
-	{ID: "dol", Kind: KindCRT, Title: "Grabarz", Confidence: true, Unit: "łokci³",
+		Options: []Option{{"keep", "Zostaję do końca"}, {"drop", "Idę do przyjaciół"}},
+		Why:     "30 monet przepadło tak czy inaczej. Zostaje sam wybór: nudny wieczór albo przyjaciele."},
+	{ID: "dol", Kind: KindCRT, Title: "Grabarz", Unit: "łokci³",
 		Text:    "Grabarz wykopał dół o wymiarach 3 × 3 × 3 łokcie. Ile łokci sześciennych ziemi jest w tym dole?",
-		Correct: 0, Intuitive: 27},
-	{ID: "brama", Kind: KindGamble, Title: "Zakład u bram miasta", Options: gambleOptions,
-		Text: "Strażnik u bram miasta rzuca monetą. Orzeł: wygrywasz 300 monet. Reszka: tracisz 100. Grasz?",
-		Win:  300, Lose: 100},
+		Correct: 0, Intuitive: 27,
+		Why: "Dół to pusta przestrzeń: ziemię z niego wykopano, więc w dole nie ma jej wcale. 27 to objętość dołu."},
 	{ID: "podatek", Kind: KindFrame, Title: "Podatek cechu", Pair: "money", Frame: "loss",
 		Text:    "Cech kupiecki daje ci 2000 monet na start, ale część trzeba oddać. Który sposób wybierasz?",
 		Options: frame("Na pewno oddajesz 500 monet", "50% szans, że oddasz 1000, i 50%, że nic")},

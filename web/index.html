@@ -15,9 +15,8 @@
   <header class="top" data-drag>
     <a class="brand" href="./" aria-label="Heurystyka, ekran startowy">
       <img class="logo" src="icon.svg" alt="">
-      <span class="title"><small>Na szlaku kupców</small><h1>HEURYSTYKA</h1></span>
+      <h1 class="title">HEURYSTYKA</h1>
     </a>
-    <div class="sky" data-ornament="sky" aria-hidden="true"></div>
     <div class="end">
       <button class="ibtn" id="pin" type="button" data-win aria-pressed="false" title="Przypnij okno nad innymi">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6M10 3.5v5.5l-3.5 4h11L14 9V3.5M12 13v7.5"/></svg>
@@ -40,15 +39,11 @@
 
   <main id="app" class="scroll">
     <section id="intro" class="card">
-      <div id="intro-art"></div>
       <h2>Jesteś wędrownym kupcem</h2>
-      <p class="lead">Po drodze spotkasz handlarzy, kowali, hazardzistów i kilka nieszczęść.
-        Część pytań to zagadki z jedną dobrą odpowiedzią, reszta to wybory, w których liczy się
-        tylko twoje zdanie. Na końcu zobaczysz, jak myślisz, gdy nikt nie patrzy.</p>
-      <ul class="facts">
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>23 przystanki, około 5 minut</li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Odpowiedzi zostają anonimowo na tym komputerze</li>
-      </ul>
+      <p class="lead">Po drodze trafisz na zagadki i na wybory. Zagadka ma jedną dobrą odpowiedź.
+        W wyborze dobrej odpowiedzi nie ma, liczy się twoje zdanie. Na końcu zobaczysz
+        swoje odpowiedzi i to, co w nich widać.</p>
+      <p class="fine">16 przystanków, kilka minut. Odpowiedzi zostają na tym komputerze, bez imienia.</p>
       <div class="actions">
         <button id="start" class="btn primary" type="button">Wyrusz w drogę</button>
         <a href="stats.html" class="btn">Wyniki graczy</a>
@@ -63,7 +58,6 @@
     </section>
 
     <section id="scene" class="card" hidden>
-      <div id="scene-art"></div>
       <h2 id="title"></h2>
       <p class="text" id="text"></p>
       <form class="numeric" id="numeric" hidden autocomplete="off">
@@ -73,28 +67,14 @@
         </label>
         <button class="btn primary" id="next" type="submit" disabled>Dalej</button>
       </form>
-      <div id="confidence" hidden>
-        <div class="given">Twoja odpowiedź: <b id="given"></b><button class="link" id="change" type="button">Zmień</button></div>
-        <p class="ask" id="ask">Jaka jest szansa, że to dobra odpowiedź?</p>
-        <div class="seg" id="conf" role="group" aria-labelledby="ask"></div>
-        <p class="hint">Możesz też nacisnąć klawisz od 1 do 5.</p>
-      </div>
       <div class="choices" id="choices"></div>
     </section>
 
     <section id="result" class="card" hidden>
-      <div class="hero">
-        <div id="result-art"></div>
-        <div>
-          <div class="label">Twój profil</div>
-          <div class="name" id="arch-name"></div>
-          <p id="arch-text"></p>
-        </div>
-      </div>
-      <div class="legend-you" id="legend"><span><i class="dot"></i>Ty</span><span><i class="tick"></i>Średnia innych graczy</span></div>
-      <div class="profile" id="profile"></div>
-      <p class="fine" id="players"></p>
-      <p class="fine">To gra, nie diagnoza: 23 pytania mówią tylko o tym, jak odpowiadasz dziś.</p>
+      <h2>Koniec drogi</h2>
+      <ul class="sum" id="sum"></ul>
+      <div id="review"></div>
+      <p class="fine">To gra, nie diagnoza: kilkanaście pytań mówi tylko o tym, jak odpowiadasz dziś.</p>
       <div class="actions">
         <button id="again" class="btn primary" type="button">Zagraj jeszcze raz</button>
         <a href="stats.html" class="btn">Wyniki graczy</a>
@@ -103,7 +83,7 @@
   </main>
 
   <footer class="foot" data-drag>
-    <p class="count" id="count" hidden><span class="word">Przystanek </span><b id="step">1</b> z <span id="total">23</span></p>
+    <p class="count" id="count" hidden><span class="word">Przystanek </span><b id="step">1</b> z <span id="total">16</span></p>
     <div class="road" id="road" aria-hidden="true">
       <div class="track"></div><div class="done"></div>
       <div class="stops" id="stops"></div>
@@ -119,11 +99,9 @@
         <g class="wheel"><circle cx="40" cy="29" r="6.5"/><path class="spokes" d="M40 22.5V35.5M34.37 25.75L45.63 32.25M34.37 32.25L45.63 25.75"/><circle class="hub" cx="40" cy="29" r="1.7"/></g>
       </svg></div>
     </div>
-    <div class="land" data-ornament="land" aria-hidden="true"></div>
   </footer>
 </div>
   <script src="sound.js"></script>
-  <script src="art.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
