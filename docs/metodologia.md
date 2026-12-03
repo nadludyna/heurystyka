@@ -31,8 +31,11 @@ liczy, czego celowo nie robi i gdzie są ograniczenia.
   na jarmarku zobaczy, ile razy jej się udało. To jest stawka gry: bez niej
   16 kart nie miało celu. Nazwy pułapek padają dopiero po grze: gracz
   uprzedzony o ramowaniu albo o kotwicy odpowiadałby inaczej.
-- **Przystanek to sytuacja i osobno pytanie.** Sytuacja stoi na górze obok
-  rysunku, pytanie i odpowiedzi na dole karty, zawsze w tym samym miejscu.
+- **Każdy przystanek ma ten sam układ.** Tytuł, obok rysunek, pod tytułem
+  dwa akapity: szarym drukiem opowieść (gdzie jesteś i kto mówi), zwykłym to,
+  co trzeba wiedzieć (dane zadania). Pytanie i odpowiedzi stoją na dole
+  karty, zawsze w tym samym miejscu. Gracz ma od razu widzieć, co jest
+  tłem, co danymi, a o co się go pyta.
 - **Po ostatnim przystanku gra się odwraca.** Na jarmarku pada sekret (każdy
   przystanek zastawiał pułapkę na skrót myślowy), a gracz wraca tą samą drogą
   i na każdym przystanku widzi, czy pułapka zadziałała (patrz „Koniec gry”).
@@ -55,8 +58,8 @@ liczy, czego celowo nie robi i gdzie są ograniczenia.
   rysunków, bo trzy z nich podpowiadały: akcent na jednym drogowskazie
   (Dwa targi, wtedy Dwie karawany), kolor tylko po jednej stronie wyboru
   (Statek), dół narysowany jako pusta przestrzeń (Grabarz).
-- Rysunek jest tak duży, jak pozwala miejsce: maleje, aż przystanek zmieści
-  się w oknie 640×560 bez przewijania.
+- Rysunek ma na każdym przystanku ten sam rozmiar i to samo miejsce. Cały
+  przystanek mieści się w oknie 640×560 bez przewijania.
 - Odpowiedź podświetla się pod kursorem dopiero, gdy kursor się ruszy: kursor
   zostawiony tam, gdzie był przycisk „Dalej”, nie może wyglądać jak wybór
   następnej odpowiedzi.
@@ -75,12 +78,12 @@ Sześć zagadek, w których pierwsza, szybka odpowiedź jest błędna:
 
 | Zagadka | Dobra | Pierwsza myśl | Źródło |
 |---|---|---|---|
-| Miecz i pochwa | 5 | 10 | Frederick (2005) |
-| Kuźnia (podkowy) | 5 | 100 | Frederick (2005) |
-| Zielony staw (rzęsa) | 47 | 24 | Frederick (2005) |
-| Wyścig | 2 | 1 | Thomson i Oppenheimer (2016) |
-| Pasterz | 8 | 7 | Thomson i Oppenheimer (2016) |
-| Grabarz (dół 3×3×3) | 0 | 27 | Thomson i Oppenheimer (2016) |
+| Ostra cena (miecz i pochwa) | 5 | 10 | Frederick (2005) |
+| Sto młotów (podkowy) | 5 | 100 | Frederick (2005) |
+| Zielony kożuch (rzęsa na stawie) | 47 | 24 | Frederick (2005) |
+| Tuż przed metą (wyścig) | 2 | 1 | Thomson i Oppenheimer (2016) |
+| Zły rok pasterza (owce) | 8 | 7 | Thomson i Oppenheimer (2016) |
+| Duma grabarza (dół 3×3×3) | 0 | 27 | Thomson i Oppenheimer (2016) |
 
 Gracz dostaje liczbę dobrych odpowiedzi („dobrze 4 z 6”) i przy każdej błędnej
 dobrą odpowiedź z wyjaśnieniem. Gdy błędna odpowiedź to ta typowa, gra oznacza
@@ -94,8 +97,8 @@ tylko opis: raz jako zysk, raz jako strata.
 
 | Para | Źródło | Wynik oryginalny (pewna opcja: zysk / strata) |
 |---|---|---|
-| Zaraza i głód | Tversky i Kahneman (1981) | 72% / 22% |
-| Dar i podatek cechu | Kahneman i Tversky (1979), problemy 11 i 12 | 84% / 31% |
+| Zaraza i głód (przystanki „Mór” i „Przełęcz Głodu”) | Tversky i Kahneman (1981) | 72% / 22% |
+| Dar i podatek cechu („Hojny cech” i „Cech daje, cech bierze”) | Kahneman i Tversky (1979), problemy 11 i 12 | 84% / 31% |
 
 Gracz widzi w drodze powrotnej oba swoje wybory z pary obok siebie, wyjaśnienie,
 dlaczego to ten sam wybór, i wynik oryginału. W wersji 1.3 obie sytuacje pary
@@ -110,9 +113,9 @@ Trzy sytuacje, w których wcześniejszy wydatek nie powinien mieć znaczenia:
 
 | Sytuacja | Pierwowzór |
 |---|---|
-| Dwa targi (droższy i gorszy czy tańszy i lepszy) | wycieczka narciarska, Arkes i Blumer (1985) |
-| Statek (dokończyć statek na sprzedaż, choć inny szkutnik wystawił lepszy i tańszy) | samolot niewidzialny dla radarów, Arkes i Blumer (1985) |
-| Wędrowna trupa (zostać na nudnym przedstawieniu) | bilet do teatru, Arkes i Blumer (1985) |
+| Rozstaje (dwa targi: droższy i gorszy czy tańszy i lepszy) | wycieczka narciarska, Arkes i Blumer (1985) |
+| Kadłub w porcie (dokończyć statek na sprzedaż, choć inny szkutnik wystawił lepszy i tańszy) | samolot niewidzialny dla radarów, Arkes i Blumer (1985) |
+| Długi wieczór (zostać na nudnym przedstawieniu) | bilet do teatru, Arkes i Blumer (1985) |
 
 Gracz widzi, w ilu sytuacjach został przy tym, co już opłacone, i przy
 każdej, dlaczego zapłacone pieniądze nie powinny decydować.
@@ -251,6 +254,12 @@ koniec:
 - **Rysunki jako pojedyncze piktogramy.** Własne rysunki (zestawy znaków,
   potem całe scenki) trzeba było odczytywać, a i tak nie były jasne. Zamiast
   nich każdy przystanek ma jeden powszechnie znany piktogram.
+- **Opowieść przy ognisku.** Tytuły przystanków nie są już etykietami
+  („Pasterz”, „Kuźnia”), tylko mają zaciekawić („Zły rok pasterza”, „Sto
+  młotów”); żaden nie nazywa pułapki ani nie podsuwa odpowiedzi. Każdy
+  przystanek zaczyna jedno lub dwa zdania opowieści, a dane zadania stoją
+  w osobnym akapicie, słowo w słowo jak przedtem. W drodze powrotnej
+  cytowany jest tylko akapit z danymi i pytanie.
 - **Rzęsa zamiast mchu.** W zagadce o stawie rośnie rzęsa, bo to ona
   zarasta stawy; liczby i budowa zadania z Fredericka (2005) bez zmian.
 - **Zwykły język.** Postać mówi do kupca w mowie zależnej („Majster chwali

@@ -38,7 +38,7 @@ func TestEverySceneHasItsDrawingAndNoOther(t *testing.T) {
 	for _, m := range regexp.MustCompile("(?m)^  ([a-z]+): `").FindAllStringSubmatch(string(b), -1) {
 		drawn[m[1]] = true
 	}
-	want := map[string]bool{"intro": true, "result": true}
+	want := map[string]bool{"intro": true, "turn": true, "result": true}
 	for _, s := range game.Scenarios {
 		want[s.ID] = true
 		if !drawn[s.ID] {

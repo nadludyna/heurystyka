@@ -22,7 +22,7 @@ You play a travelling merchant. On the road you get riddles where the first answ
 > At every crossroads there are two roads, fast and slow. The game watches which one you take.
 
 <p align="center">
-  <img src="docs/screenshot.png" width="640" alt="The game window at one of its 16 stops: the riddle about a sword and its scabbard, with a pictogram of a sword, the question and a field for the answer; the wagon on the road at the bottom shows how far the journey has gone">
+  <img src="docs/screenshot.png" width="640" alt="The game window at one of its 16 stops: the riddle about a sword and its scabbard: a title, a pictogram of a sword, two lines of story, the facts, the question and a field for the answer; the wagon on the road at the bottom shows how far the journey has gone">
 </p>
 
 ---
