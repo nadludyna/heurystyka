@@ -45,8 +45,7 @@ Gracz jest wędrownym kupcem, który wiezie towar na jarmark. Gra trwa około
      odpowiedzią gracza, prawidłową odpowiedzią i wyjaśnieniem; potem lista
      zagadek rozwiązanych dobrze.
    - *Trzy sztuczki:* ramowanie, utopione koszty, zakotwiczenie: każda
-     sytuacja z wyborem gracza i werdyktem, wynik oryginalnego badania i
-     zasada „na przyszłość”.
+     sytuacja z wyborem gracza i werdyktem oraz wynik oryginalnego badania.
 5. **Dom.** Wynik testu i styl w jednym zdaniu, sztuczki, na które gracz się
    złapał, i cztery zasady na co dzień, po jednej na każde zjawisko.
 
@@ -83,9 +82,12 @@ Liczby i budowa zadań są jak w oryginałach; zmieniona jest tylko sceneria
 | Efekt zakotwiczenia („Liczba w pytaniu”) | 3 wyceny: dywan, koń, pierścień | czy liczba w pytaniu przesuwa wycenę | Tversky i Kahneman (1974); Jacowitz i Kahneman (1995) |
 
 W zakotwiczeniu każdy gracz dostaje każdy wariant raz, na losowym
-przedmiocie: z wysoką liczbą w pytaniu, z niską i bez liczby. U jednej osoby
-efektu nie da się zobaczyć, więc gra pokazuje go na danych wszystkich graczy
-(mediany wycen po wysokiej i niskiej liczbie).
+przedmiocie: z wysoką liczbą w pytaniu, z niską i bez liczby. Każdą wycenę
+gra porównuje z typową wyceną tego przedmiotu, czyli medianą wycen graczy,
+którzy nie usłyszeli żadnej liczby (od 5 takich wycen). Liczba „pociągnęła”
+wycenę, gdy po wysokiej liczbie gracz wycenia, względem typowej, co najmniej
+1,5 raza wyżej niż po niskiej. Dopóki wycen bez liczby jest za mało, gra
+pokazuje mediany wycen grupy po wysokiej i niskiej liczbie.
 
 ## 4. Wynik i jego interpretacja
 
@@ -109,7 +111,8 @@ tylko do opisania wyniku słowami. Dlatego obok niego są dwa punkty odniesienia
 
 **Sztuczki:** dla ramowania werdykt „słowa zmieniły twój wybór” albo nie (w
 każdej parze), dla utopionych kosztów „zostajesz przy opłaconym” albo nie (w
-każdej sytuacji), dla zakotwiczenia wyceny graczy.
+każdej sytuacji), dla zakotwiczenia „liczba w pytaniu pociągnęła twoje
+wyceny” albo nie.
 
 ## 5. Rzetelność pomiaru
 

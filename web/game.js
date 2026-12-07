@@ -380,7 +380,6 @@ function riddles(items) {
 function tricks(items) {
   const cards = [], pairs = pairsOf(items), sunk = items.filter((x) => x.kind === "sunk");
   const prices = items.filter((x) => x.kind === "anchor");
-  const rule = (t) => tag("p", "rule", `Na przyszłość: ${t.rule}`);
   if (pairs.length) cards.push({ art: pairs[0][0].id, trap: TRAPS.frame, body: [
     tag("p", "lead-in", TRAPS.frame.what),
     ...pairs.map(([g, l]) => {
@@ -393,7 +392,6 @@ function tricks(items) {
       return d;
     }),
     tag("p", "why study", "W badaniach pewną opcję przy zysku wybierało 72–84% osób, przy stracie tylko 22–31% (Tversky i Kahneman, 1981; Kahneman i Tversky, 1979)."),
-    rule(TRAPS.frame),
   ] });
   if (sunk.length) cards.push({ art: sunk[0].id, trap: TRAPS.sunk, body: [
     tag("p", "lead-in", TRAPS.sunk.what),
@@ -406,20 +404,43 @@ function tricks(items) {
       return d;
     }),
     tag("p", "why study", "Sytuacje przeniesione z badań Arkesa i Blumer (1985)."),
-    rule(TRAPS.sunk),
   ] });
-  if (prices.length) cards.push({ art: prices[0].id, trap: TRAPS.anchor, body: [
-    tag("p", "lead-in", TRAPS.anchor.what),
-    ...prices.map((y) => {
-      const d = item("", y.title);
-      d.append(line("Liczba w pytaniu", y.question || "nie było"), line("Twoja wycena", y.said));
-      return d;
-    }),
-    ...others(prices),
-    tag("p", "why study", "W badaniu Tversky’ego i Kahnemana (1974) ludzie, którzy wylosowali na kole fortuny 10, oceniali, że kraje Afryki to 25% członków ONZ, a ci, którzy wylosowali 65, że 45%."),
-    rule(TRAPS.anchor),
-  ] });
+  if (prices.length) {
+    const p = pull(prices);
+    const typical = new Map(p ? [[p.hi.id, p.hi.typical], [p.lo.id, p.lo.typical]] : []);
+    cards.push({ art: prices[0].id, trap: TRAPS.anchor, body: [
+      tag("p", "lead-in", TRAPS.anchor.what),
+      ...prices.map((y) => {
+        const d = item("", y.title);
+        d.append(line("Liczba w pytaniu", y.question ? `${y.question} monet` : "nie było"), line("Twoja wycena", y.said));
+        if (typical.has(y.id)) d.append(line("Typowa wycena", `${num(typical.get(y.id))} monet`));
+        return d;
+      }),
+      ...(p ? [
+        tag("p", "why", `Typowa wycena to środkowa wycena graczy, którzy nie usłyszeli żadnej liczby. Po wysokiej liczbie wyceniasz na ${pct(p.hi.ratio)} typowej, po niskiej na ${pct(p.lo.ratio)}.`),
+        p.pulled ? verdict(true, "Liczba w pytaniu pociągnęła twoje wyceny") : verdict(false, "Liczba w pytaniu nie pociągnęła twoich wycen"),
+      ] : others(prices)),
+      tag("p", "why study", "W badaniu Tversky’ego i Kahnemana (1974) ludzie, którzy wylosowali na kole fortuny 10, oceniali, że kraje Afryki to 25% członków ONZ, a ci, którzy wylosowali 65, że 45%."),
+    ] });
+  }
   return cards.map((c, k) => ({ art: c.art, kind: `Sztuczka ${k + 1} z ${cards.length}`, title: c.trap.name, body: c.body }));
+}
+
+const pct = (x) => `${Math.round(x * 100)}%`;
+
+// The player's two prices asked with a number, each against the price
+// players give the same thing with no number heard. Pulled: after the high
+// number the player prices clearly higher, relative to that, than after the
+// low one. Needs enough prices with no number to say what is typical.
+function pull(prices) {
+  const seen = prices.map((y) => {
+    const a = (group?.anchors || []).find((g) => g.id === y.id);
+    const typical = a?.median?.control;
+    if (!a || y.anchor == null || (a.n.control || 0) < ENOUGH || !typical) return null;
+    return { id: y.id, high: y.anchor === a.high, typical, ratio: Number(y.value) / typical };
+  }).filter(Boolean);
+  const hi = seen.find((x) => x.high), lo = seen.find((x) => !x.high);
+  return hi && lo ? { hi, lo, pulled: hi.ratio >= 1.5 * lo.ratio } : null;
 }
 
 // One player's prices show no pull, since each hears other numbers. The
@@ -483,10 +504,11 @@ function renderResult(items) {
   const stayed = sunk.filter((x) => x.value === "keep").length;
 
   $("result-title").textContent = tidy(`Wynik testu: ${s.right} z ${s.n}`);
-  const caught = [changed && TRAPS.frame.name, stayed && TRAPS.sunk.name].filter(Boolean).map((n) => `„${n}”`);
+  const anchored = prices.length ? pull(prices) : null;
+  const caught = [changed && TRAPS.frame.name, stayed && TRAPS.sunk.name, anchored?.pulled && TRAPS.anchor.name].filter(Boolean).map((n) => `„${n}”`);
   $("result-line").textContent = tidy(`${s.band.name} (${s.band.style}). ` + (caught.length
-    ? `${caught.length > 1 ? "Sztuczki, na które się łapiesz" : "Sztuczka, na którą się łapiesz"}: ${caught.join(" i ")}.`
-    : "Żadna ze sztuczek, które da się zobaczyć u jednej osoby, cię nie złapała."));
+    ? `${caught.length > 1 ? "Sztuczki, na które się łapiesz" : "Sztuczka, na którą się łapiesz"}: ${caught.length > 1 ? `${caught.slice(0, -1).join(", ")} i ${caught.at(-1)}` : caught[0]}.`
+    : "Żadna ze sztuczek cię nie złapała."));
 
   const cards = [];
   if (s.n) cards.push(trap(TRAPS.crt,
@@ -496,7 +518,8 @@ function renderResult(items) {
   if (sunk.length) cards.push(trap(TRAPS.sunk,
     stayed ? `W ${stayed} z ${sunk.length} sytuacji zostajesz przy opłaconym.` : "Ani razu nie zostajesz przy opłaconym.", stayed > 0));
   if (prices.length) cards.push(trap(TRAPS.anchor,
-    "U jednej osoby jej nie widać, pokazują ją „Wyniki graczy”."));
+    !anchored ? "Na razie za mało gier na tym komputerze, żeby to ocenić. Widać ją na stronie „Wyniki graczy”."
+      : anchored.pulled ? "Liczba w pytaniu pociągnęła twoje wyceny." : "Liczba w pytaniu nie pociągnęła twoich wycen.", anchored?.pulled));
   $("traps").replaceChildren(...cards);
 }
 
