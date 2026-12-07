@@ -21,7 +21,10 @@ type Record struct {
 // Stats counts the answers of all saved games, item by item. Answers to items
 // no longer in the game are left out.
 type Stats struct {
-	Players int          `json:"players"`
+	Players int `json:"players"`
+	// Scores counts the games with every riddle answered by how many were
+	// right: Scores[k] games scored k. Older games with fewer riddles are left out.
+	Scores  []int        `json:"scores"`
 	CRT     []CRTStat    `json:"crt"`
 	Anchors []AnchorStat `json:"anchors"`
 	Frames  []FrameStat  `json:"frames"`
@@ -64,7 +67,13 @@ type ChoiceStat struct {
 
 // Aggregate computes the statistics of all records.
 func Aggregate(records []Record) Stats {
-	st := Stats{Players: len(records)}
+	riddles := 0
+	for _, s := range Scenarios {
+		if s.Kind == KindCRT {
+			riddles++
+		}
+	}
+	st := Stats{Players: len(records), Scores: make([]int, riddles+1)}
 	type tally struct{ n, a, b int }
 	items := map[string]*tally{}
 	anchors := map[string]map[string][]float64{} // variant -> id -> estimates
@@ -74,7 +83,14 @@ func Aggregate(records []Record) Stats {
 		for _, s := range steps {
 			variant[s.ID] = s.Variant
 		}
+		answered, right := 0, 0
 		for _, it := range Review(steps, r.Answers) {
+			if it.Kind == KindCRT {
+				answered++
+				if it.Right {
+					right++
+				}
+			}
 			t := items[it.ID]
 			if t == nil {
 				t = &tally{}
@@ -104,6 +120,9 @@ func Aggregate(records []Record) Stats {
 					t.a++
 				}
 			}
+		}
+		if answered == riddles {
+			st.Scores[right]++
 		}
 	}
 

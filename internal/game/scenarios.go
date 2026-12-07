@@ -4,7 +4,7 @@ package game
 
 // Kind of a scenario. Each kind is one effect.
 const (
-	KindCRT    = "crt"    // a riddle where the first answer that comes to mind is wrong (numeric answer)
+	KindCRT    = "crt"    // a riddle where the first answer that comes to mind is wrong (a number, or one of its options)
 	KindAnchor = "anchor" // an estimate after a high, a low or no number (numeric answer)
 	KindFrame  = "frame"  // the same choice told as a gain or as a loss ("sure" / "risky")
 	KindSunk   = "sunk"   // keep paying for a lost cause ("keep") or not ("drop")
@@ -38,6 +38,8 @@ type Scenario struct {
 
 	Correct   float64 // crt
 	Intuitive float64 // crt: the typical fast wrong answer
+	Right     string  // crt with options: the value of the correct option
+	First     string  // crt with options: the value of the typical fast wrong option
 	Why       string  // crt: why the correct answer is correct; sunk: why the money paid does not count. Shown after the game
 	High      float64 // anchor
 	Low       float64 // anchor
@@ -67,8 +69,9 @@ var PairStudies = map[string]string{
 // frame gives a framing item its two options: the sure one and the risky one.
 func frame(sure, risky string) []Option { return []Option{{"sure", sure}, {"risky", risky}} }
 
-// Scenarios is the full pool. The order here is also the fallback play order,
-// with related items spread out so the player does not notice what is measured.
+// Scenarios is the full pool: ten riddles of the Cognitive Reflection Test,
+// which make the score, and ten situations that show three tricks. The order
+// here is also the fallback play order, a riddle every other stop.
 var Scenarios = []Scenario{
 	{ID: "kowal", Kind: KindCRT, Title: "Ostra cena", Unit: "monet",
 		Text:    "Pod murem miasta płatnerz sprzedaje broń.\n„Miecz i pochwa kosztują razem 110 monet”, mówi. „Miecz jest o 100 monet droższy od pochwy”.",
@@ -81,37 +84,55 @@ var Scenarios = []Scenario{
 		Ask:        "Na ile monet go wyceniasz?",
 		AnchorText: "Na targu handlarz rozwija przed tobą dywan.\n„Jest wart więcej czy mniej niż %s monet?”, pyta. Cen w tych stronach nie znasz.",
 		High:       900, Low: 60},
+	{ID: "beczka", Kind: KindCRT, Title: "Beczka wody", Unit: "dni",
+		Text:    "Na postoju dzielisz beczkę wody z innym woźnicą.\nTwój koń wypija całą beczkę w 6 dni, a jego koń w 12 dni.",
+		Ask:     "W ile dni oba konie razem wypiją jedną beczkę?",
+		Correct: 4, Intuitive: 9,
+		Why:   "Twój koń wypija dziennie 1/6 beczki, drugi 1/12, razem 3/12, czyli 1/4 beczki. Starczy jej na 4 dni. 9 to średnia z 6 i 12, a dwa konie piją szybciej niż jeden.",
+		Study: "W oryginale: John i Mary piją beczkę wody (Toplak, West i Stanovich, 2014)."},
 	{ID: "zaraza", Kind: KindFrame, Title: "Mór", Pair: "disease", Frame: "gain",
 		Text:    "We wsi przy drodze szaleje zaraza, a miejscowy medyk prosi cię o radę.\nChoroba zagraża 600 mieszkańcom. Medyk zna dwa sposoby leczenia.",
 		Ask:     "Który mu radzisz?",
 		Options: frame("Na pewno ocaleje 200 osób", "1/3 szans, że ocaleją wszyscy, i 2/3, że nikt")},
-	{ID: "karawany", Kind: KindSunk, Title: "Rozstaje",
-		Text:    "Dojeżdżasz do rozstajów.\nNa jutro masz opłacone stragany na dwóch targach, a zdążysz tylko na jeden. W Złotogrodzie stragan kosztował 100 monet, w Srebrnej Przystani 50, ale tam handel idzie lepiej. Pieniędzy nikt nie zwróci.",
-		Ask:     "Na który targ jedziesz?",
-		Options: []Option{{"keep", "Do Złotogrodu (stragan za 100 monet)"}, {"drop", "Do Srebrnej Przystani (lepszy handel)"}},
-		Why:     "150 monet przepadło, dokądkolwiek pojedziesz. Liczy się już tylko to, gdzie handel idzie lepiej.",
-		Study:   "Pierwowzór: dwa opłacone wyjazdy na narty (Arkes i Blumer, 1985)."},
 	{ID: "podkowy", Kind: KindCRT, Title: "Sto młotów", Unit: "minut",
 		Text:    "Zatrzymujesz się w kuźni, żeby podkuć konia.\n„U mnie 5 kowali robi 5 podków w 5 minut”, chwali się majster.",
 		Ask:     "Ile minut potrzebuje 100 kowali na 100 podków?",
 		Correct: 5, Intuitive: 100,
 		Why:   "Jeden kowal robi jedną podkowę w 5 minut. Stu kowali zrobi sto podków w tym samym czasie.",
 		Study: "W oryginale: 5 maszyn, 5 części, 5 minut (Frederick, 2005)."},
+	{ID: "karawany", Kind: KindSunk, Title: "Rozstaje",
+		Text:    "Dojeżdżasz do rozstajów.\nNa jutro masz opłacone stragany na dwóch targach, a zdążysz tylko na jeden. W Złotogrodzie stragan kosztował 100 monet, w Srebrnej Przystani 50, ale tam handel idzie lepiej. Pieniędzy nikt nie zwróci.",
+		Ask:     "Na który targ jedziesz?",
+		Options: []Option{{"keep", "Do Złotogrodu (stragan za 100 monet)"}, {"drop", "Do Srebrnej Przystani (lepszy handel)"}},
+		Why:     "150 monet przepadło, dokądkolwiek pojedziesz. Liczy się już tylko to, gdzie handel idzie lepiej.",
+		Study:   "Pierwowzór: dwa opłacone wyjazdy na narty (Arkes i Blumer, 1985)."},
+	{ID: "kolejka", Kind: KindCRT, Title: "Kolejka do bramy", Unit: "osób",
+		Text:    "Przed bramą miasta stoi długa kolejka i ustawiasz się w niej.\nPo chwili widzisz, że jesteś 15. licząc od początku i 15. licząc od końca.",
+		Ask:     "Ile osób stoi w kolejce?",
+		Correct: 29, Intuitive: 30,
+		Why:   "Przed tobą stoi 14 osób, za tobą 14, a ty w środku: 14 + 14 + 1 = 29. W rachunku 15 + 15 liczysz siebie dwa razy.",
+		Study: "W oryginale: uczeń z 15. oceną od góry i 15. od dołu (Toplak, West i Stanovich, 2014)."},
 	{ID: "kon", Kind: KindAnchor, Title: "Koń jak malowany", Unit: "monet",
 		Text:       "Przy trakcie stajenny wyprowadza konia na sprzedaż.\nStajenny czeka, co powiesz. Cen w tych stronach nie znasz.",
 		Ask:        "Na ile monet go wyceniasz?",
 		AnchorText: "Przy trakcie stajenny wyprowadza konia na sprzedaż.\n„Jest wart więcej czy mniej niż %s monet?”, pyta. Cen w tych stronach nie znasz.",
 		High:       1200, Low: 40},
-	{ID: "dar", Kind: KindFrame, Title: "Hojny cech", Pair: "money", Frame: "gain",
-		Text:    "W mieście wita cię cech kupiecki.\nNa powitanie dostajesz 1000 monet. Do tego możesz wybrać jeden z dwóch dodatków.",
-		Ask:     "Który bierzesz?",
-		Options: frame("Na pewno dostajesz jeszcze 500 monet", "50% szans, że dostaniesz jeszcze 1000, i 50%, że nic")},
 	{ID: "wyscig", Kind: KindCRT, Title: "Tuż przed metą", Unit: "miejsce",
 		Text:    "W miasteczku po drodze trwa wyścig konny i stajesz do niego razem z innymi.\nTuż przed metą wyprzedzasz jeźdźca, który jest drugi.",
 		Ask:     "Które miejsce teraz zajmujesz?",
 		Correct: 2, Intuitive: 1,
 		Why:   "Zajmujesz miejsce tego, kogo wyprzedzasz, czyli drugie. Pierwszy dalej jedzie przed tobą.",
 		Study: "Zagadka z testu Thomsona i Oppenheimera (2016)."},
+	{ID: "dar", Kind: KindFrame, Title: "Hojny cech", Pair: "money", Frame: "gain",
+		Text:    "W mieście wita cię cech kupiecki.\nNa powitanie dostajesz 1000 monet. Do tego możesz wybrać jeden z dwóch dodatków.",
+		Ask:     "Który bierzesz?",
+		Options: frame("Na pewno dostajesz jeszcze 500 monet", "50% szans, że dostaniesz jeszcze 1000, i 50%, że nic")},
+	{ID: "swinia", Kind: KindCRT, Title: "Świnia na sprzedaż", Unit: "monet",
+		Text:    "Na wiejskim targu handlujesz świnią.\nKupujesz ją za 60 monet i sprzedajesz za 70. Potem odkupujesz ją za 80 i sprzedajesz za 90.",
+		Ask:     "Ile monet w sumie zarabiasz?",
+		Correct: 20, Intuitive: 10,
+		Why:   "To dwa osobne interesy: 70 − 60 = 10 i 90 − 80 = 10. Razem 20 monet. Odkupienie za 80 to nowy zakup, a nie strata.",
+		Study: "W oryginale: mężczyzna kupuje i sprzedaje świnię za dolary (Toplak, West i Stanovich, 2014)."},
 	{ID: "statek", Kind: KindSunk, Title: "Kadłub w porcie",
 		Text:    "W porcie szkutnik buduje dla ciebie statek na sprzedaż.\nPoszło już 900 monet, do końca brakuje 100. Tymczasem konkurencja wystawiła statek szybszy i tańszy od twojego.",
 		Ask:     "Dokładasz ostatnie 100 monet, żeby skończyć swój?",
@@ -124,10 +145,6 @@ var Scenarios = []Scenario{
 		Correct: 47, Intuitive: 24,
 		Why:   "Rzęsy co dzień jest dwa razy więcej, więc dzień przed końcem pokrywała połowę stawu. To dzień 47.",
 		Study: "W oryginale: lilie wodne na jeziorze (Frederick, 2005)."},
-	{ID: "glod", Kind: KindFrame, Title: "Przełęcz Głodu", Pair: "disease", Frame: "loss",
-		Text:    "Na przełęczy doganiasz pielgrzymów bez jedzenia, a ich przewodnik pyta cię o zdanie.\nGłód grozi 600 pielgrzymom. Przewodnik ma dwa plany.",
-		Ask:     "Który plan mu radzisz?",
-		Options: frame("Na pewno umrze 400 osób", "1/3 szans, że nikt nie umrze, i 2/3, że umrą wszyscy")},
 	{ID: "pierscien", Kind: KindAnchor, Title: "Czerwone oczko", Unit: "monet",
 		Text:       "W warsztacie przy rynku złotnik pokazuje ci pierścień z rubinem.\nZłotnik czeka, co powiesz. Cen w tych stronach nie znasz.",
 		Ask:        "Na ile monet go wyceniasz?",
@@ -139,6 +156,17 @@ var Scenarios = []Scenario{
 		Correct: 8, Intuitive: 7,
 		Why:   "„Wszystkie oprócz 8 padły” znaczy, że 8 żyje. Odejmowanie 15 − 8 odpowiada na inne pytanie: ile padło.",
 		Study: "Zagadka z testu Thomsona i Oppenheimera (2016)."},
+	{ID: "glod", Kind: KindFrame, Title: "Przełęcz Głodu", Pair: "disease", Frame: "loss",
+		Text:    "Na przełęczy doganiasz pielgrzymów bez jedzenia, a ich przewodnik pyta cię o zdanie.\nGłód grozi 600 pielgrzymom. Przewodnik ma dwa plany.",
+		Ask:     "Który plan mu radzisz?",
+		Options: frame("Na pewno umrze 400 osób", "1/3 szans, że nikt nie umrze, i 2/3, że umrą wszyscy")},
+	{ID: "zboze", Kind: KindCRT, Title: "Zapas zboża",
+		Text:    "W spichlerzu robisz zapas zboża na cały rok.\nNa początku roku kupujesz zboże za 8000 monet. Pół roku później jest warte o 50% mniej. Przez następne trzy miesiące jego cena rośnie o 75%.",
+		Ask:     "Jak teraz wychodzisz na tym zbożu?",
+		Options: []Option{{"even", "Wychodzę na zero"}, {"ahead", "Jestem na plusie"}, {"behind", "Jestem na minusie"}},
+		Right:   "behind", First: "ahead",
+		Why:   "Po spadku o 50% zboże jest warte 4000. Wzrost o 75% liczy się od 4000, a nie od 8000: to 3000 więcej, razem 7000. Tracisz 1000 monet.",
+		Study: "W oryginale: 8000 dolarów w akcjach w 2008 roku (Toplak, West i Stanovich, 2014)."},
 	{ID: "teatr", Kind: KindSunk, Title: "Długi wieczór",
 		Text:    "Wieczorem na rynku gra wędrowna trupa, a ty siedzisz w pierwszym rzędzie.\nBilet kosztował 30 monet, ale po godzinie wiesz już, że jest nudno. W karczmie obok siedzą twoi przyjaciele.",
 		Ask:     "Co robisz?",

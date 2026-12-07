@@ -5,7 +5,7 @@
 <h1 align="center">HEURYSTYKA</h1>
 
 <p align="center">
-  <b>A road game about a travelling merchant that measures your cognitive biases.</b><br><br>
+  <b>A ten-minute road game that tests whether you check your first thought.</b><br><br>
   <a href="https://github.com/nadludyna/heurystyka/releases/latest"><b>Download and play →</b></a>
 </p>
 
@@ -16,15 +16,17 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-101510?style=flat-square" alt="License: MIT"></a>
 </p>
 
-**What's a heuristic?** A mental shortcut: the answer that comes by itself, without counting or weighing. A queue outside one bakery and none outside the other, and you assume the bread is better where the queue is. Shortcuts save time and are usually good enough, but in some situations they mislead almost everyone, always the same way. Daniel Kahneman and Amos Tversky spent their careers mapping those situations; this game is built from their experiments.
+**What it measures.** Whether you stop your first, intuitive answer and check it, or go with what comes to mind at once. Psychology calls this *cognitive reflection*, and the game measures it with 10 riddles from the Cognitive Reflection Test (Frederick 2005; Thomson and Oppenheimer 2016; Toplak, West and Stanovich 2014): in each, the first answer sounds right and is wrong. You get a score from 0 to 10, your thinking style, and how you compare with the original study and with other players. On the side it shows three classic decision traps: framing, sunk cost and anchoring.
 
-**What happens in the game.** You play a travelling merchant driving goods to a fair. The game first explains what a heuristic is and what is ahead, then gives you 16 stops: riddles where the first answer that comes to mind is wrong, the same choice told once as a gain and once as a loss, things already paid for, and prices to guess after hearing a number. At the fair you learn that every stop was a trap for a shortcut. Riding back the same road, you see stop by stop where a trap worked on you and why, and at home you get four rules to take into everyday life, one per trap. Made as a university course project (*Projekt w wybranym zakresie kształcenia*).
+**What's a heuristic?** A mental shortcut: the answer that comes by itself, without counting or weighing. Shortcuts save time and are usually good enough, but in some situations they mislead almost everyone, always the same way. Daniel Kahneman and Amos Tversky spent their careers mapping those situations; the game is built from their experiments and the ones that followed.
+
+**How it plays.** You are a travelling merchant driving goods to a fair, about ten minutes: 20 stops on the road, each a short situation and one question. At the fair the game tells you it was a test, then shows your score, every riddle with its solution, the three traps with your choices, and at home four rules to take into everyday life. Made as a university course project (*Projekt w wybranym zakresie kształcenia*).
 
 > *Na rozstaju zawsze są dwie drogi: szybko i wolno. Gra patrzy, którą wybierasz.*<br>
 > At every crossroads there are two roads, fast and slow. The game watches which one you take.
 
 <p align="center">
-  <img src="docs/screenshot.png" width="760" alt="The game window, with the shortcut logo in the header, at the third of its 16 stops: a pond overgrown with duckweed. A title, a pictogram of water, one line saying where you are, what the fisherman says, the question and a field for the answer; the wagon on the road at the bottom shows how far the journey has gone">
+  <img src="docs/screenshot.png" width="760" alt="The game window, with the shortcut logo in the header, at one of its 20 stops: a pond overgrown with duckweed. A title, a pictogram of water, one line saying where you are, what the fisherman says, the question and a field for the answer; the wagon on the road at the bottom shows how far the journey has gone">
 </p>
 
 ---
@@ -33,21 +35,20 @@
 
 1. Download the archive for your system from [Releases](https://github.com/nadludyna/heurystyka/releases/latest) and unpack it.
 2. Run `heurystyka.exe` on Windows or `heurystyka` on Linux. The game opens in a window of its own.
-3. Read the three short screens on what the game is about (or skip them), then go through 16 stops on the road, about ten minutes. At the fair you learn what the stops were, the way back shows each trap, and home gives four rules; the **Wyniki graczy** button shows everyone's results.
+3. Read the three short screens on what the game is about (or skip them), then go through 20 stops on the road, about ten minutes. At the fair you get your result; the **Wyniki graczy** button shows everyone's results.
 
 ---
 
 ### // What it does
 
-- **An introduction first.** Three short screens say what a heuristic is, what you do at a stop and what you get at the end; the **?** button in the header brings them back at any moment, mid-game too. The traps themselves are named only after the last answer, so knowing them can't change the answers.
-- **Four traps, 16 stops.** Six riddles where the first answer that comes to mind is wrong (Frederick 2005; Thomson and Oppenheimer 2016), two choices told once as gains and once as losses (Tversky and Kahneman 1981; Kahneman and Tversky 1979), three chances to throw good money after bad (Arkes and Blumer 1985) and three prices asked with a high number, a low one or none (Tversky and Kahneman 1974).
-- **Plain stops.** Each stop is one sentence of where you are, the facts and the question. The order of the stops and the numbers in the price questions are drawn for each player.
-- **Nothing gives the answer away.** The answer key stays on the server until the end, every answer makes the same click, and the drawing at each stop is one pictogram of the thing it is about.
-- **The way back.** At the fair you learn that every stop was a trap; riding home, each stop shows whether its trap worked on you and why, next to the original experiment.
-- **Four rules to take home.** Home counts the traps that worked out of 11 and gives each trap a check question that catches it, with where it waits in everyday life (discounts, "90% fat-free", a boring film, a crossed-out price).
-- **A count, not a rating.** One game is too few questions to rate anyone: no norm, no percentile. The pull of the number in a price question shows only across many players, so it is on the **Wyniki graczy** page and on its card on the way back.
+- **A test with a score.** 10 riddles from the Cognitive Reflection Test, retold in the merchant's world with the original numbers. Score 0–10 on a scale split into three styles: intuitive (0–3), mixed (4–6), reflective (7–10), plus how many times the typical wrong answer won.
+- **Something to compare with.** Three of the riddles are Frederick's original test, shown against his mean of 1.24 out of 3 (3,428 people). After 10 complete games on a computer, the result also says what share of its players scored lower.
+- **Three traps on the side.** Two choices told once as a gain and once as a loss (Tversky and Kahneman 1981; Kahneman and Tversky 1979), three chances to throw good money after bad (Arkes and Blumer 1985) and three prices asked with a high number, a low one or none (Tversky and Kahneman 1974). They are shown with a verdict and the original study, but not scored: two or three questions are too few to judge one person.
+- **A clear ending.** The score with what it means in research (Toplak, West and Stanovich 2011; Pennycook and Rand 2019), every riddle with the right answer and why, the traps, and four rules for everyday life.
+- **Nothing gives the answer away.** The answer key stays on the server until the end, the order of the stops and the numbers in the price questions are drawn for each player, every answer makes the same click, and no results show during the road.
+- **Wyniki graczy.** The distribution of scores, each riddle, the frame pairs, sunk cost and the median prices after a high and a low number, for every game on the computer.
 
-Formulas, sources and limitations are in [docs/metodologia.md](docs/metodologia.md) (in Polish).
+The full description, with the tasks, scoring, limitations and bibliography, is in [docs/sprawozdanie.md](docs/sprawozdanie.md) (in Polish).
 
 ---
 
@@ -76,9 +77,9 @@ It opens the game window, with the data in `heurystyka-data` in the current fold
 | | |
 |---|---|
 | `cmd/heurystyka/` | the program: the window (`window_windows.go`, `window_other.go`), the API (`/api/run`, `/api/results`, `/api/stats`, `/api/info`), saving results |
-| `internal/game/` | the 16 situations, drawing a run, going through the answers and the statistics |
+| `internal/game/` | the 20 stops, drawing a run, scoring the answers and the statistics |
 | `web/` | the game, sound, the window frame (`frame.js`) and the statistics page |
-| `docs/` | methodology, defence notes (both in Polish), screenshot and cover |
+| `docs/` | the project report (in Polish), screenshot and cover |
 | `winres/` | the Windows icon and version info, compiled into the `.syso` file |
 | `scripts/release.sh` | builds the archives for Windows and Linux (x64) |
 
@@ -88,11 +89,11 @@ A new release: write `.github/release-notes/vX.Y.Z.md`, then Actions → Release
 
 ### // How it was made
 
-Built for the course *Projekt w wybranym zakresie kształcenia* at university, with Claude as the coding agent. The tasks are adaptations of published experiments; the Polish versions are mine and not validated, which the methodology says too.
+Built for the course *Projekt w wybranym zakresie kształcenia* at university, with Claude as the coding agent. The tasks are adaptations of published experiments; the Polish versions are mine and not validated, which the report says too.
 
 - One dependency: [Wails](https://wails.io) for the window on Windows. Everything else is Go's standard library and plain HTML, CSS and JavaScript.
 - Sound is synthesized with the Web Audio API, and the font is [Onest](https://github.com/googlefonts/onest) (SIL OFL), bundled in `web/fonts`.
-- Research the game is built on: the bibliography in [docs/metodologia.md](docs/metodologia.md#bibliografia).
+- Research the game is built on: the bibliography in [docs/sprawozdanie.md](docs/sprawozdanie.md#bibliografia).
 
 ---
 

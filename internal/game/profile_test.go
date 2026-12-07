@@ -23,6 +23,7 @@ var fixed = StepsFor(map[string]string{"dywan": VariantHigh, "kon": VariantLow, 
 func TestReflectivePlayer(t *testing.T) {
 	p := Compute(fixed, []Answer{
 		{"kowal", "5"}, {"podkowy", "5"}, {"mech", "47"}, {"wyscig", "2"}, {"owce", "8"}, {"dol", "0"},
+		{"beczka", "4"}, {"kolejka", "29"}, {"swinia", "20"}, {"zboze", "behind"},
 		{"dywan", "300"}, {"kon", "300"}, {"pierscien", "250"},
 		{"zaraza", "sure"}, {"glod", "sure"}, {"dar", "sure"}, {"podatek", "sure"},
 		{"karawany", "drop"}, {"statek", "drop"}, {"teatr", "drop"},
@@ -50,6 +51,19 @@ func TestIntuitivePlayer(t *testing.T) {
 	is(t, "sunkCost", p.SunkCost, 2.0/3)
 	if p.Answered != 11 {
 		t.Errorf("answered = %d, want 11", p.Answered)
+	}
+}
+
+func TestARiddleWithOptionsIsScoredByItsOption(t *testing.T) {
+	cases := map[string][2]bool{"behind": {true, false}, "ahead": {false, true}, "even": {false, false}}
+	for v, want := range cases {
+		items := Review(fixed, []Answer{{"zboze", v}})
+		if len(items) != 1 || items[0].Right != want[0] || items[0].First != want[1] || items[0].Answer != "Jestem na minusie" || items[0].Said == "" {
+			t.Errorf("%s: %+v", v, items)
+		}
+	}
+	if items := Review(fixed, []Answer{{"zboze", "7000"}}); len(items) != 0 {
+		t.Errorf("a number for a riddle with options was taken: %+v", items)
 	}
 }
 

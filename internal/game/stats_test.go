@@ -40,7 +40,19 @@ func TestAggregate(t *testing.T) {
 
 func TestAggregateEmpty(t *testing.T) {
 	st := Aggregate(nil)
-	if st.Players != 0 || len(st.CRT) != 6 || len(st.Frames) != 2 || len(st.Anchors) != 3 || len(st.Sunk) != 3 {
+	if st.Players != 0 || len(st.CRT) != 10 || len(st.Frames) != 2 || len(st.Anchors) != 3 || len(st.Sunk) != 3 || len(st.Scores) != 11 {
 		t.Errorf("empty stats = %+v", st)
+	}
+}
+
+func TestScoresCountOnlyGamesWithEveryRiddle(t *testing.T) {
+	all := []Answer{{"kowal", "5"}, {"beczka", "9"}, {"podkowy", "5"}, {"kolejka", "29"}, {"wyscig", "1"},
+		{"swinia", "20"}, {"mech", "47"}, {"owce", "8"}, {"zboze", "ahead"}, {"dol", "0"}}
+	st := Aggregate([]Record{
+		{Variants: map[string]string{}, Answers: all},
+		{Variants: map[string]string{}, Answers: all[:6]},
+	})
+	if st.Scores[7] != 1 || st.Players != 2 {
+		t.Errorf("scores = %v", st.Scores)
 	}
 }

@@ -17,6 +17,7 @@ var units = map[string]forms{
 	"minut":  {"minuta", "minuty", "minut", "minuty"},
 	"dni":    {"dzień", "dni", "dni", "dnia"},
 	"owiec":  {"owca", "owce", "owiec", "owcy"},
+	"osób":   {"osoba", "osoby", "osób", "osoby"},
 	"łokci³": {"łokieć sześcienny", "łokcie sześcienne", "łokci sześciennych", "łokcia sześciennego"},
 }
 

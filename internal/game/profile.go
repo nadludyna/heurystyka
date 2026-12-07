@@ -2,6 +2,7 @@ package game
 
 import (
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -60,6 +61,9 @@ type Item struct {
 // usable checks that a value fits its step's kind and returns it trimmed.
 func usable(st Step, v string) (string, bool) {
 	v = strings.TrimSpace(v)
+	if st.Scenario.Kind == KindCRT && len(st.Scenario.Options) > 0 {
+		return v, slices.ContainsFunc(st.Scenario.Options, func(o Option) bool { return o.Value == v })
+	}
 	switch st.Scenario.Kind {
 	case KindCRT, KindAnchor:
 		_, ok := ParseNumber(v)
@@ -100,9 +104,18 @@ func Review(steps []Step, answers []Answer) []Item {
 		}
 		switch s.Kind {
 		case KindCRT:
+			it.Why, it.Study = s.Why, s.Study
+			if len(s.Options) > 0 {
+				it.Right, it.First, it.Said = v == s.Right, v == s.First, it.Label
+				for _, o := range s.Options {
+					if o.Value == s.Right {
+						it.Answer = o.Label
+					}
+				}
+				break
+			}
 			n, _ := ParseNumber(v)
-			it.Correct, it.Intuitive, it.Right, it.Why = ptr(s.Correct), ptr(s.Intuitive), n == s.Correct, s.Why
-			it.Study = s.Study
+			it.Correct, it.Intuitive, it.Right = ptr(s.Correct), ptr(s.Intuitive), n == s.Correct
 			it.Said, it.Answer, it.First = Amount(n, s.Unit), Amount(s.Correct, s.Unit), n == s.Intuitive
 		case KindSunk:
 			it.Why, it.Study = s.Why, s.Study
