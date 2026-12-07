@@ -190,6 +190,12 @@ async function finish() {
     return fail("Nie udało się zapisać wyniku. Odpowiedzi są zachowane, spróbuj jeszcze raz.", finish);
   }
   keep(out.review);
+  try {
+    const res = await fetch("api/stats");
+    group = res.ok ? await res.json() : null;
+  } catch {
+    group = null;
+  }
   ended(out.review);
 }
 
@@ -240,6 +246,23 @@ const said = (label, value) => {
   return p;
 };
 const verdict = (caught, text) => tag("p", caught ? "verdict caught" : "verdict", text);
+
+// The four traps in the words the player meets them in on the way back and at
+// home: what each is called, the question that catches it and where else it waits.
+const TRAPS = {
+  crt: { name: "Pierwsza myśl", effect: "refleksja poznawcza",
+    rule: "Zanim odpowiesz, wstaw odpowiedź z powrotem do zadania i sprawdź, czy się zgadza.",
+    life: "Czeka przy rabatach, ratach i procentach." },
+  frame: { name: "Te same liczby, inne słowa", effect: "efekt ramowania",
+    rule: "Powiedz to samo odwrotnie: zysk jako stratę, stratę jako zysk. Jeśli wybór się zmienia, decydowały słowa.",
+    life: "„90% bez tłuszczu” to to samo, co „10% tłuszczu”." },
+  sunk: { name: "Już zapłacone", effect: "efekt utopionych kosztów",
+    rule: "Pytaj, co jeszcze zyskasz, a nie ile już wydałeś.",
+    life: "Czeka przy nudnym filmie, nietrafionym kursie, naprawie starego auta." },
+  anchor: { name: "Liczba w pytaniu", effect: "efekt zakotwiczenia",
+    rule: "Oceń sam, zanim usłyszysz cudzą liczbę. Usłyszana liczba to zdanie sprzedawcy, nie fakt.",
+    life: "Czeka przy cenie wyjściowej w negocjacjach i przekreślonej cenie na promocji." },
+};
 const WORKED = "Pułapka zadziałała", MISSED = "Pułapka nie zadziałała";
 
 const pairsOf = (items) => Object.values(Object.groupBy(items.filter((x) => x.kind === "frame"), (x) => x.pair))
@@ -257,8 +280,8 @@ function wayBack(items) {
     if (seen.has(key)) continue;
     seen.add(key);
     if (x.kind === "crt") {
-      cards.push({ at: x.at, art: x.id, kind: "Zagadka", title: x.title, body: [
-        tag("p", "quote", `${told(x.text)[1]} ${x.ask}`),
+      cards.push({ at: x.at, art: x.id, kind: TRAPS.crt.name, title: x.title, body: [
+        tag("p", "quote", `${told(x.text).join(" ")} ${x.ask}`),
         said("Twoja odpowiedź: ", x.said),
         x.right ? verdict(false, MISSED) : x.first ? verdict(true, `${WORKED}: to pierwsza myśl`) : verdict(false, "Pomyłka, ale nie ta z pułapki"),
         tag("p", "why", (x.right ? "" : `Dobra odpowiedź: ${x.answer}. `) + x.why),
@@ -266,8 +289,8 @@ function wayBack(items) {
       ] });
     } else if (x.kind === "sunk") {
       const stays = x.value === "keep";
-      cards.push({ at: x.at, art: x.id, kind: "Już zapłacone", title: x.title, body: [
-        tag("p", "quote", `${told(x.text)[1]} ${x.ask}`),
+      cards.push({ at: x.at, art: x.id, kind: TRAPS.sunk.name, title: x.title, body: [
+        tag("p", "quote", `${told(x.text).join(" ")} ${x.ask}`),
         said("Twój wybór: ", x.label),
         verdict(stays, stays ? `${WORKED}: trzymasz się opłaconego` : MISSED),
         tag("p", "why", x.why),
@@ -277,22 +300,41 @@ function wayBack(items) {
       const pair = pairs.find((p) => p[0].pair === x.pair);
       if (!pair) continue;
       const changed = pair[0].value !== pair[1].value;
-      cards.push({ at: x.at, art: x.id, kind: "Ten sam wybór, inne słowa", title: x.group, body: [
+      cards.push({ at: x.at, art: x.id, kind: TRAPS.frame.name, title: x.group, body: [
         ...pair.map((y) => said(`${y.title}: `, y.label)),
         verdict(changed, changed ? `${WORKED}: decyzja idzie za słowami` : `${MISSED}: wybierasz tak samo`),
         tag("p", "why", x.why),
         tag("p", "why study", x.study),
       ] });
     } else {
-      cards.push({ at: x.at, art: x.id, kind: "Wyceny", title: "Dywan, koń i pierścień", body: [
+      cards.push({ at: x.at, art: x.id, kind: TRAPS.anchor.name, title: "Dywan, koń i pierścień", body: [
         ...[...prices].sort((a, b) => a.at - b.at).map((y) => said(
           y.question ? `${y.title}, w pytaniu ${y.question}: ` : `${y.title}, pytanie bez liczby: `, y.said)),
         tag("p", "why", "Liczba rzucona w pytaniu ciągnie wycenę za sobą: po wysokiej ludzie wyceniają wyżej, po niskiej niżej. Kto nie zna cen, trzyma się jej tym mocniej."),
-        tag("p", "why study", "Każdy gracz słyszy inne liczby, więc u jednej osoby tej pułapki nie widać. Pokażą ją dopiero „Wyniki graczy”."),
+        ...others(prices),
+        tag("p", "why study", "W badaniu Tversky’ego i Kahnemana (1974) ludzie, którzy przed pytaniem wylosowali na kole fortuny 10, oceniali, że kraje Afryki to 25% członków ONZ, a ci, którzy wylosowali 65, że 45%."),
       ] });
     }
   }
   return cards;
+}
+
+// Each player hears other numbers, so one player's prices show no pull. The
+// players before show it: what they priced each thing at after the high number
+// and after the low one, once there are enough of them.
+let group = null;
+const num = (n) => {
+  const t = String(Math.round(n));
+  return t.length > 4 ? t.replace(/\B(?=(\d{3})+$)/g, String.fromCharCode(160)) : t;
+};
+const ENOUGH = 5;
+function others(prices) {
+  const rows = (group?.anchors || []).filter((a) => a.n.high >= ENOUGH && a.n.low >= ENOUGH)
+    .filter((a) => prices.some((y) => y.id === a.id));
+  if (!rows.length) return [tag("p", "why", "U jednej osoby tego nie widać, bo każdy gracz słyszy inne liczby. Widać to u wielu graczy naraz.")];
+  return [tag("p", "why", "Tak wyceniali gracze na tym komputerze (środkowa wycena):"),
+    ...rows.map((a) => said(`${a.title}: `,
+      `po ${num(a.high)} na ${num(a.median.high)}, po ${num(a.low)} na ${num(a.median.low)} monet`))];
 }
 
 function reveal() {
@@ -309,15 +351,15 @@ function reveal() {
   $("onward").focus({ preventScroll: true });
 }
 
-// ---- home: how many traps worked and the four traps by name ----
+// ---- home: how many traps worked and a rule for each of the four ----
 
-// One of the four traps, as the result names it: what it is and what the
-// player's answers show. A trap the player fell into at least once is marked.
-function trap(name, effect, what, you, caught) {
+// One of the four traps at home: its name, how this game went with it, and
+// the rule to take on the next road. A trap that worked at least once is marked.
+function trap(t, you, caught) {
   const d = tag("div", caught ? "trap caught" : "trap");
   const head = tag("div", "head");
-  head.append(tag("span", "name", name), tag("span", "effect", effect));
-  d.append(head, tag("p", "what", what), tag("p", "you", you));
+  head.append(tag("span", "name", t.name), tag("span", "effect", t.effect));
+  d.append(head, tag("p", "you", you), tag("p", "rule", t.rule), tag("p", "life", t.life));
   return d;
 }
 
@@ -334,22 +376,17 @@ function renderResult(items) {
     ? `Droga wyprowadziła cię w pole ${caught} ${plural(caught, "raz", "razy", "razy")} na ${traps}`
     : "Droga ani razu nie wyprowadziła cię w pole");
 
-
   const cards = [];
-  if (crt.length) cards.push(trap("Zagadki", "refleksja poznawcza",
-    "Pierwsza odpowiedź brzmi dobrze, a jest błędna.",
-    `Dobrze ${right} z ${crt.length}. ` + (first
+  if (crt.length) cards.push(trap(TRAPS.crt,
+    `Zagadki: dobrze ${right} z ${crt.length}. ` + (first
       ? `Pierwsza myśl wygrała ${first} ${plural(first, "raz", "razy", "razy")}.`
-      : "Pierwsza myśl nie wygrała ani razu."), first > 0));
-  if (pairs.length) cards.push(trap("Ten sam wybór, inne słowa", "efekt ramowania",
-    "Te same liczby, raz podane jako zysk, raz jako strata.",
-    changed ? `W ${changed} z ${pairs.length} par wybierasz inaczej.` : "W każdej parze wybierasz tak samo.", changed > 0));
-  if (sunk.length) cards.push(trap("Już zapłacone", "efekt utopionych kosztów",
-    "Wydane monety nie wrócą, a i tak wpływają na decyzję.",
+      : "Pierwsza myśl ani razu nie wygrała."), first > 0));
+  if (pairs.length) cards.push(trap(TRAPS.frame,
+    changed ? `W ${changed} z ${pairs.length} par słowa zmieniły twój wybór.` : "W każdej parze wybierasz tak samo, słowa nie zmieniły wyboru.", changed > 0));
+  if (sunk.length) cards.push(trap(TRAPS.sunk,
     stayed ? `W ${stayed} z ${sunk.length} sytuacji zostajesz przy opłaconym.` : "Ani razu nie zostajesz przy opłaconym.", stayed > 0));
-  if (prices.length) cards.push(trap("Wyceny", "efekt zakotwiczenia",
-    "Liczba rzucona w pytaniu ciągnie wycenę za sobą.",
-    "Poza rachunkiem: u jednej osoby jej nie widać. Pokażą ją „Wyniki graczy”."));
+  if (prices.length) cards.push(trap(TRAPS.anchor,
+    "Poza rachunkiem: u jednej osoby jej nie widać, pokazują ją „Wyniki graczy”."));
   $("traps").replaceChildren(...cards);
 }
 
