@@ -310,7 +310,7 @@ button { font: inherit; color: inherit; }
 #scene .text .facts { margin-top: 12px; }
 #scene .ask { margin-top: 22px; }
 .art path, .art circle, .art ellipse {
-  fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+  fill: none; stroke: var(--ink); stroke-width: calc(2.2 * var(--sw, 1)); stroke-linecap: round; stroke-linejoin: round;
 }
 .art text { fill: var(--ink); stroke: none; font: 600 10px Onest, system-ui, sans-serif; }
 .art text.big { font-size: 13px; font-weight: 700; }
@@ -320,17 +320,17 @@ button { font: inherit; color: inherit; }
 .art .f, .art .f * { fill: var(--acc); stroke: var(--acc); }
 .art .o { fill-opacity: .3; }
 .art .h, .art .h * { fill: var(--card); }
-.art .t { stroke-width: 1.4; }
+.art .t { stroke-width: calc(1.4 * var(--sw, 1)); }
 .art .k { fill: var(--ink); }
 .art .g { fill: var(--ink); stroke: none; }
 .art .c { fill: color-mix(in srgb, var(--acc) 18%, var(--card)); }
 .art .d { stroke-dasharray: 4 5; }
-.art .rig path, .art .rig circle { stroke-width: calc(2.2px / var(--s, 1)); }
-.art .rig .thin { stroke-width: calc(1.4px / var(--s, 1)); }
-.art .rig .rein { stroke-width: calc(1.2px / var(--s, 1)); }
-.art .rig .mane { stroke-width: calc(3px / var(--s, 1)); }
-.art .rig .hat, .art .rig .wheel .spokes { stroke-width: calc(1.6px / var(--s, 1)); }
-.art .w { stroke-width: 5; }
+.art .rig path, .art .rig circle { stroke-width: calc(2.2px * var(--sw, 1) / var(--s, 1)); }
+.art .rig .thin { stroke-width: calc(1.4px * var(--sw, 1) / var(--s, 1)); }
+.art .rig .rein { stroke-width: calc(1.2px * var(--sw, 1) / var(--s, 1)); }
+.art .rig .mane { stroke-width: calc(3px * var(--sw, 1) / var(--s, 1)); }
+.art .rig .hat, .art .rig .wheel .spokes { stroke-width: calc(1.6px * var(--sw, 1) / var(--s, 1)); }
+.art .w { stroke-width: calc(5 * var(--sw, 1)); }
 .art .road { opacity: .35; }
 .art .n circle { fill: var(--card); stroke: none; }
 
@@ -411,7 +411,9 @@ button { font: inherit; color: inherit; }
 .solved { margin-top: 6px; }
 .solved-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .solved-row .q { color: var(--fg); }
+.solved-row .v { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .solved-row b { white-space: nowrap; }
+.solved-row small { font-size: 13px; color: var(--dim); white-space: nowrap; }
 .list { margin: 6px 0 0; padding-left: 20px; }
 .list li { margin-top: 4px; }
 .fine { margin: 18px 0 0; font-size: 13.5px; color: var(--dim); }
@@ -460,8 +462,9 @@ tr:last-child > * { border-bottom: 0; }
   .scroll { padding: 2px 4px 18px; }
   .foot { padding: 0 14px; }
   .land { margin-inline: -14px; }
-  .pic { float: none; width: 170px; margin: 0 auto 12px; }
-  #scene .pic { float: right; width: 84px; margin: 0 0 6px 14px; padding: 10px; }
+  .pic, #scene .pic, #turn .pic, #result .pic { width: 84px; height: 84px; display: grid; place-items: center; margin: 0 0 6px 14px; padding: 10px; }
+  .pic:has(> .art:not(.sq)) { width: 132px; padding: 8px; }
+  .pic .art { width: 100%; --sw: 1.5; }
   .traps, .split { grid-template-columns: 1fr; }
   .card { padding: 20px 18px; border-radius: 16px; }
   h1 { font-size: 17px; letter-spacing: .28em; }
