@@ -1,10 +1,9 @@
 # Rules for AI agents working on Heurystyka
 
-Heurystyka is a game for a university course (*Projekt w wybranym zakresie kształcenia*): the
-player is a travelling merchant, and 20 stops on the road are a test of cognitive reflection (10 CRT riddles, scored 0–10) and three decision traps. One Go
-program with its own window (Wails and WebView2 on Windows, a Chromium app window on Linux) serves
-an embedded page (`web/`). Releases are Windows and Linux, x64 only. The game and its docs
-(`docs/`) are in Polish; code, comments, commits, PRs and the README are in English.
+Heurystyka is a game: the player is a travelling merchant, and 20 stops on the road are a test of
+cognitive reflection (10 CRT riddles, scored 0–10) and three decision traps. One Go program with its
+own window (Wails and WebView2 on Windows, a Chromium app window on Linux) serves an embedded page
+(`web/`). Releases are Windows and Linux, x64 only. The game is in Polish; code, comments, commits, PRs and the README are in English.
 
 ## Engineering Workflow & Agent Execution Protocol
 
@@ -19,7 +18,7 @@ an embedded page (`web/`). Releases are Windows and Linux, x64 only. The game an
 - **Shared kit.** The README layout, repo settings, topics, description and social preview follow the profile repo, [nadludyna/nadludyna](https://github.com/nadludyna/nadludyna); read its `AGENTS.md` before changing any of them.
 
 ### Measurement
-- `docs/sprawozdanie.md` is the project report for the course, two pages: what the game diagnoses, what it measures and from which studies, how the score reads, the limitations and the bibliography. It describes the finished game, not its history; the tasks themselves live in `internal/game/scenarios.go`. Read it before changing a scenario, the scoring or anything the player sees; a change there is reflected in it in the same PR.
+- The tasks, their answer keys and the studies they come from live in `internal/game/scenarios.go`; the score's bands and the words of the result in `web/game.js`. The README says what the game measures and lists the research; a change to a scenario or the scoring is reflected there in the same PR.
 - Nothing may hint at an answer. The answer key, the task kind and the anchor variant stay on the server (`TestAnswerKeyNotSentToClient`) until the game ends; a scene's drawing shows only what its text says, never the solution, the first thought or the anchor, and gives both sides of a choice the same weight; nothing lights up an answer the player has not pointed at; the two scenes of a framing pair must not look alike.
 - The scenarios are adaptations of published experiments. Keep their numbers and structure; reword only so the meaning stays the same, and say in the PR what changed.
 

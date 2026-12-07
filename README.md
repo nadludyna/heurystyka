@@ -20,7 +20,7 @@
 
 **What's a heuristic?** A mental shortcut: the answer that comes by itself, without counting or weighing. Shortcuts save time and are usually good enough, but in some situations they mislead almost everyone, always the same way. Daniel Kahneman and Amos Tversky spent their careers mapping those situations; the game is built from their experiments and the ones that followed.
 
-**How it plays.** You are a travelling merchant driving goods to a fair, about ten minutes: 20 stops on the road, each a short situation and one question. At the fair the game tells you it was a test, then shows your score, every riddle with its solution, the three traps with your choices, and at home four rules to take into everyday life. Made as a university course project (*Projekt w wybranym zakresie kształcenia*).
+**How it plays.** You are a travelling merchant driving goods to a fair, about ten minutes: 20 stops on the road, each a short situation and one question. At the fair the game tells you it was a test, then shows your score, every riddle with its solution, the three traps with your choices, and at home four rules to take into everyday life.
 
 > *Na rozstaju zawsze są dwie drogi: szybko i wolno. Gra patrzy, którą wybierasz.*<br>
 > At every crossroads there are two roads, fast and slow. The game watches which one you take.
@@ -47,8 +47,6 @@
 - **A clear ending.** The score with what it means in research (Toplak, West and Stanovich 2011; Pennycook and Rand 2019), every riddle with the right answer and why, the traps, and four rules for everyday life.
 - **Nothing gives the answer away.** The answer key stays on the server until the end, the order of the stops and the numbers in the price questions are drawn for each player, and no results show during the road.
 - **Wyniki graczy.** The distribution of scores, each riddle, the frame pairs, sunk cost and the median prices after a high and a low number, for every game on the computer.
-
-The project report, with the diagnostic goal, scoring, limitations and bibliography, is in [docs/sprawozdanie.md](docs/sprawozdanie.md) (in Polish).
 
 ---
 
@@ -78,7 +76,7 @@ It opens the game window, with the data in `heurystyka-data` in the current fold
 | `cmd/heurystyka/` | the program: the window (`window_windows.go`, `window_other.go`), the API (`/api/run`, `/api/results`, `/api/stats`, `/api/info`), saving results |
 | `internal/game/` | the 20 stops, drawing a run, scoring the answers and the statistics |
 | `web/` | the game, the window frame (`frame.js`) and the statistics page |
-| `docs/` | the project report (in Polish), screenshot and cover |
+| `docs/` | the screenshot and the cover |
 | `winres/` | the Windows icon and version info, compiled into the `.syso` file |
 | `scripts/release.sh` | builds the archives for Windows and Linux (x64) |
 
@@ -88,11 +86,20 @@ A new release: write `.github/release-notes/vX.Y.Z.md`, then Actions → Release
 
 ### // How it was made
 
-Built for the course *Projekt w wybranym zakresie kształcenia* at university, with Claude as the coding agent. The tasks are adaptations of published experiments; the Polish versions are mine and not validated, which the report says too.
+Built with Claude as the coding agent. The tasks are adaptations of published experiments; the Polish versions are mine and not validated on a Polish sample, and one game is a snapshot, not a diagnosis.
 
 - One dependency: [Wails](https://wails.io) for the window on Windows. Everything else is Go's standard library and plain HTML, CSS and JavaScript.
 - The font is [Onest](https://github.com/googlefonts/onest) (SIL OFL), bundled in `web/fonts`.
-- Research the game is built on: the bibliography in [docs/sprawozdanie.md](docs/sprawozdanie.md#bibliografia).
+- Research the game is built on:
+  - Arkes, H. R., and Blumer, C. (1985). The psychology of sunk cost. *Organizational Behavior and Human Decision Processes*, 35(1), 124–140.
+  - Frederick, S. (2005). Cognitive reflection and decision making. *Journal of Economic Perspectives*, 19(4), 25–42.
+  - Kahneman, D., and Tversky, A. (1979). Prospect theory: An analysis of decision under risk. *Econometrica*, 47(2), 263–291.
+  - Pennycook, G., and Rand, D. G. (2019). Lazy, not biased: Susceptibility to partisan fake news is better explained by lack of reasoning than by motivated reasoning. *Cognition*, 188, 39–50.
+  - Thomson, K. S., and Oppenheimer, D. M. (2016). Investigating an alternate form of the cognitive reflection test. *Judgment and Decision Making*, 11(1), 99–113.
+  - Toplak, M. E., West, R. F., and Stanovich, K. E. (2011). The Cognitive Reflection Test as a predictor of performance on heuristics-and-biases tasks. *Memory & Cognition*, 39(7), 1275–1289.
+  - Toplak, M. E., West, R. F., and Stanovich, K. E. (2014). Assessing miserly information processing: An expansion of the Cognitive Reflection Test. *Thinking & Reasoning*, 20(2), 147–168.
+  - Tversky, A., and Kahneman, D. (1974). Judgment under uncertainty: Heuristics and biases. *Science*, 185(4157), 1124–1131.
+  - Tversky, A., and Kahneman, D. (1981). The framing of decisions and the psychology of choice. *Science*, 211(4481), 453–458.
 
 ---
 
