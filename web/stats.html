@@ -48,36 +48,36 @@
     <div id="charts" hidden>
       <section class="card enter">
         <h2>Wynik testu</h2>
-        <p class="dim small" id="scores-note">Ile z&nbsp;10 zagadek rozwiązali gracze, którzy odpowiedzieli na wszystkie.</p>
+        <p class="dim small" id="scores-note">Ile z&nbsp;10 zagadek rozwiązali gracze, którzy ukończyli cały test.</p>
         <div class="chart" id="scores"></div>
       </section>
 
       <section class="card enter">
         <h2>Zagadki po kolei</h2>
-        <p class="dim small">Dziesięć zagadek, w&nbsp;których pierwsza odpowiedź, jaka przychodzi do głowy, jest błędna.</p>
+        <p class="dim small">Skuteczność w&nbsp;każdej z&nbsp;dziesięciu zagadek.</p>
         <div class="legend">
           <span><span class="swatch" style="background:var(--series-1)"></span>dobra odpowiedź</span>
-          <span><span class="swatch" style="background:var(--series-2)"></span>pierwsza myśl, błędna</span>
-          <span><span class="swatch rest" style="background:var(--series-rest)"></span>inna odpowiedź</span>
+          <span><span class="swatch" style="background:var(--series-2)"></span>pierwsza myśl (błąd)</span>
+          <span><span class="swatch rest" style="background:var(--series-rest)"></span>inny błąd</span>
         </div>
         <div class="chart" id="crt"></div>
       </section>
 
       <section class="card enter">
         <h2>Te same liczby, inne słowa</h2>
-        <p class="dim small">W ilu grach wybrano pewny wynik zamiast ryzyka, gdy ten sam wybór opisano jako zysk, a&nbsp;w&nbsp;ilu, gdy jako stratę.</p>
+        <p class="dim small">Jak często gracze wybierali pewnik zamiast ryzyka, gdy ten sam wybór opisano jako zysk, a&nbsp;jak często, gdy jako stratę.</p>
         <div class="chart" id="frames"></div>
       </section>
 
       <section class="card enter">
         <h2>Już zapłacone</h2>
-        <p class="dim small">W ilu grach wybrano to, co już opłacone.</p>
+        <p class="dim small">Jak często gracze trzymali się tego, za co już zapłacili.</p>
         <div class="chart" id="sunk"></div>
       </section>
 
       <section class="card enter">
         <h2 id="anchors-title">Liczba w&nbsp;pytaniu</h2>
-        <p class="dim small">Środkowa wycena w&nbsp;monetach, zależnie od liczby, która padła w&nbsp;pytaniu. Pokazuje się od 5 wycen.</p>
+        <p class="dim small">Mediana wycen (w&nbsp;monetach) w&nbsp;zależności od liczby podanej w&nbsp;pytaniu. Pokazuje się od 5 wycen.</p>
         <table id="anchors" aria-labelledby="anchors-title"></table>
       </section>
     </div>
