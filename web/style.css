@@ -378,7 +378,9 @@ button { font: inherit; color: inherit; }
 .reveal .verdict.caught { color: var(--tonal); background: color-mix(in srgb, var(--acc) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 55%, transparent); }
 .reveal .why { clear: both; max-width: 66ch; }
 .reveal .study { color: var(--dim); font-size: 14.5px; }
-.reveal .lead-in { margin-top: 0; color: var(--dim); }
+.reveal .summary { margin: 0; font-size: 16.5px; font-weight: 650; }
+.reveal .summary.caught { color: var(--tonal); }
+.reveal .lead-in { margin-top: 6px; color: var(--dim); }
 .reveal .rule { margin-top: 14px; padding-left: 10px; border-left: 2px solid var(--acc); font-weight: 600; }
 .reveal .score { margin: 0; font-size: 17px; color: var(--dim); }
 .reveal .score b { font-size: 40px; line-height: 1.1; color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }

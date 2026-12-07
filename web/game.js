@@ -318,8 +318,12 @@ function diagnosis(items) {
   head.append(tag("b", null, String(s.right)), ` z ${s.n}`);
   const band = tag("p", "band");
   band.append(tag("b", null, s.band.name), ` · ${s.band.style}`);
-  const first = tag("p", null, "Typowa pomyłka, czyli pierwsza myśl: ");
-  first.append(tag("b", null, s.first ? `${times(s.first)} na ${s.n}` : "ani razu"));
+  const wrong = s.n - s.right;
+  const fast = "typowa pierwsza myśl, czyli odpowiedź, która przychodzi od razu";
+  const first = !wrong ? null : tag("p", null,
+    s.first === 0 ? "Żaden z twoich błędów nie był typową pierwszą myślą: to były inne pomyłki."
+      : s.first === wrong ? (wrong === 1 ? `Twój błąd to ${fast}.` : `Wszystkie ${wrong} ${plural(wrong, "błąd", "błędy", "błędów")} to ${fast}.`)
+        : `Z ${wrong} błędów ${s.first} to ${fast}.`);
   const compare = [
     ...(fred.length === 3 ? [`Trzy zagadki to oryginalny test Fredericka (miecz, kowale, rzęsa). Masz z nich ${fred.filter((x) => x.right).length} z 3, a średnia w jego badaniach to 1,24 z 3 (3428 osób).`] : []),
     ...[peers(s.right)].filter(Boolean),
@@ -327,10 +331,10 @@ function diagnosis(items) {
   return [
     head, scale(s.right, s.n), band,
     tag("p", null, s.band.what),
-    first,
+    ...[first].filter(Boolean),
     ...(compare.length ? [tag("h3", "part", "Na tle innych"), ...compare.map((t) => tag("p", null, t))] : []),
     tag("h3", "part", "Co to znaczy"),
-    tag("p", null, "Test mierzy, czy zatrzymujesz pierwszą myśl i ją sprawdzasz. W badaniach osoby z wyższym wynikiem lepiej odróżniają prawdziwe nagłówki od fałszywych (Pennycook i Rand, 2019) i rzadziej ulegają innym błędom myślenia, niezależnie od inteligencji (Toplak, West i Stanovich, 2011)."),
+    tag("p", null, "W badaniach osoby z wyższym wynikiem lepiej odróżniają prawdziwe wiadomości od fałszywych (Pennycook i Rand, 2019) i rzadziej ulegają innym błędom myślenia, niezależnie od inteligencji (Toplak, West i Stanovich, 2011)."),
   ];
 }
 
@@ -373,60 +377,66 @@ function riddles(items) {
     }
     out.push(list);
   }
-  out.push(tag("p", "why study", "Zagadki pochodzą z badań Fredericka (2005), Thomsona i Oppenheimera (2016) oraz Toplak, Westa i Stanovicha (2014). Liczby są takie same jak w oryginałach, zmieniona jest tylko sceneria."));
+  out.push(tag("p", "why study", "Źródła zagadek: Frederick (2005), Thomson i Oppenheimer (2016), Toplak, West i Stanovich (2014)."));
   return out;
 }
 
 function tricks(items) {
   const cards = [], pairs = pairsOf(items), sunk = items.filter((x) => x.kind === "sunk");
   const prices = items.filter((x) => x.kind === "anchor");
-  if (pairs.length) cards.push({ art: pairs[0][0].id, trap: TRAPS.frame, body: [
-    tag("p", "lead-in", TRAPS.frame.what),
-    ...pairs.map(([g, l]) => {
-      const d = item("", g.group);
-      d.append(
-        line("Opis jako zysk", g.label),
-        line("Opis jako strata", l.label),
-        g.value !== l.value ? verdict(true, "Słowa zmieniły twój wybór") : verdict(false, "Wybierasz tak samo: słowa nie zadziałały"),
-        tag("p", "why", g.why));
-      return d;
-    }),
-    tag("p", "why study", "W badaniach pewną opcję przy zysku wybierało 72–84% osób, przy stracie tylko 22–31% (Tversky i Kahneman, 1981; Kahneman i Tversky, 1979)."),
-  ] });
-  if (sunk.length) cards.push({ art: sunk[0].id, trap: TRAPS.sunk, body: [
-    tag("p", "lead-in", TRAPS.sunk.what),
-    ...sunk.map((x) => {
-      const d = item("", x.title, x.ask);
-      d.append(
-        line("Twój wybór", x.label),
-        x.value === "keep" ? verdict(true, "Zostajesz przy opłaconym") : verdict(false, "Nie dajesz się"),
-        tag("p", "why", x.why));
-      return d;
-    }),
-    tag("p", "why study", "Sytuacje przeniesione z badań Arkesa i Blumer (1985)."),
-  ] });
+  const summary = (caught, text) => tag("p", caught ? "summary caught" : "summary", text);
+  if (pairs.length) {
+    const changed = pairs.filter(([g, l]) => g.value !== l.value).length;
+    cards.push({ art: pairs[0][0].id, trap: TRAPS.frame, body: [
+      summary(changed > 0, changed ? `Słowa zmieniły twój wybór w ${changed} z ${pairs.length} par.` : "W każdej parze wybierasz tak samo: słowa cię nie złapały."),
+      tag("p", "lead-in", TRAPS.frame.what),
+      ...pairs.map(([g, l]) => {
+        const d = item("", g.group);
+        d.append(
+          line("Opis jako zysk", g.label),
+          line("Opis jako strata", l.label),
+          g.value !== l.value ? verdict(true, "Słowa zmieniły twój wybór") : verdict(false, "Wybierasz tak samo"),
+          tag("p", "why", g.why));
+        return d;
+      }),
+      tag("p", "why study", "W badaniach pewną opcję przy zysku wybierało 72–84% osób, przy stracie tylko 22–31% (Tversky i Kahneman, 1981; Kahneman i Tversky, 1979)."),
+    ] });
+  }
+  if (sunk.length) {
+    const stayed = sunk.filter((x) => x.value === "keep").length;
+    cards.push({ art: sunk[0].id, trap: TRAPS.sunk, body: [
+      summary(stayed > 0, stayed ? `Zostajesz przy opłaconym w ${stayed} z ${sunk.length} sytuacji.` : "Ani razu nie zostajesz przy opłaconym."),
+      tag("p", "lead-in", TRAPS.sunk.what),
+      ...sunk.map((x) => {
+        const d = item("", x.title);
+        d.append(
+          line("Twój wybór", x.label),
+          x.value === "keep" ? verdict(true, "Zostajesz przy opłaconym") : verdict(false, "Nie dajesz się"),
+          tag("p", "why", x.why));
+        return d;
+      }),
+      tag("p", "why study", "Sytuacje z badań Arkesa i Blumer (1985)."),
+    ] });
+  }
   if (prices.length) {
     const p = pull(prices);
     const typical = new Map(p ? [[p.hi.id, p.hi.typical], [p.lo.id, p.lo.typical]] : []);
     cards.push({ art: prices[0].id, trap: TRAPS.anchor, body: [
+      p ? summary(p.pulled, p.pulled ? "Liczba w pytaniu pociągnęła twoje wyceny." : "Liczba w pytaniu nie pociągnęła twoich wycen.")
+        : summary(false, "Na razie za mało gier na tym komputerze, żeby ocenić to u ciebie."),
       tag("p", "lead-in", TRAPS.anchor.what),
-      ...prices.map((y) => {
+      ...prices.filter((y) => y.anchor != null).map((y) => {
         const d = item("", y.title);
-        d.append(line("Liczba w pytaniu", y.question ? `${y.question} monet` : "nie było"), line("Twoja wycena", y.said));
-        if (typical.has(y.id)) d.append(line("Typowa wycena", `${num(typical.get(y.id))} monet`));
+        d.append(line("Liczba w pytaniu", `${y.question} monet`), line("Twoja wycena", y.said));
+        if (typical.has(y.id)) d.append(line("Inni, bez liczby", `${num(typical.get(y.id))} monet`));
         return d;
       }),
-      ...(p ? [
-        tag("p", "why", `Typowa wycena to środkowa wycena graczy, którzy nie usłyszeli żadnej liczby. Po wysokiej liczbie wyceniasz na ${pct(p.hi.ratio)} typowej, po niskiej na ${pct(p.lo.ratio)}.`),
-        p.pulled ? verdict(true, "Liczba w pytaniu pociągnęła twoje wyceny") : verdict(false, "Liczba w pytaniu nie pociągnęła twoich wycen"),
-      ] : others(prices)),
+      ...(p ? [] : others(prices)),
       tag("p", "why study", "W badaniu Tversky’ego i Kahnemana (1974) ludzie, którzy wylosowali na kole fortuny 10, oceniali, że kraje Afryki to 25% członków ONZ, a ci, którzy wylosowali 65, że 45%."),
     ] });
   }
   return cards.map((c, k) => ({ art: c.art, kind: `Sztuczka ${k + 1} z ${cards.length}`, title: c.trap.name, body: c.body }));
 }
-
-const pct = (x) => `${Math.round(x * 100)}%`;
 
 // The player's two prices asked with a number, each against the price
 // players give the same thing with no number heard. Pulled: after the high
@@ -448,7 +458,7 @@ function pull(prices) {
 function others(prices) {
   const rows = (group?.anchors || []).filter((a) => a.n.high >= ENOUGH && a.n.low >= ENOUGH)
     .filter((a) => prices.some((y) => y.id === a.id));
-  if (!rows.length) return [tag("p", "why", "U jednej osoby tego nie widać, bo każdy gracz słyszy inne liczby. Widać to dopiero u wielu graczy, na stronie „Wyniki graczy”.")];
+  if (!rows.length) return [tag("p", "why", "Żeby to ocenić, gra porównuje twoje wyceny z wycenami graczy, którzy nie usłyszeli żadnej liczby. Wystarczy 5 takich gier.")];
   const t = tag("table", "pull");
   const head = tag("tr");
   head.append(tag("th", null, "Przedmiot"), tag("th", null, "Po wysokiej liczbie"), tag("th", null, "Po niskiej liczbie"));
@@ -462,7 +472,7 @@ function others(prices) {
     tr.append(tag("th", null, a.title), cell(a.median.high, a.high), cell(a.median.low, a.low));
     return tr;
   }));
-  return [tag("p", "why", "Środkowa wycena graczy na tym komputerze, zależnie od tego, jaką liczbę usłyszeli w pytaniu:"), t];
+  return [tag("p", "why", "Tymczasem tak wyceniają inni gracze (środkowa wycena), zależnie od liczby w pytaniu:"), t];
 }
 
 function results(items) {
