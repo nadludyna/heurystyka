@@ -393,7 +393,7 @@ function renderResult(items) {
 // ---- keys: 1, 2… pick an answer, Enter goes on ----
 
 document.addEventListener("keydown", (e) => {
-  if ($("scene").hidden || busy || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($("scene").hidden || busy || $("about").open || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target instanceof HTMLInputElement) return;
   const n = Number(e.key);
   if (!Number.isInteger(n) || n < 1) return;
@@ -418,7 +418,7 @@ async function info() {
     if (/^v\d/.test(version)) line.push(`wersja ${version.slice(1)}`);
     const text = line.join(" · ");
     $("games").textContent = text.charAt(0).toUpperCase() + text.slice(1);
-    $("games").hidden = line.length === 0;
+    $("games").hidden = line.length === 0 || page !== PAGES;
   } catch {
     // the start screen works without it
   }
@@ -433,12 +433,36 @@ soundLabel();
 soundButton.onclick = () => { Sound.toggle(); soundLabel(); };
 $("wagon").innerHTML = `<svg class="rig" viewBox="0 0 92 36">${RIG}</svg>`;
 road(0, Number($("total").textContent));
-$("intro-art").replaceChildren(art("intro"));
+$("intro-art-1").replaceChildren(art("skrot"));
+$("intro-art-2").replaceChildren(art("intro"));
+$("intro-art-3").replaceChildren(art("nauka"));
 $("result-art").replaceChildren(art("result"));
 
 $("turn-art").replaceChildren(art("turn"));
 
+// ---- the start: what a heuristic is, what the road is, what comes at the end ----
+
+let page = 1;
+const PAGES = 3;
+function turnPage(to) {
+  page = Math.max(1, Math.min(PAGES, to));
+  for (const d of document.querySelectorAll("#intro .page")) d.hidden = Number(d.dataset.page) !== page;
+  $("intro-back").hidden = page === 1;
+  $("intro-next").hidden = page === PAGES;
+  $("start").hidden = page !== PAGES;
+  $("skip").hidden = page === PAGES;
+  $("games").hidden = page !== PAGES || !$("games").textContent;
+  enter($("intro"));
+  (page === PAGES ? $("start") : $("intro-next")).focus({ preventScroll: true });
+}
+$("intro-next").onclick = () => { Sound.click(); turnPage(page + 1); };
+$("intro-back").onclick = () => { Sound.click(); turnPage(page - 1); };
+$("skip").onclick = start;
 $("start").onclick = start;
+
+const about = $("about");
+$("help").onclick = () => about.showModal();
+about.addEventListener("click", (e) => { if (e.target === about) about.close(); });
 $("homeward").onclick = () => {
   r = 0;
   Sound.click();
@@ -464,6 +488,7 @@ $("numeric").onsubmit = (e) => {
   answer(v);
 };
 info();
+turnPage(1);
 
 // Coming back from "Wyniki graczy": the result of the game just played is still here.
 const back = location.hash === "#wynik" && kept();

@@ -24,10 +24,14 @@ w domu i na stronie „Wyniki graczy”.
 
 ## Przebieg
 
-1. **Start.** Gracz wie, że jedzie na jarmark, że czeka go 16 przystanków i
-   że droga „lubi wyprowadzać w pole”. Nazwy pułapek nie padają: gracz
-   uprzedzony o ramowaniu albo kotwicy odpowiadałby inaczej
-   (`TestNothingNamesATrapBeforeTheFair`).
+1. **Wstęp, trzy ekrany.** Czym jest heurystyka (skrót myślowy, na
+   przykładzie kolejki przed piekarnią, i że opisali to Kahneman i Tversky),
+   jak wygląda gra (kupiec, 16 przystanków, trzy rodzaje pytań, bez limitu
+   czasu, bez wyników po drodze) i co gracz dostanie na końcu. Przycisk „?”
+   w nagłówku pokazuje to samo w każdej chwili, także w trakcie gry. Bez
+   wstępu gracz nie wiedział, o czym jest gra. Nazwy czterech pułapek nie
+   padają przed jarmarkiem: gracz uprzedzony o ramowaniu albo kotwicy
+   odpowiadałby inaczej (`TestNothingNamesATrapBeforeTheFair`).
 2. **16 przystanków** w losowej kolejności z ziarna (seed). Dwie sytuacje tego
    samego rodzaju nie stoją obok siebie, a dwie wersje pary ramowania dzielą
    co najmniej 4 kroki. Każdy przystanek to jedno zdanie o miejscu, dane
@@ -132,8 +136,10 @@ odpowiedzi na pytania, których już nie ma, są pomijane.
 - **Kotwice nie są dobrane do rozkładu.** Jacowitz i Kahneman ustawiali je na
   15. i 85. percentylu grupy kontrolnej; warto je przestawić, gdy zbierze się
   dość wycen bez liczby.
-- **Zapowiedź na starcie** („droga lubi wyprowadzać w pole”) może zmniejszać
-  efekty względem oryginałów; nie zawyża ich.
+- **Wstęp.** Gracz wie, czym jest heurystyka, i słyszy, że droga „lubi
+  wyprowadzać w pole”, choć nie wie, na co uważać. To może zmniejszać efekty
+  względem oryginałów (zwłaszcza w zagadkach); nie zawyża ich. Gra wybiera
+  zrozumiałość kosztem czystości pomiaru.
 - **Znajomość zadań.** Zagadki CRT i problem epidemii krążą po internecie.
 - **Dobór próby.** Grają ochotnicy, najczęściej studenci.
 - **Polskie wersje nie są zwalidowane.** To adaptacje autora. Treść scen

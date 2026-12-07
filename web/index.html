@@ -19,6 +19,9 @@
     </a>
     <div class="sky" data-ornament="sky" aria-hidden="true"></div>
     <div class="end">
+      <button class="ibtn" id="help" type="button" aria-haspopup="dialog" aria-label="O grze" title="O co chodzi w tej grze">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.8"/><path d="M12 17.2v.1"/></svg>
+      </button>
       <button class="ibtn" id="pin" type="button" data-win aria-pressed="false" aria-label="Okno nad innymi" title="Przypnij okno nad innymi">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6M10 3.5v5.5l-3.5 4h11L14 9V3.5M12 13v7.5"/></svg>
       </button>
@@ -40,18 +43,68 @@
 
   <main id="app" class="scroll">
     <section id="intro" class="card">
-      <div class="pic" id="intro-art"></div>
-      <h2>Jesteś wędrownym kupcem</h2>
-      <p class="lead">Wieziesz towar na jarmark. Po drodze zatrzymasz się 16&nbsp;razy: ktoś zada ci
-        zagadkę, ktoś poprosi o&nbsp;radę, ktoś będzie chciał coś sprzedać, a&nbsp;czasem sam zdecydujesz, co dalej.</p>
-      <p class="lead secret">Starzy kupcy mówią, że ta droga lubi wyprowadzać w&nbsp;pole. Na jarmarku
-        zobaczysz, ile razy jej się udało, i&nbsp;dowiesz się, jak się przed nią bronić.</p>
-      <p class="fine">Odpowiadaj tak, jak naprawdę uważasz. Zajmie to kilka minut, a&nbsp;odpowiedzi zostają na tym komputerze, bez imienia.</p>
+      <div class="page" data-page="1">
+        <div class="pic" id="intro-art-1"></div>
+        <p class="kicker">Zanim ruszysz · 1 z 3</p>
+        <h2>Heurystyka to skrót myślowy</h2>
+        <p class="lead">Mózg nie liczy wszystkiego od zera. Kiedy może, idzie na skróty: bierze
+          pierwszą odpowiedź, która przychodzi do głowy, i&nbsp;rusza dalej. Takie skróty psychologowie
+          nazywają heurystykami.</p>
+        <p class="lead">Przykład: przed jedną piekarnią stoi kolejka, przed drugą nikt. Bez namysłu
+          zakładasz, że chleb jest lepszy tam, gdzie kolejka. Zwykle to działa i&nbsp;oszczędza czas.
+          Ale czasem kolejka stoi tylko dlatego, że tam wolno obsługują.</p>
+        <p class="lead secret">Skróty pomagają, ale w&nbsp;niektórych sytuacjach mylą prawie każdego,
+          i&nbsp;to zawsze w&nbsp;ten sam sposób. Opisali je Daniel Kahneman i&nbsp;Amos Tversky,
+          a&nbsp;ta gra jest zbudowana z&nbsp;ich badań.</p>
+      </div>
+      <div class="page" data-page="2" hidden>
+        <div class="pic" id="intro-art-2"></div>
+        <p class="kicker">Zanim ruszysz · 2 z 3</p>
+        <h2>Jesteś wędrownym kupcem</h2>
+        <p class="lead">Wieziesz towar na jarmark i&nbsp;po drodze zatrzymasz się 16&nbsp;razy. Na każdym
+          przystanku jest krótka sytuacja i&nbsp;jedno pytanie: zagadka, w&nbsp;której wpisujesz liczbę,
+          wybór jednej z&nbsp;dwóch możliwości albo wycena, ile coś jest warte.</p>
+        <p class="lead">Nie ma limitu czasu. Odpowiadaj tak, jak naprawdę uważasz, a&nbsp;nie tak, jak
+          „wypada”. Po drodze nie dowiesz się, czy dobrze ci idzie: to celowo, żeby jedna odpowiedź
+          nie zmieniała następnych.</p>
+        <p class="lead secret">Starzy kupcy mówią, że ta droga lubi wyprowadzać w&nbsp;pole.</p>
+      </div>
+      <div class="page" data-page="3" hidden>
+        <div class="pic" id="intro-art-3"></div>
+        <p class="kicker">Zanim ruszysz · 3 z 3</p>
+        <h2>Co dostaniesz na końcu</h2>
+        <p class="lead">Na jarmarku dowiesz się, na jaki skrót myślowy był zastawiony każdy przystanek.
+          W&nbsp;drodze powrotnej zobaczysz przy każdym, czy skrót cię zawiódł, jaka była dobra
+          odpowiedź i&nbsp;z&nbsp;jakiego badania pochodzi zadanie.</p>
+        <p class="lead secret">W&nbsp;domu dostaniesz wynik i&nbsp;cztery proste zasady, które przydają się
+          przy zakupach, w&nbsp;negocjacjach i&nbsp;przy codziennych decyzjach.</p>
+        <p class="fine">To nie test inteligencji: te same skróty mylą prawie każdego. Zajmie to około
+          10&nbsp;minut, a&nbsp;odpowiedzi zostają na tym komputerze, bez imienia.</p>
+      </div>
       <div class="actions">
-        <button id="start" class="btn primary" type="button">Ruszam w drogę</button>
+        <button id="intro-back" class="btn" type="button" hidden>Wstecz</button>
+        <button id="intro-next" class="btn primary" type="button">Dalej</button>
+        <button id="start" class="btn primary" type="button" hidden>Ruszam w drogę</button>
+        <button id="skip" class="btn link" type="button">Znam zasady, ruszam</button>
       </div>
       <p class="fine" id="games" hidden></p>
     </section>
+
+    <dialog id="about" aria-labelledby="about-title">
+      <h2 id="about-title">O&nbsp;co chodzi w&nbsp;tej grze</h2>
+      <h3>Heurystyka to skrót myślowy</h3>
+      <p>Szybka odpowiedź, która przychodzi sama, bez liczenia i&nbsp;ważenia. Zwykle wystarcza
+        i&nbsp;oszczędza czas, ale w&nbsp;niektórych sytuacjach myli prawie każdego, zawsze w&nbsp;ten sam
+        sposób. Opisali to Daniel Kahneman i&nbsp;Amos Tversky.</p>
+      <h3>Jak się gra</h3>
+      <p>Jesteś kupcem w&nbsp;drodze na jarmark. Na 16&nbsp;przystankach rozwiązujesz zagadki, wybierasz jedną
+        z&nbsp;dwóch możliwości i&nbsp;wyceniasz rzeczy. Odpowiadaj tak, jak naprawdę uważasz. Klawisze
+        1&nbsp;i&nbsp;2 wybierają odpowiedź, Enter zatwierdza liczbę.</p>
+      <h3>Co dostaniesz na końcu</h3>
+      <p>Na jarmarku dowiesz się, co sprawdzał każdy przystanek. W&nbsp;drodze powrotnej zobaczysz,
+        gdzie skrót cię zawiódł i&nbsp;dlaczego, a&nbsp;w&nbsp;domu dostaniesz cztery zasady na co dzień.</p>
+      <form method="dialog" class="actions"><button class="btn primary" type="submit" autofocus>Wracam do gry</button></form>
+    </dialog>
 
     <section id="error" class="card error" hidden>
       <h2>Coś poszło nie tak</h2>
@@ -81,8 +134,8 @@
       <div class="pic" id="turn-art"></div>
       <h2>Jarmark</h2>
       <p class="lead">Towar dowieziony. Przy studni dosiada się do ciebie stary kupiec i&nbsp;zdradza
-        sekret tej drogi: na każdym przystanku czekała pułapka na skrót myślowy, czyli heurystykę.
-        Skrót to szybka odpowiedź, która zwykle wystarcza, a&nbsp;czasem wyprowadza w&nbsp;pole.</p>
+        sekret tej drogi: każdy przystanek był pułapką na skrót myślowy, czyli heurystykę, o&nbsp;której
+        była mowa na starcie. Ułożono go tak, żeby szybka odpowiedź brzmiała dobrze, a&nbsp;wyprowadzała w&nbsp;pole.</p>
       <p class="lead">Pułapki są cztery: pierwsza myśl, te same liczby w&nbsp;innych słowach,
         pieniądze już wydane i&nbsp;liczba rzucona w&nbsp;pytaniu.</p>
       <p class="lead secret">Wracasz tą samą drogą. Na każdym przystanku zobaczysz, czy pułapka zadziałała,
@@ -108,9 +161,11 @@
       <div class="pic" id="result-art"></div>
       <p class="kicker">Znów w domu</p>
       <h2 id="result-title" tabindex="-1"></h2>
-      <p class="lead">Wszystkie cztery pułapki działają tak samo: szybka myśl podsuwa odpowiedź,
-        zanim wolna zdąży ją sprawdzić. Daniel Kahneman nazywa je Systemem&nbsp;1 i&nbsp;Systemem&nbsp;2.
-        Szybkiej myśli nie wyłączysz, ale możesz ją złapać jednym pytaniem.</p>
+      <p class="lead">Heurystyki, czyli skróty myślowe, oszczędzają czas i&nbsp;zwykle prowadzą dobrze.
+        Kahneman tłumaczy to dwoma sposobami myślenia: szybki (System&nbsp;1) odpowiada od razu, sam
+        z&nbsp;siebie, a&nbsp;wolny (System&nbsp;2) liczy i&nbsp;sprawdza, ale tylko wtedy, gdy go zawołasz.
+        Na tej drodze stały cztery sytuacje, w&nbsp;których szybka odpowiedź myli większość ludzi.
+        Każda zasada poniżej to jedno pytanie, które woła wolne myślenie, zanim zdecydujesz.</p>
       <h3 class="over">Cztery zasady na następną drogę</h3>
       <div class="traps" id="traps"></div>
       <p class="fine">To obraz jednej podróży, nie ocena człowieka: kilka pytań na pułapkę to za mało, żeby kogoś oceniać.</p>

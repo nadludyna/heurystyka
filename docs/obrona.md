@@ -44,9 +44,10 @@ heurystyka-data/results.jsonl (jedna gra = jeden wiersz JSON)
 kontrolne, które łapie szybką myśl (System 1), zanim zdecyduje, i przykład
 z życia (rabaty, „90% bez tłuszczu”, nudny film, przekreślona cena).
 
-**Dlaczego gra na początku nie mówi, co sprawdza?** Gracz uprzedzony o
-ramowaniu albo kotwicy odpowiadałby inaczej. Wyjaśnienie przychodzi po
-ostatniej odpowiedzi.
+**Co gracz wie na starcie?** Trzy ekrany wstępu: czym jest heurystyka, jak
+wygląda gra i co dostanie na końcu. Konkretnych pułapek nie zna: uprzedzony
+o ramowaniu albo kotwicy odpowiadałby inaczej. To, że wie, że ma uważać,
+może osłabić efekty; gra wybiera zrozumiałość.
 
 **Dlaczego serwer nie trzyma sesji?** Cały przebieg wynika z ziarna. Przeglądarka
 odsyła ziarno z odpowiedziami, serwer odtwarza przebieg i liczy wynik.

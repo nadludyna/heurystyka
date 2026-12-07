@@ -16,13 +16,15 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-101510?style=flat-square" alt="License: MIT"></a>
 </p>
 
-You play a travelling merchant. On the road you get riddles where the first answer that comes to mind is wrong, the same choice told once as a gain and once as a loss, things already paid for, and prices to guess after hearing a number. Then you ride back the same road and see, stop by stop, where a trap worked on you and why, and at home you get four rules to take on the next road, one per trap. Made as a university course project (*Projekt w wybranym zakresie kształcenia*), with the tasks taken from classic behavioural economics research.
+**What's a heuristic?** A mental shortcut: the answer that comes by itself, without counting or weighing. A queue outside one bakery and none outside the other, and you assume the bread is better where the queue is. Shortcuts save time and are usually good enough, but in some situations they mislead almost everyone, always the same way. Daniel Kahneman and Amos Tversky spent their careers mapping those situations; this game is built from their experiments.
+
+**What happens in the game.** You play a travelling merchant driving goods to a fair. The game first explains what a heuristic is and what is ahead, then gives you 16 stops: riddles where the first answer that comes to mind is wrong, the same choice told once as a gain and once as a loss, things already paid for, and prices to guess after hearing a number. At the fair you learn that every stop was a trap for a shortcut. Riding back the same road, you see stop by stop where a trap worked on you and why, and at home you get four rules to take into everyday life, one per trap. Made as a university course project (*Projekt w wybranym zakresie kształcenia*).
 
 > *Na rozstaju zawsze są dwie drogi: szybko i wolno. Gra patrzy, którą wybierasz.*<br>
 > At every crossroads there are two roads, fast and slow. The game watches which one you take.
 
 <p align="center">
-  <img src="docs/screenshot.png" width="760" alt="The game window at the third of its 16 stops: a pond overgrown with duckweed. A title, a pictogram of water, one line saying where you are, what the fisherman says, the question and a field for the answer; the wagon on the road at the bottom shows how far the journey has gone">
+  <img src="docs/screenshot.png" width="760" alt="The game window, with the shortcut logo in the header, at the third of its 16 stops: a pond overgrown with duckweed. A title, a pictogram of water, one line saying where you are, what the fisherman says, the question and a field for the answer; the wagon on the road at the bottom shows how far the journey has gone">
 </p>
 
 ---
@@ -31,12 +33,13 @@ You play a travelling merchant. On the road you get riddles where the first answ
 
 1. Download the archive for your system from [Releases](https://github.com/nadludyna/heurystyka/releases/latest) and unpack it.
 2. Run `heurystyka.exe` on Windows or `heurystyka` on Linux. The game opens in a window of its own.
-3. Go through 16 stops on the road, a few minutes. At the fair you learn what the stops were, the way back shows each trap, and home gives four rules; the **Wyniki graczy** button shows everyone's results.
+3. Read the three short screens on what the game is about (or skip them), then go through 16 stops on the road, about ten minutes. At the fair you learn what the stops were, the way back shows each trap, and home gives four rules; the **Wyniki graczy** button shows everyone's results.
 
 ---
 
 ### // What it does
 
+- **An introduction first.** Three short screens say what a heuristic is, what you do at a stop and what you get at the end; the **?** button in the header brings them back at any moment, mid-game too. The traps themselves are named only after the last answer, so knowing them can't change the answers.
 - **Four traps, 16 stops.** Six riddles where the first answer that comes to mind is wrong (Frederick 2005; Thomson and Oppenheimer 2016), two choices told once as gains and once as losses (Tversky and Kahneman 1981; Kahneman and Tversky 1979), three chances to throw good money after bad (Arkes and Blumer 1985) and three prices asked with a high number, a low one or none (Tversky and Kahneman 1974).
 - **Plain stops.** Each stop is one sentence of where you are, the facts and the question. The order of the stops and the numbers in the price questions are drawn for each player.
 - **Nothing gives the answer away.** The answer key stays on the server until the end, every answer makes the same click, and the drawing at each stop is one pictogram of the thing it is about.
@@ -95,7 +98,7 @@ Built for the course *Projekt w wybranym zakresie kształcenia* at university, w
 
 ### // The name
 
-**Heurystyka** is Polish for *heuristics*, from the Greek *heurískō*, "I find" (the same root as *eureka*). In psychology a heuristic is a mental shortcut: fast, usually good enough, and wrong in predictable ways. The game looks for the places where yours take a wrong turn. The signpost on the cover reads *szybko* and *wolno*, fast and slow, after Kahneman's two systems of thinking.
+**Heurystyka** is Polish for *heuristics*, from the Greek *heurískō*, "I find" (the same root as *eureka*). In psychology a heuristic is a mental shortcut: fast, usually good enough, and wrong in predictable ways. The game looks for the places where yours take a wrong turn. The logo is that idea: a long winding road and a straight shortcut across it. The signpost on the cover reads *szybko* and *wolno*, fast and slow, after Kahneman's two systems of thinking.
 
 ---
 
