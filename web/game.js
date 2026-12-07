@@ -24,8 +24,9 @@ const keep = (review) => {
   } catch { /* the result is then shown once */ }
 };
 
-// A one-letter word (w, z, i, o, a, u) stays with the word after it.
-const tidy = (t) => t.replace(/(?<=^|[\s(„])([aiouwzAIOUWZ]) /g, "$1" + String.fromCharCode(160));
+// A one-letter word (w, z, i, o, a, u) and a number stay with what comes after them.
+const tidy = (t) => t.replace(/(?<=^|[\s(„])([aiouwzAIOUWZ]) /g, "$1" + String.fromCharCode(160))
+  .replace(/(?<=\d) (?=[\p{L}%])/gu, String.fromCharCode(160));
 
 function only(id) {
   for (const s of ["intro", "scene", "turn", "back", "result", "error"]) $(s).hidden = s !== id;
@@ -378,9 +379,11 @@ function tricks(items) {
     const d = tag("section", "trick");
     d.append(tag("h3", "part", t.name), tag("p", caught ? "summary caught" : "summary", outcome), tag("p", "lead-in", t.what));
     const list = tag("div", "solved");
-    for (const [name, value, bad] of rows) {
+    for (const [name, value, bad, note] of rows) {
       const r = tag("div", "solved-row");
-      r.append(tag("span", "q", name), tag("b", bad ? "hit" : null, value));
+      const v = tag("span", "v");
+      v.append(tag("b", bad ? "hit" : null, value), ...(note ? [tag("small", null, note)] : []));
+      r.append(tag("span", "q", name), v);
       list.append(r);
     }
     d.append(list);
@@ -404,8 +407,8 @@ function tricks(items) {
     section(TRAPS.anchor, Boolean(p?.pulled),
       !p ? "Na tym komputerze jest jeszcze za mało gier, żeby porównać twoje wyceny."
         : p.pulled ? "Liczba rzucona w pytaniu ściągnęła twoje wyceny." : "Twoje wyceny nie dały się zakotwiczyć na liczbie z pytania.",
-      prices.filter((y) => y.anchor != null).map((y) => [`${y.title}, w pytaniu ${y.question}`,
-        typical.has(y.id) ? `${y.said} (mediana bez liczby: ${num(typical.get(y.id))})` : y.said, false]));
+      prices.filter((y) => y.anchor != null).map((y) => [`${y.title}, w pytaniu\u00a0${y.question}`,
+        y.said, false, typical.has(y.id) ? `inni bez liczby: ${num(typical.get(y.id))}` : null]));
   }
   return body.length ? [{ kind: "Wynik", title: "Trzy sztuczki", body }] : [];
 }
@@ -427,8 +430,8 @@ function pull(prices) {
 
 function results(items) {
   return [
-    { kind: "Wynik testu", title: "Refleksja poznawcza", body: diagnosis(items) },
-    { kind: "Wynik testu", title: "Zagadki pod lupą", body: riddles(items) },
+    { kind: "Wynik", title: "Refleksja poznawcza", body: diagnosis(items) },
+    { kind: "Wynik", title: "Zagadki pod lupą", body: riddles(items) },
     ...tricks(items),
   ];
 }

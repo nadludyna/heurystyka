@@ -411,7 +411,9 @@ button { font: inherit; color: inherit; }
 .solved { margin-top: 6px; }
 .solved-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .solved-row .q { color: var(--fg); }
+.solved-row .v { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .solved-row b { white-space: nowrap; }
+.solved-row small { font-size: 13px; color: var(--dim); white-space: nowrap; }
 .list { margin: 6px 0 0; padding-left: 20px; }
 .list li { margin-top: 4px; }
 .fine { margin: 18px 0 0; font-size: 13.5px; color: var(--dim); }
@@ -460,8 +462,7 @@ tr:last-child > * { border-bottom: 0; }
   .scroll { padding: 2px 4px 18px; }
   .foot { padding: 0 14px; }
   .land { margin-inline: -14px; }
-  .pic { float: none; width: 170px; margin: 0 auto 12px; }
-  #scene .pic { float: right; width: 84px; margin: 0 0 6px 14px; padding: 10px; }
+  .pic, #scene .pic, #turn .pic, #result .pic { width: 84px; aspect-ratio: 1; display: grid; place-items: center; margin: 0 0 6px 14px; padding: 10px; }
   .traps, .split { grid-template-columns: 1fr; }
   .card { padding: 20px 18px; border-radius: 16px; }
   h1 { font-size: 17px; letter-spacing: .28em; }
