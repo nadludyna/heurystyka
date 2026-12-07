@@ -19,7 +19,7 @@
     </a>
     <div class="sky" data-ornament="sky" aria-hidden="true"></div>
     <div class="end">
-      <button class="ibtn" id="help" type="button" aria-haspopup="dialog" aria-label="O grze" title="O co chodzi w tej grze">
+      <button class="ibtn" id="help" type="button" aria-haspopup="dialog" aria-label="Jak to działa" title="Jak to działa">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.8"/><path d="M12 17.2v.1"/></svg>
       </button>
       <button class="ibtn" id="pin" type="button" data-win aria-pressed="false" aria-label="Okno nad innymi" title="Przypnij okno nad innymi">
@@ -43,31 +43,31 @@
       <div class="page" data-page="1">
         <div class="pic" id="intro-art-1"></div>
         <p class="kicker">Zanim ruszysz · 1 z 3</p>
-        <h2>Gra, która sprawdza, jak myślisz</h2>
-        <p class="lead">Heurystyka to skrót myślowy: odpowiedź, którą głowa podsuwa od razu, bez liczenia
-          i&nbsp;ważenia. Zwykle wystarcza, ale czasem prowadzi prosto w&nbsp;błąd.</p>
-        <p class="lead">Ta gra to krótki test z&nbsp;zadań używanych w&nbsp;badaniach psychologicznych.
-          Pokaże, jak często ufasz pierwszej myśli i&nbsp;na jakie sztuczki łatwo cię złapać.</p>
+        <h2>Gra o&nbsp;tym, jak łatwo oszukać własną głowę</h2>
+        <p class="lead">Mózg lubi chodzić na skróty. Zamiast liczyć i&nbsp;ważyć, podsuwa pierwszą odpowiedź z&nbsp;brzegu:
+          zwykle wystarcza, ale w&nbsp;zadaniach z&nbsp;haczykiem prowadzi prosto na manowce.</p>
+        <p class="lead">Przed tobą krótki test z&nbsp;łamigłówek używanych w&nbsp;badaniach psychologicznych.
+          Zobaczysz, kiedy trafiasz w&nbsp;punkt, a&nbsp;kiedy intuicja wystawia cię do wiatru.</p>
       </div>
       <div class="page" data-page="2" hidden>
         <div class="pic" id="intro-art-2"></div>
         <p class="kicker">Zanim ruszysz · 2 z 3</p>
-        <h2>Jak to wygląda</h2>
-        <p class="lead">Jesteś wędrownym kupcem i&nbsp;jedziesz na jarmark. Po drodze jest 20&nbsp;przystanków:
-          na każdym krótka sytuacja i&nbsp;jedno pytanie. Wpisujesz liczbę albo wybierasz odpowiedź.</p>
-        <p class="lead">Nie ma limitu czasu. Odpowiadaj tak, jak naprawdę uważasz. Wyniki zobaczysz
-          dopiero na końcu.</p>
+        <h2>Twoja trasa</h2>
+        <p class="lead">Wyruszasz w&nbsp;drogę jako wędrowny kupiec. Do jarmarku masz 20&nbsp;przystanków:
+          na każdym czeka krótka historia i&nbsp;jedno pytanie. Wpisujesz liczbę albo wybierasz jedną z&nbsp;opcji.</p>
+        <p class="lead">Nikt cię nie pogania. Nie ma punktów na ekranie ani podpowiedzi po drodze:
+          karty odkryjesz dopiero na mecie.</p>
       </div>
       <div class="page" data-page="3" hidden>
         <div class="pic" id="intro-art-3"></div>
         <p class="kicker">Zanim ruszysz · 3 z 3</p>
-        <h2>Co dostaniesz na końcu</h2>
+        <h2>Co czeka na jarmarku</h2>
         <ul class="list">
-          <li><b>Wynik testu</b>: ile z&nbsp;10 zagadek, jaki masz styl myślenia i&nbsp;jak wypadasz na tle innych.</li>
-          <li><b>Rozwiązania</b> każdej zagadki, z&nbsp;wyjaśnieniem.</li>
-          <li><b>Sztuczki</b>, na które się łapiesz, i&nbsp;jak się przed nimi bronić.</li>
+          <li><b>Twój wynik</b>: ile z&nbsp;10 zagadek rozgryziesz, jak myślisz i&nbsp;jak wypadasz na tle innych.</li>
+          <li><b>Rozwiązania</b> wszystkich zagadek, krok po kroku.</li>
+          <li><b>Sztuczki</b>, na które da się złapać każdy, i&nbsp;sposoby, jak im nie ulegać.</li>
         </ul>
-        <p class="fine">Około 10&nbsp;minut. Odpowiedzi zostają na tym komputerze, bez imienia.</p>
+        <p class="fine">Całość zajmie około 10&nbsp;minut. Wyniki zostają wyłącznie na tym komputerze, bez podawania imienia.</p>
       </div>
       <div class="actions">
         <button id="intro-back" class="btn" type="button" hidden>Wstecz</button>
@@ -75,17 +75,17 @@
         <button id="start" class="btn primary" type="button" hidden>Ruszam w drogę</button>
         <button id="skip" class="btn link" type="button">Znam zasady, ruszam</button>
       </div>
-      <p class="fine" id="games" hidden></p>
     </section>
 
     <dialog id="about" aria-labelledby="about-title">
-      <h2 id="about-title">O&nbsp;co chodzi w&nbsp;tej grze</h2>
-      <p>To krótki test stylu myślenia zbudowany z&nbsp;zadań używanych w&nbsp;badaniach psychologicznych.
-        Sprawdza, na ile polegasz na skrótach myślowych (heurystykach) i&nbsp;na jakie sztuczki łatwo cię złapać.</p>
-      <p>20&nbsp;przystanków, na każdym jedno pytanie. Odpowiadaj tak, jak naprawdę uważasz, bez pośpiechu.
-        Klawisze 1, 2, 3 wybierają odpowiedź, Enter zatwierdza liczbę.</p>
-      <p>Na końcu: wynik testu, rozwiązania zagadek i&nbsp;sztuczki, na które się łapiesz.</p>
-      <form method="dialog" class="actions"><button class="btn primary" type="submit" autofocus>Wracam do gry</button></form>
+      <h2 id="about-title">Jak to działa</h2>
+      <p>To test stylu myślenia oparty na klasycznych zadaniach z&nbsp;psychologii poznawczej. Sprawdza, czy zatrzymujesz
+        pierwszą, automatyczną odpowiedź, żeby ją przeliczyć, czy bierzesz ją w&nbsp;ciemno.</p>
+      <p>Masz przed sobą 20&nbsp;przystanków i&nbsp;po jednym pytaniu na każdym. Odpowiadaj tak, jak naprawdę uważasz.
+        Klawisze 1, 2, 3 wybierają opcję, Enter zatwierdza liczbę.</p>
+      <p>Na koniec zobaczysz swój wynik, wyjaśnienie każdej zagadki i&nbsp;sztuczki, na które łapią się nawet
+        najbardziej pewni siebie gracze.</p>
+      <form method="dialog" class="actions"><button class="btn primary" type="submit" autofocus>Wracam na trakt</button></form>
     </dialog>
 
     <section id="error" class="card error" hidden>
@@ -97,6 +97,7 @@
     <section id="scene" class="card" hidden>
       <div class="body">
         <div class="pic" id="scene-art"></div>
+        <p class="kicker" id="where"></p>
         <h2 id="title" tabindex="-1"></h2>
         <div class="text" id="text"></div>
       </div>
@@ -114,20 +115,29 @@
 
     <section id="turn" class="card" hidden>
       <div class="pic" id="turn-art"></div>
-      <h2>Jarmark. To był test</h2>
-      <p class="lead"><b>10 zagadek</b> to test refleksji poznawczej (CRT), używany w&nbsp;badaniach psychologicznych.
-        W&nbsp;każdej odpowiedź, która przychodzi od razu, brzmi dobrze, ale jest błędna. Test sprawdza,
-        jak często łapiesz tę pierwszą myśl i&nbsp;ją sprawdzasz.</p>
-      <p class="lead"><b>Pozostałe przystanki</b> to trzy sztuczki, na które łapie się większość ludzi:
-        te same liczby podane innymi słowami, pieniądze już wydane i&nbsp;liczba rzucona w&nbsp;pytaniu.</p>
+      <p class="kicker">Jarmark</p>
+      <h2>Koniec trasy. Czas na prawdę</h2>
+      <p class="lead">Wóz rozładowany, ale prawdziwy handel odbywał się po drodze, w&nbsp;twojej głowie.
+        Każda z&nbsp;20 sytuacji była częścią eksperymentu.</p>
+      <div class="split">
+        <div class="part-box">
+          <p class="big">10 <span>zagadek</span></p>
+          <p>Test refleksji poznawczej (CRT). Łamigłówki zaprojektowane tak, by pierwsza odpowiedź narzucała się sama
+            i&nbsp;była błędna. Z&nbsp;nich składa się twój <b>wynik od 0 do 10</b>.</p>
+        </div>
+        <div class="part-box">
+          <p class="big">10 <span>sytuacji</span></p>
+          <p>Trzy klasyczne pułapki decyzyjne: ten sam rachunek podany innymi słowami, żal za wydanymi
+            pieniędzmi i&nbsp;liczba podrzucona w&nbsp;pytaniu.</p>
+        </div>
+      </div>
       <div class="actions">
-        <button id="homeward" class="btn primary" type="button">Pokaż wynik</button>
+        <button id="homeward" class="btn primary" type="button">Zobacz swój wynik</button>
       </div>
     </section>
 
     <section id="back" class="card" hidden>
       <div class="body">
-        <div class="pic" id="back-art"></div>
         <p class="kicker" id="back-kind"></p>
         <h2 id="back-title" tabindex="-1"></h2>
         <div class="reveal" id="back-body"></div>
@@ -144,7 +154,7 @@
       <p class="lead" id="result-line"></p>
       <h3 class="over">Cztery zasady na co dzień</h3>
       <div class="traps" id="traps"></div>
-      <p class="fine">Wynik jednej gry to przybliżenie, nie diagnoza kliniczna: zmęczenie, pośpiech i&nbsp;znajomość zadań go zmieniają.</p>
+      <p class="fine">Jedna rozgrywka to migawka, nie diagnoza: zmęczenie, pośpiech albo znajomość tych zagadek potrafią mocno zmienić wynik.</p>
     </section>
   </main>
 
@@ -154,9 +164,8 @@
         <button id="again" class="btn primary small" type="button">Zagraj jeszcze raz</button>
         <a href="stats.html" class="btn small">Wyniki graczy</a>
       </div>
-      <p class="count" id="count" hidden><span class="word" id="leg">Przystanek </span><b id="step">1</b> z <span id="total">20</span></p>
     </div>
-    <div class="road" id="road" aria-hidden="true">
+    <div class="road" id="road" data-stops="20" aria-hidden="true">
       <div class="track"></div><div class="done"></div>
       <div class="stops" id="stops"></div>
       <svg class="goal" viewBox="0 0 16 26"><path d="M3 25V2"/><path class="flag" d="M3.5 2.5l10 3.5-10 3.5z"/></svg>

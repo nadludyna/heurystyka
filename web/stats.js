@@ -51,13 +51,13 @@ const of = (share, n) => `${Math.round(share * n)} z ${n}`;
 function crt(s) {
   $("crt").replaceChildren(...s.crt.flatMap((q) => {
     const other = Math.max(0, 1 - q.correct - q.intuitive);
-    if (q.n < ENOUGH) return [el("div", "label", q.title), el("span", "val none", `za mało odpowiedzi, ${q.n} z ${ENOUGH}`)];
+    if (q.n < ENOUGH) return [el("div", "label", q.title), el("span", "val none", `za mało danych (${q.n} z ${ENOUGH})`)];
     return [el("div", "label", q.title), row([
       [q.correct, "var(--series-1)"],
       [q.intuitive, "var(--series-2)"],
       [other, "var(--series-rest)", "rest"],
     ], q.n, `dobrze ${pct(q.correct)} · ${of(q.correct, q.n)}`,
-    `${q.title}: dobra odpowiedź ${pct(q.correct)}, pierwsza myśl ${pct(q.intuitive)}, inna odpowiedź ${pct(other)}; ${games(q.n)}`)];
+    `${q.title}: dobra odpowiedź ${pct(q.correct)}, pierwsza myśl ${pct(q.intuitive)}, inny błąd ${pct(other)}; ${games(q.n)}`)];
   }));
 }
 
@@ -66,7 +66,7 @@ function scores(s) {
   const counts = s.scores || [];
   const total = counts.reduce((a, b) => a + b, 0);
   if (total < ENOUGH) {
-    $("scores-note").textContent = `Wykres pojawi się po ${ENOUGH} grach z odpowiedzią na każdą zagadkę. Na razie: ${total}.`;
+    $("scores-note").textContent = `Wykres pojawi się po ${ENOUGH} pełnych grach. Na razie: ${total}.`;
     $("scores").replaceChildren();
     return;
   }
@@ -159,18 +159,18 @@ async function load() {
     if (!res.ok) throw new Error(res.status);
     s = await res.json();
   } catch {
-    $("summary").textContent = "Nie udało się wczytać wyników. Spróbuj jeszcze raz, a jeśli to nie pomoże, uruchom grę ponownie.";
+    $("summary").textContent = "Nie udało się wczytać statystyk. Spróbuj jeszcze raz, a jeśli problem wróci, uruchom program ponownie.";
     $("failed").hidden = false;
     $("retry").focus();
     return;
   }
   if (s.players < ENOUGH) {
     $("summary").textContent = s.players === 0
-      ? `Na tym komputerze nie ma jeszcze żadnej gry. Wykresy pojawią się po ${ENOUGH} grach.`
-      : `Na tym komputerze: ${games(s.players)}. Wykresy pojawią się po ${ENOUGH} grach, wcześniej procenty mówią więcej o przypadku niż o graczach.`;
+      ? `Na tym komputerze nie ma jeszcze zapisanych gier. Wykresy odblokują się po ${ENOUGH} rozgrywkach.`
+      : `Ukończone gry na tym komputerze: ${s.players}. Wykresy odblokują się po ${ENOUGH} rozgrywkach, wcześniej procenty mówią więcej o przypadku niż o graczach.`;
     return;
   }
-  $("summary").textContent = `Na tym komputerze: ${games(s.players)}.`;
+  $("summary").textContent = `Ukończone gry na tym komputerze: ${s.players}.`;
   scores(s);
   crt(s);
   frames(s);
