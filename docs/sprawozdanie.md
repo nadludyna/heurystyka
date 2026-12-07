@@ -18,8 +18,12 @@ Stanovich, 2011), i lepiej odróżniają prawdziwe wiadomości od fałszywych
 
 Gracz jest kupcem jadącym na jarmark. Po drodze odpowiada na 20 pytań, bez
 limitu czasu i bez wyników po drodze. Na końcu gra mówi, że to był test, i
-pokazuje wynik, rozwiązanie każdej zagadki i cztery zasady na co dzień.
-Całość trwa około 10 minut.
+pokazuje wynik, rozwiązanie każdej zagadki, trzy błędy decyzyjne, na które
+gracz się złapał lub nie, i cztery zasady na co dzień. Całość trwa około
+10 minut.
+
+Gra to jeden program (Go) z własnym oknem, na Windows i Linux, bez
+instalacji. Do pobrania: [github.com/nadludyna/heurystyka/releases](https://github.com/nadludyna/heurystyka/releases).
 
 ## Co mierzy
 
