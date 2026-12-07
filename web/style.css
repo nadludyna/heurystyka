@@ -102,8 +102,8 @@ html.win [data-win] { display: grid !important; }
 .scroll:not(.wide) > .card { flex: none; margin-block: auto; }
 /* A stop fills the height: the situation with its drawing on top, the question
    and the answers at the bottom, both always in the same place. */
-.scroll:not(.wide) > :is(#scene, #back) { flex: 1 0 auto; margin-block: 6px 0; display: flex; flex-direction: column; }
-:is(#scene, #back) .body { flex: 1 0 auto; display: flow-root; }
+.scroll:not(.wide) > :is(#scene, #back) { margin-block: 6px 0; }
+:is(#scene, #back) .body { display: flow-root; }
 #back .actions { margin-top: 14px; }
 #turn .lead { margin-bottom: 11px; }
 .scroll.wide > * { max-width: 880px; }
@@ -142,8 +142,6 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
    area, so it takes no height from the stop. The buttons after the game get a row. */
 .status { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
 .ended { display: flex; gap: 8px; }
-.count { position: absolute; right: 24px; bottom: calc(100% - 4px); margin: 0; font-size: 13.5px; line-height: 18px; color: var(--dim); white-space: nowrap; }
-.count b { color: var(--fg); font-weight: 600; }
 /* The ground is a strip under the road: nothing on the road reaches into it. */
 .land { height: 14px; margin: 0 -24px; pointer-events: none; }
 
@@ -299,15 +297,18 @@ button { font: inherit; color: inherit; }
 .art svg { display: block; width: 100%; height: auto; aspect-ratio: 160 / 100; overflow: visible; }
 .art.sq svg { aspect-ratio: 1; }
 /* ---- a stop: one template, nothing moves between stops ---- */
-#scene .pic { width: 150px; margin: 0 0 10px 26px; padding: 16px; }
-#back .pic { width: 110px; margin: 0 0 8px 22px; padding: 12px; }
-#turn .pic { width: 150px; padding: 16px; }
+#scene .pic { width: 120px; margin: 0 0 10px 26px; padding: 14px; }
+#turn .pic { width: 110px; padding: 12px; }
+.split { clear: both; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.part-box { border: 1px solid var(--line2); border-radius: 14px; padding: 14px 16px; }
+.part-box p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
+.part-box .big { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.1; color: var(--tonal); }
+.part-box .big span { font-size: 17px; font-weight: 650; color: var(--fg); }
 #result .pic { width: 92px; padding: 12px; }
 #scene .text p { margin: 0; }
 #scene .tale { color: var(--dim); font-size: 16px; line-height: 1.55; }
 #scene .text .facts { margin-top: 12px; }
-#scene .ask { margin-top: 18px; }
-#scene :is(.numeric, .choices) { min-height: 114px; align-content: start; }
+#scene .ask { margin-top: 22px; }
 .art path, .art circle, .art ellipse {
   fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
 }
@@ -374,8 +375,6 @@ button { font: inherit; color: inherit; }
 .kicker { margin: 0 0 2px; font-size: 13px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
 .reveal p { margin: 7px 0 0; font-size: 15.5px; line-height: 1.5; }
 .reveal .quote { color: var(--dim); }
-.reveal .verdict { display: table; margin-top: 12px; padding: 5px 12px; border-radius: 999px; font-size: 14.5px; font-weight: 650; box-shadow: inset 0 0 0 1px var(--line2); }
-.reveal .verdict.caught { color: var(--tonal); background: color-mix(in srgb, var(--acc) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 55%, transparent); }
 .reveal .why { clear: both; max-width: 66ch; }
 .reveal .study { color: var(--dim); font-size: 14.5px; }
 .reveal .summary { margin: 0; font-size: 16.5px; font-weight: 650; }
@@ -403,16 +402,15 @@ button { font: inherit; color: inherit; }
 .reveal .line b { font-weight: 650; }
 .reveal .bad b { color: var(--err); }
 .reveal .good b, .reveal b.good { color: var(--tonal); }
+.reveal b.hit { color: var(--tonal); }
+.reveal .trick .part { font-size: 16.5px; }
+.reveal .trick .summary { margin-top: 2px; font-size: 15.5px; font-weight: 600; }
+.trick + .trick { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line2); }
 .reveal .item .why { margin-top: 8px; font-size: 14.5px; }
-.reveal .item .verdict { margin-top: 10px; }
 .solved { margin-top: 6px; }
 .solved-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .solved-row .q { color: var(--fg); }
 .solved-row b { white-space: nowrap; }
-.reveal table.pull { margin-top: 8px; table-layout: auto; font-size: 14.5px; }
-.pull th, .pull td { white-space: normal; }
-.pull thead th, .pull tr:first-child th { color: var(--dim); font-weight: 500; }
-.pull td .heard { display: block; font-size: 13px; color: var(--dim); }
 .list { margin: 6px 0 0; padding-left: 20px; }
 .list li { margin-top: 4px; }
 .fine { margin: 18px 0 0; font-size: 13.5px; color: var(--dim); }
@@ -463,13 +461,10 @@ tr:last-child > * { border-bottom: 0; }
   .land { margin-inline: -14px; }
   .pic { float: none; width: 170px; margin: 0 auto 12px; }
   #scene .pic { float: right; width: 84px; margin: 0 0 6px 14px; padding: 10px; }
-  #back .pic { float: right; width: 64px; margin: 0 0 4px 12px; padding: 8px; }
-  .traps { grid-template-columns: 1fr; }
+  .traps, .split { grid-template-columns: 1fr; }
   .card { padding: 20px 18px; border-radius: 16px; }
   h1 { font-size: 17px; letter-spacing: .28em; }
   .logo { width: 38px; height: 38px; border-radius: 10px; }
-  .count { right: 14px; }
-  .count .word { display: none; }
   .numeric { flex-direction: column; flex-wrap: nowrap; }
   .numeric .field { flex: none; }
   .chart { grid-template-columns: 1fr; }

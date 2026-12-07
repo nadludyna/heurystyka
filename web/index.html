@@ -75,7 +75,6 @@
         <button id="start" class="btn primary" type="button" hidden>Ruszam w drogę</button>
         <button id="skip" class="btn link" type="button">Znam zasady, ruszam</button>
       </div>
-      <p class="fine" id="games" hidden></p>
     </section>
 
     <dialog id="about" aria-labelledby="about-title">
@@ -97,6 +96,7 @@
     <section id="scene" class="card" hidden>
       <div class="body">
         <div class="pic" id="scene-art"></div>
+        <p class="kicker" id="where"></p>
         <h2 id="title" tabindex="-1"></h2>
         <div class="text" id="text"></div>
       </div>
@@ -114,12 +114,21 @@
 
     <section id="turn" class="card" hidden>
       <div class="pic" id="turn-art"></div>
-      <h2>Jarmark. To był test</h2>
-      <p class="lead"><b>10 zagadek</b> to test refleksji poznawczej (CRT), używany w&nbsp;badaniach psychologicznych.
-        W&nbsp;każdej odpowiedź, która przychodzi od razu, brzmi dobrze, ale jest błędna. Test sprawdza,
-        jak często łapiesz tę pierwszą myśl i&nbsp;ją sprawdzasz.</p>
-      <p class="lead"><b>Pozostałe przystanki</b> to trzy sztuczki, na które łapie się większość ludzi:
-        te same liczby podane innymi słowami, pieniądze już wydane i&nbsp;liczba rzucona w&nbsp;pytaniu.</p>
+      <p class="kicker">Jarmark</p>
+      <h2>To był test</h2>
+      <p class="lead">Towar dowieziony. Teraz zobaczysz, co sprawdzała droga.</p>
+      <div class="split">
+        <div class="part-box">
+          <p class="big">10 <span>zagadek</span></p>
+          <p>Test refleksji poznawczej (CRT). Pierwsza odpowiedź, która przychodzi do głowy, brzmi dobrze, ale jest błędna.
+            Z&nbsp;zagadek jest twój <b>wynik od 0 do 10</b>.</p>
+        </div>
+        <div class="part-box">
+          <p class="big">10 <span>sytuacji</span></p>
+          <p>Trzy sztuczki, na które łapie się większość ludzi: te same liczby w&nbsp;innych słowach,
+            pieniądze już wydane i&nbsp;liczba rzucona w&nbsp;pytaniu.</p>
+        </div>
+      </div>
       <div class="actions">
         <button id="homeward" class="btn primary" type="button">Pokaż wynik</button>
       </div>
@@ -127,7 +136,6 @@
 
     <section id="back" class="card" hidden>
       <div class="body">
-        <div class="pic" id="back-art"></div>
         <p class="kicker" id="back-kind"></p>
         <h2 id="back-title" tabindex="-1"></h2>
         <div class="reveal" id="back-body"></div>
@@ -154,9 +162,8 @@
         <button id="again" class="btn primary small" type="button">Zagraj jeszcze raz</button>
         <a href="stats.html" class="btn small">Wyniki graczy</a>
       </div>
-      <p class="count" id="count" hidden><span class="word" id="leg">Przystanek </span><b id="step">1</b> z <span id="total">20</span></p>
     </div>
-    <div class="road" id="road" aria-hidden="true">
+    <div class="road" id="road" data-stops="20" aria-hidden="true">
       <div class="track"></div><div class="done"></div>
       <div class="stops" id="stops"></div>
       <svg class="goal" viewBox="0 0 16 26"><path d="M3 25V2"/><path class="flag" d="M3.5 2.5l10 3.5-10 3.5z"/></svg>
