@@ -252,8 +252,6 @@ button { font: inherit; color: inherit; }
 .btn.small { height: 36px; padding: 0 14px; border-radius: 10px; font-size: 14px; gap: 6px; }
 .btn.small:has(svg) { padding-left: 10px; }
 .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#sound .off, #sound[aria-pressed="false"] .on { display: none; }
-#sound[aria-pressed="false"] .off { display: inline; }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 
 /* ---- answers ---- */
@@ -332,7 +330,26 @@ button { font: inherit; color: inherit; }
 .art .rig .mane { stroke-width: calc(3px / var(--s, 1)); }
 .art .rig .hat, .art .rig .wheel .spokes { stroke-width: calc(1.6px / var(--s, 1)); }
 .art .w { stroke-width: 5; }
+.art .road { opacity: .35; }
 .art .n circle { fill: var(--card); stroke: none; }
+
+/* ---- start: three pages before the road ---- */
+#intro .lead { font-size: 16.5px; }
+#intro .lead + .lead { margin-top: 0; }
+.btn.link { border: 0; height: auto; padding: 6px 4px; margin-left: auto; color: var(--dim); font-weight: 500; font-size: 14px; }
+.btn.link:hover { background: none; color: var(--fg); text-decoration: underline; }
+
+/* ---- what the game is about, at any moment (the ? in the header) ---- */
+#about {
+  max-width: min(560px, calc(100vw - 40px)); max-height: calc(100vh - 60px); overflow: auto;
+  padding: 22px 26px; border: 1px solid var(--line2); border-radius: 18px;
+  background: var(--card); color: var(--fg); box-shadow: var(--shadow);
+  -webkit-user-select: text; user-select: text;
+}
+#about::backdrop { background: rgba(10, 6, 14, .55); }
+#about h3 { margin: 14px 0 4px; font-size: 16px; font-weight: 650; }
+#about p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--dim); }
+#about .actions { margin-top: 18px; }
 
 /* ---- start ---- */
 .lead { font-size: 17px; line-height: 1.6; }
@@ -357,13 +374,47 @@ button { font: inherit; color: inherit; }
 .kicker { margin: 0 0 2px; font-size: 13px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
 .reveal p { margin: 7px 0 0; font-size: 15.5px; line-height: 1.5; }
 .reveal .quote { color: var(--dim); }
-.reveal .said .label { color: var(--dim); }
-.reveal .said b { font-weight: 650; }
-.reveal .said + .said { margin-top: 2px; }
 .reveal .verdict { display: table; margin-top: 12px; padding: 5px 12px; border-radius: 999px; font-size: 14.5px; font-weight: 650; box-shadow: inset 0 0 0 1px var(--line2); }
 .reveal .verdict.caught { color: var(--tonal); background: color-mix(in srgb, var(--acc) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 55%, transparent); }
 .reveal .why { clear: both; max-width: 66ch; }
 .reveal .study { color: var(--dim); font-size: 14.5px; }
+.reveal .summary { margin: 0; font-size: 16.5px; font-weight: 650; }
+.reveal .summary.caught { color: var(--tonal); }
+.reveal .lead-in { margin-top: 6px; color: var(--dim); }
+.reveal .rule { margin-top: 14px; padding-left: 10px; border-left: 2px solid var(--acc); font-weight: 600; }
+.reveal .score { margin: 0; font-size: 17px; color: var(--dim); }
+.reveal .score b { font-size: 40px; line-height: 1.1; color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
+.reveal .band { margin-top: 8px; color: var(--dim); }
+.reveal .band b { color: var(--fg); }
+.scale { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; margin-top: 10px; max-width: 440px; }
+.scale .cell { height: 26px; display: grid; place-items: center; border-radius: 6px; font-size: 12.5px; color: var(--dim); font-variant-numeric: tabular-nums; background: var(--line); }
+.scale .b1 { background: color-mix(in srgb, var(--acc) 12%, var(--line)); }
+.scale .b2 { background: color-mix(in srgb, var(--acc) 24%, var(--line)); }
+.scale .you { background: var(--acc); color: var(--on-acc); font-weight: 700; }
+.reveal .part { margin: 18px 0 0; font-size: 15px; font-weight: 650; }
+.reveal .part:first-child { margin-top: 2px; }
+.item { clear: both; margin-top: 10px; padding: 10px 14px 12px; border: 1px solid var(--line2); border-radius: 12px; }
+.item.wrong { border-color: color-mix(in srgb, var(--err) 45%, transparent); }
+.reveal .item p { margin-top: 4px; }
+.reveal .item .name { margin: 0; font-size: 13px; font-weight: 650; color: var(--dim); }
+.reveal .item .q { margin: 2px 0 8px; font-size: 15.5px; font-weight: 600; }
+.reveal .line { display: grid; grid-template-columns: 11.5em 1fr; gap: 0 10px; margin-top: 3px; }
+.reveal .line .label { color: var(--dim); }
+.reveal .line b { font-weight: 650; }
+.reveal .bad b { color: var(--err); }
+.reveal .good b, .reveal b.good { color: var(--tonal); }
+.reveal .item .why { margin-top: 8px; font-size: 14.5px; }
+.reveal .item .verdict { margin-top: 10px; }
+.solved { margin-top: 6px; }
+.solved-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.solved-row .q { color: var(--fg); }
+.solved-row b { white-space: nowrap; }
+.reveal table.pull { margin-top: 8px; table-layout: auto; font-size: 14.5px; }
+.pull th, .pull td { white-space: normal; }
+.pull thead th, .pull tr:first-child th { color: var(--dim); font-weight: 500; }
+.pull td .heard { display: block; font-size: 13px; color: var(--dim); }
+.list { margin: 6px 0 0; padding-left: 20px; }
+.list li { margin-top: 4px; }
 .fine { margin: 18px 0 0; font-size: 13.5px; color: var(--dim); }
 .error { border-color: color-mix(in srgb, var(--err) 55%, transparent); }
 
@@ -405,6 +456,7 @@ tr:last-child > * { border-bottom: 0; }
 @media (max-width: 600px) { .sky { display: none; } }
 @media (max-width: 760px) { html.win .sky { display: none; } }
 @media (max-width: 520px) {
+  .reveal .line { grid-template-columns: 1fr; }
   .top { padding: 14px 8px 8px 14px; gap: 8px; }
   .scroll { padding: 2px 4px 18px; }
   .foot { padding: 0 14px; }

@@ -11,7 +11,7 @@ import (
 
 func TestPagesLoadTheirScripts(t *testing.T) {
 	for page, scripts := range map[string][]string{
-		"index.html": {"frame.js", "sound.js", "art.js", "game.js"},
+		"index.html": {"frame.js", "art.js", "game.js"},
 		"stats.html": {"frame.js", "stats.js"},
 	} {
 		b, err := fs.ReadFile(Web(), page)
@@ -38,7 +38,7 @@ func TestEverySceneHasItsDrawingAndNoOther(t *testing.T) {
 	for _, m := range regexp.MustCompile("(?m)^  ([a-z]+): `").FindAllStringSubmatch(string(b), -1) {
 		drawn[m[1]] = true
 	}
-	want := map[string]bool{"intro": true, "turn": true, "result": true}
+	want := map[string]bool{"skrot": true, "intro": true, "nauka": true, "turn": true, "result": true}
 	for _, s := range game.Scenarios {
 		want[s.ID] = true
 		if !drawn[s.ID] {
@@ -71,6 +71,8 @@ func TestAnchorDrawingsShowNoNumber(t *testing.T) {
 	}
 }
 
+// The start explains what a heuristic is, since the game is named after it,
+// but no trap of this road may be named before the fair.
 func TestNothingNamesATrapBeforeTheFair(t *testing.T) {
 	b, err := fs.ReadFile(Web(), "index.html")
 	if err != nil {
@@ -90,7 +92,7 @@ func TestNothingNamesATrapBeforeTheFair(t *testing.T) {
 	}
 	for _, text := range seen {
 		low := strings.ToLower(text)
-		for _, word := range []string{"pułapk", "heuryst", "ramowan", "kotwic", "utopion", "pierwsza myśl"} {
+		for _, word := range []string{"pułapk", "ramowan", "kotwic", "utopion", "zakotwicz", "pierwsza myśl", "liczba w pytaniu", "już zapłacon", "inne słowa"} {
 			if strings.Contains(low, word) {
 				t.Errorf("%q is said before the fair in %q", word, text)
 			}

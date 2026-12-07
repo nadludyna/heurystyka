@@ -47,8 +47,14 @@
 
     <div id="charts" hidden>
       <section class="card enter">
-        <h2>Pierwsza myśl</h2>
-        <p class="dim small">Sześć zagadek, w&nbsp;których pierwsza odpowiedź, jaka przychodzi do głowy, jest błędna.</p>
+        <h2>Wynik testu</h2>
+        <p class="dim small" id="scores-note">Ile z&nbsp;10 zagadek rozwiązali gracze, którzy odpowiedzieli na wszystkie.</p>
+        <div class="chart" id="scores"></div>
+      </section>
+
+      <section class="card enter">
+        <h2>Zagadki po kolei</h2>
+        <p class="dim small">Dziesięć zagadek, w&nbsp;których pierwsza odpowiedź, jaka przychodzi do głowy, jest błędna.</p>
         <div class="legend">
           <span><span class="swatch" style="background:var(--series-1)"></span>dobra odpowiedź</span>
           <span><span class="swatch" style="background:var(--series-2)"></span>pierwsza myśl, błędna</span>

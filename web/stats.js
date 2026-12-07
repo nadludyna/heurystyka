@@ -51,6 +51,7 @@ const of = (share, n) => `${Math.round(share * n)} z ${n}`;
 function crt(s) {
   $("crt").replaceChildren(...s.crt.flatMap((q) => {
     const other = Math.max(0, 1 - q.correct - q.intuitive);
+    if (q.n < ENOUGH) return [el("div", "label", q.title), el("span", "val none", `za mało odpowiedzi, ${q.n} z ${ENOUGH}`)];
     return [el("div", "label", q.title), row([
       [q.correct, "var(--series-1)"],
       [q.intuitive, "var(--series-2)"],
@@ -58,6 +59,20 @@ function crt(s) {
     ], q.n, `dobrze ${pct(q.correct)} · ${of(q.correct, q.n)}`,
     `${q.title}: dobra odpowiedź ${pct(q.correct)}, pierwsza myśl ${pct(q.intuitive)}, inna odpowiedź ${pct(other)}; ${games(q.n)}`)];
   }));
+}
+
+// How many riddles each player solved, over the games where every one was answered.
+function scores(s) {
+  const counts = s.scores || [];
+  const total = counts.reduce((a, b) => a + b, 0);
+  if (total < ENOUGH) {
+    $("scores-note").textContent = `Wykres pojawi się po ${ENOUGH} grach z odpowiedzią na każdą zagadkę. Na razie: ${total}.`;
+    $("scores").replaceChildren();
+    return;
+  }
+  $("scores").replaceChildren(...counts.flatMap((n, k) => [el("div", "label", `${k} z ${counts.length - 1}`),
+    row([[n / total, "var(--series-1)"]], total, `${pct(n / total)} · ${n} z ${total}`,
+      `${k} z ${counts.length - 1} dobrze: ${games(n)} z ${total}`)]));
 }
 
 function frames(s) {
@@ -156,6 +171,7 @@ async function load() {
     return;
   }
   $("summary").textContent = `Na tym komputerze: ${games(s.players)}.`;
+  scores(s);
   crt(s);
   frames(s);
   sunk(s);

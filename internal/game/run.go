@@ -111,14 +111,17 @@ func (r Run) Variants() map[string]string {
 	return m
 }
 
-// wellSpread rejects orders where two items of the same kind are next to each
-// other or the two frames of one pair are closer than 4 steps.
+// wellSpread rejects orders where two situations of the same kind are next
+// to each other, three riddles come in a row, or the two frames of one pair
+// are closer than 4 steps.
 func wellSpread(steps []Step) bool {
 	pairPos := map[string]int{}
 	for i, st := range steps {
 		s := st.Scenario
 		if i > 0 && steps[i-1].Scenario.Kind == s.Kind {
-			return false
+			if s.Kind != KindCRT || (i > 1 && steps[i-2].Scenario.Kind == KindCRT) {
+				return false
+			}
 		}
 		if s.Pair != "" {
 			if j, ok := pairPos[s.Pair]; ok && i-j < 4 {
