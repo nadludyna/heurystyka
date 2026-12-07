@@ -38,15 +38,17 @@ Gracz jest wędrownym kupcem, który wiezie towar na jarmark. Gra trwa około
    refleksji poznawczej, a pozostałe przystanki to trzy sztuczki.
 4. **Wynik (5 kart).**
    - *Refleksja poznawcza:* wynik X z 10 na skali 0–10, styl myślenia, ile
-     razy wygrała pierwsza myśl, wynik w trzech zagadkach Fredericka na tle
-     średniej z jego badań, miejsce wśród graczy na tym komputerze i co wynik
-     znaczy według badań.
-   - *Zagadki po kolei:* każda z 10 zagadek, odpowiedź gracza, a przy błędnej
-     dobra odpowiedź z wyjaśnieniem.
-   - *Trzy sztuczki:* ramowanie, utopione koszty, zakotwiczenie: wybory
-     gracza, werdykt, wynik oryginalnego badania i zasada „na przyszłość”.
-5. **Dom.** Wynik w jednym zdaniu, sztuczki, na które gracz się złapał, i
-   cztery zasady na co dzień, po jednej na każde zjawisko.
+     razy wygrała pierwsza myśl; na tle innych: wynik w trzech zagadkach
+     Fredericka wobec średniej z jego badań i miejsce wśród graczy na tym
+     komputerze; co wynik znaczy według badań.
+   - *Zagadki i rozwiązania:* najpierw błędne odpowiedzi, każda z pytaniem,
+     odpowiedzią gracza, prawidłową odpowiedzią i wyjaśnieniem; potem lista
+     zagadek rozwiązanych dobrze.
+   - *Trzy sztuczki:* ramowanie, utopione koszty, zakotwiczenie: każda
+     sytuacja z wyborem gracza i werdyktem, wynik oryginalnego badania i
+     zasada „na przyszłość”.
+5. **Dom.** Wynik testu i styl w jednym zdaniu, sztuczki, na które gracz się
+   złapał, i cztery zasady na co dzień, po jednej na każde zjawisko.
 
 ## 3. Zadania
 

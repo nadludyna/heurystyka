@@ -243,11 +243,6 @@ const tag = (t, cls, text) => {
   if (text != null) e.textContent = tidy(text);
   return e;
 };
-const said = (label, value) => {
-  const p = tag("p", "said");
-  p.append(tag("span", "label", label), tag("b", null, value));
-  return p;
-};
 const verdict = (caught, text) => tag("p", caught ? "verdict caught" : "verdict", text);
 const times = (n) => `${n} ${plural(n, "raz", "razy", "razy")}`;
 const num = (n) => {
@@ -318,7 +313,7 @@ function peers(right) {
   if (total < PEERS) return null;
   const below = scores.slice(0, right).reduce((a, b) => a + b, 0);
   const share = (n) => `${Math.round((n / total) * 100)}%`;
-  return `Na tym komputerze niższy wynik miało ${share(below)} graczy, taki sam ${share(scores[right] || 0)} (${total} ${plural(total, "gra", "gry", "gier")} z pełnym testem).`;
+  return `Na tym komputerze niższy wynik ma ${share(below)} graczy, taki sam ${share(scores[right] || 0)} (${total} ${plural(total, "gra", "gry", "gier")} z pełnym testem).`;
 }
 
 function diagnosis(items) {
@@ -328,31 +323,63 @@ function diagnosis(items) {
   head.append(tag("b", null, String(s.right)), ` z ${s.n}`);
   const band = tag("p", "band");
   band.append(tag("b", null, s.band.name), ` · ${s.band.style}`);
+  const first = tag("p", null, "Typowa pomyłka, czyli pierwsza myśl: ");
+  first.append(tag("b", null, s.first ? `${times(s.first)} na ${s.n}` : "ani razu"));
+  const compare = [
+    ...(fred.length === 3 ? [`Trzy zagadki to oryginalny test Fredericka (miecz, kowale, rzęsa). Masz z nich ${fred.filter((x) => x.right).length} z 3, a średnia w jego badaniach to 1,24 z 3 (3428 osób).`] : []),
+    ...[peers(s.right)].filter(Boolean),
+  ];
   return [
     head, scale(s.right, s.n), band,
-    tag("p", "why", s.band.what),
-    said("Pierwsza myśl wygrała: ", s.first ? `${times(s.first)} na ${s.n}` : "ani razu"),
-    ...(fred.length === 3 ? [tag("p", "why", `Trzy zagadki pochodzą z oryginalnego testu Fredericka (miecz, kowale, rzęsa): masz z nich ${fred.filter((x) => x.right).length} z 3. Średnia w jego badaniach to 1,24 z 3 (3428 osób).`)] : []),
-    ...[peers(s.right)].filter(Boolean).map((t) => tag("p", "why", t)),
-    tag("p", "why study", "Co to znaczy: test mierzy, czy zatrzymujesz pierwszą myśl i ją sprawdzasz. W badaniach osoby z wyższym wynikiem lepiej odróżniają prawdziwe nagłówki od fałszywych (Pennycook i Rand, 2019) i rzadziej ulegają innym błędom myślenia, niezależnie od inteligencji (Toplak, West i Stanovich, 2011)."),
+    tag("p", null, s.band.what),
+    first,
+    ...(compare.length ? [tag("h3", "part", "Na tle innych"), ...compare.map((t) => tag("p", null, t))] : []),
+    tag("h3", "part", "Co to znaczy"),
+    tag("p", null, "Test mierzy, czy zatrzymujesz pierwszą myśl i ją sprawdzasz. W badaniach osoby z wyższym wynikiem lepiej odróżniają prawdziwe nagłówki od fałszywych (Pennycook i Rand, 2019) i rzadziej ulegają innym błędom myślenia, niezależnie od inteligencji (Toplak, West i Stanovich, 2011)."),
   ];
 }
 
+// One situation on a result card: its name, the question, then a line each
+// for what was given and what was right.
+function item(cls, name, ask) {
+  const d = tag("div", `item ${cls}`);
+  d.append(tag("p", "name", name));
+  if (ask) d.append(tag("p", "q", ask));
+  return d;
+}
+function line(label, value, cls) {
+  const p = tag("p", cls ? `line ${cls}` : "line");
+  p.append(tag("span", "label", label), tag("b", null, value));
+  return p;
+}
+
 function riddles(items) {
-  return [
-    ...scoreOf(items).crt.map((x) => {
-      const row = tag("div", x.right ? "riddle ok" : "riddle");
-      row.append(tag("span", "mark", x.right ? "✓" : "✗"));
-      const body = tag("div");
-      const head = tag("p", "head");
-      head.append(tag("b", null, x.title), " ", tag("span", "q", x.ask));
-      body.append(head, tag("p", null, `Twoja odpowiedź: ${x.said}${x.first ? " (pierwsza myśl)" : ""}`));
-      if (!x.right) body.append(tag("p", "why", `Dobra: ${x.answer}. ${x.why}`));
-      row.append(body);
-      return row;
-    }),
-    tag("p", "why study", "Zagadki: Frederick (2005), Thomson i Oppenheimer (2016), Toplak, West i Stanovich (2014), przeniesione w świat kupca z tymi samymi liczbami."),
-  ];
+  const crt = scoreOf(items).crt;
+  const wrong = crt.filter((x) => !x.right), right = crt.filter((x) => x.right);
+  const out = [];
+  if (wrong.length) {
+    out.push(tag("h3", "part", `Błędne odpowiedzi: ${wrong.length}`));
+    for (const x of wrong) {
+      const d = item("wrong", x.title, x.ask);
+      d.append(
+        line("Twoja odpowiedź", x.said + (x.first ? " (pierwsza myśl)" : ""), "bad"),
+        line("Prawidłowa odpowiedź", x.answer, "good"),
+        tag("p", "why", x.why));
+      out.push(d);
+    }
+  }
+  if (right.length) {
+    out.push(tag("h3", "part", `Prawidłowe odpowiedzi: ${right.length}`));
+    const list = tag("div", "solved");
+    for (const x of right) {
+      const r = tag("div", "solved-row");
+      r.append(tag("span", "q", x.ask), tag("b", "good", x.said));
+      list.append(r);
+    }
+    out.push(list);
+  }
+  out.push(tag("p", "why study", "Zagadki pochodzą z badań Fredericka (2005), Thomsona i Oppenheimera (2016) oraz Toplak, Westa i Stanovicha (2014). Liczby są takie same jak w oryginałach, zmieniona jest tylko sceneria."));
+  return out;
 }
 
 function tricks(items) {
@@ -361,27 +388,38 @@ function tricks(items) {
   const rule = (t) => tag("p", "rule", `Na przyszłość: ${t.rule}`);
   if (pairs.length) cards.push({ art: pairs[0][0].id, trap: TRAPS.frame, body: [
     tag("p", "lead-in", TRAPS.frame.what),
-    ...pairs.flatMap(([g, l]) => [
-      said(`${g.title}: `, g.label), said(`${l.title}: `, l.label),
-      g.value !== l.value ? verdict(true, "Słowa zmieniły twój wybór") : verdict(false, "Wybierasz tak samo: słowa nie zadziałały"),
-      tag("p", "why", g.why),
-    ]),
+    ...pairs.map(([g, l]) => {
+      const d = item("", g.group);
+      d.append(
+        line("Opis jako zysk", g.label),
+        line("Opis jako strata", l.label),
+        g.value !== l.value ? verdict(true, "Słowa zmieniły twój wybór") : verdict(false, "Wybierasz tak samo: słowa nie zadziałały"),
+        tag("p", "why", g.why));
+      return d;
+    }),
     tag("p", "why study", "W badaniach pewną opcję przy zysku wybierało 72–84% osób, przy stracie tylko 22–31% (Tversky i Kahneman, 1981; Kahneman i Tversky, 1979)."),
     rule(TRAPS.frame),
   ] });
   if (sunk.length) cards.push({ art: sunk[0].id, trap: TRAPS.sunk, body: [
     tag("p", "lead-in", TRAPS.sunk.what),
-    ...sunk.flatMap((x) => [
-      said(`${x.title}: `, x.label),
-      x.value === "keep" ? verdict(true, "Zostajesz przy opłaconym") : verdict(false, "Nie dajesz się"),
-      tag("p", "why", x.why),
-    ]),
-    tag("p", "why study", "Pierwowzory: Arkes i Blumer (1985)."),
+    ...sunk.map((x) => {
+      const d = item("", x.title, x.ask);
+      d.append(
+        line("Twój wybór", x.label),
+        x.value === "keep" ? verdict(true, "Zostajesz przy opłaconym") : verdict(false, "Nie dajesz się"),
+        tag("p", "why", x.why));
+      return d;
+    }),
+    tag("p", "why study", "Sytuacje przeniesione z badań Arkesa i Blumer (1985)."),
     rule(TRAPS.sunk),
   ] });
   if (prices.length) cards.push({ art: prices[0].id, trap: TRAPS.anchor, body: [
     tag("p", "lead-in", TRAPS.anchor.what),
-    ...prices.map((y) => said(y.question ? `${y.title}, w pytaniu ${y.question}: ` : `${y.title}, pytanie bez liczby: `, y.said)),
+    ...prices.map((y) => {
+      const d = item("", y.title);
+      d.append(line("Liczba w pytaniu", y.question || "nie było"), line("Twoja wycena", y.said));
+      return d;
+    }),
     ...others(prices),
     tag("p", "why study", "W badaniu Tversky’ego i Kahnemana (1974) ludzie, którzy wylosowali na kole fortuny 10, oceniali, że kraje Afryki to 25% członków ONZ, a ci, którzy wylosowali 65, że 45%."),
     rule(TRAPS.anchor),
@@ -394,16 +432,27 @@ function tricks(items) {
 function others(prices) {
   const rows = (group?.anchors || []).filter((a) => a.n.high >= ENOUGH && a.n.low >= ENOUGH)
     .filter((a) => prices.some((y) => y.id === a.id));
-  if (!rows.length) return [tag("p", "why", "U jednej osoby tego nie widać, bo każdy gracz słyszy inne liczby. Widać to u wielu graczy naraz, na stronie „Wyniki graczy”.")];
-  return [tag("p", "why", "Tak wyceniali gracze na tym komputerze (środkowa wycena):"),
-    ...rows.map((a) => said(`${a.title}: `,
-      `po ${num(a.high)} na ${num(a.median.high)}, po ${num(a.low)} na ${num(a.median.low)} monet`))];
+  if (!rows.length) return [tag("p", "why", "U jednej osoby tego nie widać, bo każdy gracz słyszy inne liczby. Widać to dopiero u wielu graczy, na stronie „Wyniki graczy”.")];
+  const t = tag("table", "pull");
+  const head = tag("tr");
+  head.append(tag("th", null, "Przedmiot"), tag("th", null, "Po wysokiej liczbie"), tag("th", null, "Po niskiej liczbie"));
+  const cell = (price, heard) => {
+    const td = tag("td");
+    td.append(tag("b", null, `${num(price)} monet`), tag("span", "heard", `w pytaniu ${num(heard)}`));
+    return td;
+  };
+  t.append(head, ...rows.map((a) => {
+    const tr = tag("tr");
+    tr.append(tag("th", null, a.title), cell(a.median.high, a.high), cell(a.median.low, a.low));
+    return tr;
+  }));
+  return [tag("p", "why", "Środkowa wycena graczy na tym komputerze, zależnie od tego, jaką liczbę usłyszeli w pytaniu:"), t];
 }
 
 function results(items) {
   return [
     { art: "skrot", kind: "Wynik testu", title: "Refleksja poznawcza", body: diagnosis(items) },
-    { art: "nauka", kind: "Wynik testu", title: "Zagadki po kolei", body: riddles(items) },
+    { art: "nauka", kind: "Wynik testu", title: "Zagadki i rozwiązania", body: riddles(items) },
     ...tricks(items),
   ];
 }
@@ -439,11 +488,11 @@ function renderResult(items) {
   const changed = pairs.filter(([a, b]) => a.value !== b.value).length;
   const stayed = sunk.filter((x) => x.value === "keep").length;
 
-  $("result-title").textContent = tidy(`Refleksja: ${s.right} z ${s.n}. ${s.band.name}`);
-  const caught = [changed && TRAPS.frame.name, stayed && TRAPS.sunk.name].filter(Boolean);
-  $("result-line").textContent = tidy(caught.length
-    ? `Sztuczki, na które się łapiesz: ${caught.join(" i ").toLowerCase()}.`
-    : "Żadna ze sztuczek, które da się zobaczyć u jednej osoby, cię nie złapała.");
+  $("result-title").textContent = tidy(`Wynik testu: ${s.right} z ${s.n}`);
+  const caught = [changed && TRAPS.frame.name, stayed && TRAPS.sunk.name].filter(Boolean).map((n) => `„${n}”`);
+  $("result-line").textContent = tidy(`${s.band.name} (${s.band.style}). ` + (caught.length
+    ? `${caught.length > 1 ? "Sztuczki, na które się łapiesz" : "Sztuczka, na którą się łapiesz"}: ${caught.join(" i ")}.`
+    : "Żadna ze sztuczek, które da się zobaczyć u jednej osoby, cię nie złapała."));
 
   const cards = [];
   if (s.n) cards.push(trap(TRAPS.crt,
