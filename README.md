@@ -16,13 +16,13 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-101510?style=flat-square" alt="License: MIT"></a>
 </p>
 
-You play a travelling merchant. On the road you get riddles where the first answer that comes to mind is wrong, the same choice told once as a gain and once as a loss, things already paid for, and prices to guess after hearing a number. Then you ride back the same road and see, stop by stop, where a trap worked on you and why. Made as a university course project (*Projekt w wybranym zakresie kształcenia*), with the tasks taken from classic behavioural economics research.
+You play a travelling merchant. On the road you get riddles where the first answer that comes to mind is wrong, the same choice told once as a gain and once as a loss, things already paid for, and prices to guess after hearing a number. Then you ride back the same road and see, stop by stop, where a trap worked on you and why, and at home you get four rules to take on the next road, one per trap. Made as a university course project (*Projekt w wybranym zakresie kształcenia*), with the tasks taken from classic behavioural economics research.
 
 > *Na rozstaju zawsze są dwie drogi: szybko i wolno. Gra patrzy, którą wybierasz.*<br>
 > At every crossroads there are two roads, fast and slow. The game watches which one you take.
 
 <p align="center">
-  <img src="docs/screenshot.png" width="760" alt="The game window at the third of its 16 stops: a pond overgrown with duckweed. A title, a pictogram of water, a few lines of story in grey, what the fisherman says, the question and a field for the answer; the wagon on the road at the bottom shows how far the journey has gone">
+  <img src="docs/screenshot.png" width="760" alt="The game window at the third of its 16 stops: a pond overgrown with duckweed. A title, a pictogram of water, one line saying where you are, what the fisherman says, the question and a field for the answer; the wagon on the road at the bottom shows how far the journey has gone">
 </p>
 
 ---
@@ -31,20 +31,18 @@ You play a travelling merchant. On the road you get riddles where the first answ
 
 1. Download the archive for your system from [Releases](https://github.com/nadludyna/heurystyka/releases/latest) and unpack it.
 2. Run `heurystyka.exe` on Windows or `heurystyka` on Linux. The game opens in a window of its own.
-3. Go through 16 stops on the road, a few minutes. At the fair you learn what the stops were, and the way back shows each trap; the **Wyniki graczy** button shows everyone's results.
+3. Go through 16 stops on the road, a few minutes. At the fair you learn what the stops were, the way back shows each trap, and home gives four rules; the **Wyniki graczy** button shows everyone's results.
 
 ---
 
 ### // What it does
 
-- **Riddles.** Six riddles where the first answer that comes to mind is wrong (the Cognitive Reflection Test, Frederick 2005; Thomson and Oppenheimer 2016). After the game, each wrong answer gets the right one and why.
-- **The same choice, other words.** Two pairs of the same choice, once told as gains and once as losses (Tversky and Kahneman 1981; Kahneman and Tversky 1979). After the game you see both of your choices side by side.
-- **Already paid for.** Three chances to throw good money after bad (Arkes and Blumer 1985).
-- **Prices.** Three things to price, each asked with a high number, a low one or none. The pull of the number shows only across many players, so it is on the **Wyniki graczy** page, not in your result (Tversky and Kahneman 1974; Jacowitz and Kahneman 1995).
-- **A different road every time, told as one story.** The order of the stops and the numbers in the price questions are drawn for each player; a sentence about the road before each stop makes any order read as one journey.
-- **A drawing at every stop.** One familiar pictogram of what the stop is about, and nothing that leans toward an answer.
-- **The road leads merchants astray.** The start says so, without saying how. At the fair you learn that every stop was a trap for a mental shortcut; then you ride back the same road and each stop shows whether its trap worked and why. Home gives the count out of 11 and the four traps by name.
-- **A count, not a rating.** One game is too few questions to rate anyone. The result counts the traps that worked in this one game, with no norm or percentile, and says that this is a game, not a diagnosis.
+- **Four traps, 16 stops.** Six riddles where the first answer that comes to mind is wrong (Frederick 2005; Thomson and Oppenheimer 2016), two choices told once as gains and once as losses (Tversky and Kahneman 1981; Kahneman and Tversky 1979), three chances to throw good money after bad (Arkes and Blumer 1985) and three prices asked with a high number, a low one or none (Tversky and Kahneman 1974).
+- **Plain stops.** Each stop is one sentence of where you are, the facts and the question. The order of the stops and the numbers in the price questions are drawn for each player.
+- **Nothing gives the answer away.** The answer key stays on the server until the end, every answer makes the same click, and the drawing at each stop is one pictogram of the thing it is about.
+- **The way back.** At the fair you learn that every stop was a trap; riding home, each stop shows whether its trap worked on you and why, next to the original experiment.
+- **Four rules to take home.** Home counts the traps that worked out of 11 and gives each trap a check question that catches it, with where it waits in everyday life (discounts, "90% fat-free", a boring film, a crossed-out price).
+- **A count, not a rating.** One game is too few questions to rate anyone: no norm, no percentile. The pull of the number in a price question shows only across many players, so it is on the **Wyniki graczy** page and on its card on the way back.
 
 Formulas, sources and limitations are in [docs/metodologia.md](docs/metodologia.md) (in Polish).
 

@@ -154,29 +154,18 @@ func TestEverySceneIsASituationAndThenAQuestion(t *testing.T) {
 	}
 }
 
-func TestEveryStopOpensWithTheRoadAndNoBridgeRepeats(t *testing.T) {
-	digit := regexp.MustCompile(`\d`)
-	for _, b := range append([]string{Opening}, Bridges...) {
-		if digit.MatchString(b) {
-			t.Errorf("a sentence of the road carries a number: %q", b)
+func TestEveryStopIsOneSentenceOfPlaceThenTheFacts(t *testing.T) {
+	for _, st := range NewRun(7).Steps {
+		place, facts, ok := strings.Cut(st.Text, "\n")
+		if !ok || strings.Contains(facts, "\n") {
+			t.Errorf("%s: want a place and the facts, got %q", st.ID, st.Text)
+			continue
 		}
-	}
-	for seed := range uint64(50) {
-		seen := map[string]bool{}
-		for i, st := range NewRun(seed).Steps {
-			lead := Opening
-			if i > 0 {
-				lead = ""
-				for _, b := range Bridges {
-					if strings.HasPrefix(st.Text, b+" ") {
-						lead = b
-					}
-				}
-			}
-			if lead == "" || !strings.HasPrefix(st.Text, lead+" ") || seen[lead] {
-				t.Fatalf("seed %d, stop %d: opens with %q", seed, i+1, st.Text)
-			}
-			seen[lead] = true
+		if strings.Count(place, ".") != 1 || !strings.HasSuffix(place, ".") || len([]rune(place)) > 90 {
+			t.Errorf("%s: the place is one short sentence, got %q", st.ID, place)
+		}
+		if regexp.MustCompile(`\d`).MatchString(place) {
+			t.Errorf("%s: the numbers of the task belong to the facts, not to %q", st.ID, place)
 		}
 	}
 }
