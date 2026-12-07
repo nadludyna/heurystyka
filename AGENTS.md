@@ -20,7 +20,7 @@ an embedded page (`web/`). Releases are Windows and Linux, x64 only. The game an
 
 ### Measurement
 - `docs/sprawozdanie.md` is the project report: what the game diagnoses, every task with its answer and source, the scoring, the limitations and the bibliography. It describes the finished game, not its history. Read it before changing a scenario, the scoring or anything the player sees; a change there is reflected in it in the same PR.
-- Nothing may hint at an answer. The answer key, the task kind and the anchor variant stay on the server (`TestAnswerKeyNotSentToClient`) until the game ends; a scene's drawing shows only what its text says, never the solution, the first thought or the anchor, and gives both sides of a choice the same weight; nothing lights up an answer the player has not pointed at; every answer makes the same sound; the two scenes of a framing pair must not look alike.
+- Nothing may hint at an answer. The answer key, the task kind and the anchor variant stay on the server (`TestAnswerKeyNotSentToClient`) until the game ends; a scene's drawing shows only what its text says, never the solution, the first thought or the anchor, and gives both sides of a choice the same weight; nothing lights up an answer the player has not pointed at; the two scenes of a framing pair must not look alike.
 - The scenarios are adaptations of published experiments. Keep their numbers and structure; reword only so the meaning stays the same, and say in the PR what changed.
 
 ### Words

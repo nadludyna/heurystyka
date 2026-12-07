@@ -45,7 +45,7 @@
 - **Something to compare with.** Three of the riddles are Frederick's original test, shown against his mean of 1.24 out of 3 (3,428 people). After 10 complete games on a computer, the result also says what share of its players scored lower.
 - **Three traps on the side.** Two choices told once as a gain and once as a loss (Tversky and Kahneman 1981; Kahneman and Tversky 1979), three chances to throw good money after bad (Arkes and Blumer 1985) and three prices asked with a high number, a low one or none (Tversky and Kahneman 1974). They are shown with a verdict and the original study, but not scored: two or three questions are too few to judge one person.
 - **A clear ending.** The score with what it means in research (Toplak, West and Stanovich 2011; Pennycook and Rand 2019), every riddle with the right answer and why, the traps, and four rules for everyday life.
-- **Nothing gives the answer away.** The answer key stays on the server until the end, the order of the stops and the numbers in the price questions are drawn for each player, every answer makes the same click, and no results show during the road.
+- **Nothing gives the answer away.** The answer key stays on the server until the end, the order of the stops and the numbers in the price questions are drawn for each player, and no results show during the road.
 - **Wyniki graczy.** The distribution of scores, each riddle, the frame pairs, sunk cost and the median prices after a high and a low number, for every game on the computer.
 
 The full description, with the tasks, scoring, limitations and bibliography, is in [docs/sprawozdanie.md](docs/sprawozdanie.md) (in Polish).
@@ -55,11 +55,10 @@ The full description, with the tasks, scoring, limitations and bibliography, is 
 ### // Good to know
 
 - **Where results go.** Into the `heurystyka-data` folder next to the program: `results.jsonl` holds one line per game, `heurystyka.log` what the program did. Nothing identifies the player: no IP, no names, no cookies. Delete `results.jsonl` to start the statistics from zero. The folder travels with the program, so a copy on a USB stick keeps its own results.
-- **The window.** On Windows it is a window of its own with no system frame (WebView2, which Windows 10 and 11 already have): the game draws the frame and has its own buttons to pin the window over the others, turn the sound off, switch between the dark and the light theme, minimise and close. Drag it by the header or the road at the bottom. On Linux it is an app window of Chrome, Chromium, Brave, Edge or Vivaldi, whichever is installed, with its own profile in `heurystyka-data/browser`; without any of them the game opens in your default browser. Closing the window ends the game.
+- **The window.** On Windows it is a window of its own with no system frame (WebView2, which Windows 10 and 11 already have): the game draws the frame and has its own buttons to pin the window over the others, switch between the dark and the light theme, minimise and close. Drag it by the header or the road at the bottom. On Linux it is an app window of Chrome, Chromium, Brave, Edge or Vivaldi, whichever is installed, with its own profile in `heurystyka-data/browser`; without any of them the game opens in your default browser. Closing the window ends the game.
 - **What it talks to.** Nothing on the internet, and nobody else on your network either: the game listens only on your own computer.
 - **A whole group on one computer's statistics.** Start it with `heurystyka -serve`. It then runs as a server at port 8080 (another one if that is taken), and anyone on the same network can play at `http://<your computer's address>:8080`. Their games land in the same `results.jsonl`. Stop it with Ctrl+C.
 - **First launch.** Windows SmartScreen may warn about an unknown publisher: "More info" → "Run anyway".
-- **Sound** is synthesized in the browser and can be turned off with the button in the corner. Every answer makes the same click, so the sound can't nudge you toward any option.
 - **Pictograms** at the stops are [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers, under Apache 2.0.
 
 ---
@@ -78,7 +77,7 @@ It opens the game window, with the data in `heurystyka-data` in the current fold
 |---|---|
 | `cmd/heurystyka/` | the program: the window (`window_windows.go`, `window_other.go`), the API (`/api/run`, `/api/results`, `/api/stats`, `/api/info`), saving results |
 | `internal/game/` | the 20 stops, drawing a run, scoring the answers and the statistics |
-| `web/` | the game, sound, the window frame (`frame.js`) and the statistics page |
+| `web/` | the game, the window frame (`frame.js`) and the statistics page |
 | `docs/` | the project report (in Polish), screenshot and cover |
 | `winres/` | the Windows icon and version info, compiled into the `.syso` file |
 | `scripts/release.sh` | builds the archives for Windows and Linux (x64) |
@@ -92,7 +91,7 @@ A new release: write `.github/release-notes/vX.Y.Z.md`, then Actions → Release
 Built for the course *Projekt w wybranym zakresie kształcenia* at university, with Claude as the coding agent. The tasks are adaptations of published experiments; the Polish versions are mine and not validated, which the report says too.
 
 - One dependency: [Wails](https://wails.io) for the window on Windows. Everything else is Go's standard library and plain HTML, CSS and JavaScript.
-- Sound is synthesized with the Web Audio API, and the font is [Onest](https://github.com/googlefonts/onest) (SIL OFL), bundled in `web/fonts`.
+- The font is [Onest](https://github.com/googlefonts/onest) (SIL OFL), bundled in `web/fonts`.
 - Research the game is built on: the bibliography in [docs/sprawozdanie.md](docs/sprawozdanie.md#bibliografia).
 
 ---

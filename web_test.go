@@ -11,7 +11,7 @@ import (
 
 func TestPagesLoadTheirScripts(t *testing.T) {
 	for page, scripts := range map[string][]string{
-		"index.html": {"frame.js", "sound.js", "art.js", "game.js"},
+		"index.html": {"frame.js", "art.js", "game.js"},
 		"stats.html": {"frame.js", "stats.js"},
 	} {
 		b, err := fs.ReadFile(Web(), page)

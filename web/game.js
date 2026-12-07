@@ -42,7 +42,6 @@ function enter(el) {
 }
 
 function fail(message, again) {
-  Sound.error();
   $("error-text").textContent = message;
   retry = again;
   $("count").hidden = true;
@@ -84,7 +83,6 @@ async function start() {
   answers = [];
   i = 0;
   keep(null);
-  Sound.start();
   count("Przystanek ", run.steps.length);
   show();
 }
@@ -103,7 +101,6 @@ function show() {
   busy = false;
   $("step").textContent = i + 1;
   road(i, run.steps.length);
-  Sound.stage(i);
   $("scene-art").replaceChildren(...[art(s.id)].filter(Boolean));
   $("title").textContent = s.title;
   const [tale, facts] = told(s.text);
@@ -145,7 +142,6 @@ function option(key, label, onclick) {
 // next scene comes.
 function settle(box, k, then) {
   busy = true;
-  Sound.click();
   box.classList.add("done");
   box.children[k].classList.add("picked");
   setTimeout(then, calm.matches ? 0 : 240);
@@ -176,7 +172,6 @@ function answer(value) {
 async function finish() {
   road(run.steps.length, run.steps.length);
   $("count").hidden = true;
-  Sound.finish();
   let out;
   try {
     const res = await fetch("api/results", {
@@ -461,7 +456,6 @@ function reveal() {
   const c = reveals[r], n = $("stops").children.length;
   $("step").textContent = r + 1;
   road(Math.round(n * (1 - (r + 1) / (reveals.length + 1))), n, true);
-  Sound.stage(r);
   $("back-art").replaceChildren(...[art(c.art)].filter(Boolean));
   $("back-kind").textContent = c.kind;
   $("back-title").textContent = c.title;
@@ -540,13 +534,6 @@ async function info() {
   }
 }
 
-const soundButton = $("sound");
-const soundLabel = () => {
-  soundButton.setAttribute("aria-pressed", String(Sound.on));
-  soundButton.title = Sound.on ? "Wyłącz dźwięk" : "Włącz dźwięk";
-};
-soundLabel();
-soundButton.onclick = () => { Sound.toggle(); soundLabel(); };
 $("wagon").innerHTML = `<svg class="rig" viewBox="0 0 92 36">${RIG}</svg>`;
 road(0, Number($("total").textContent));
 $("intro-art-1").replaceChildren(art("skrot"));
@@ -571,8 +558,8 @@ function turnPage(to) {
   enter($("intro"));
   (page === PAGES ? $("start") : $("intro-next")).focus({ preventScroll: true });
 }
-$("intro-next").onclick = () => { Sound.click(); turnPage(page + 1); };
-$("intro-back").onclick = () => { Sound.click(); turnPage(page - 1); };
+$("intro-next").onclick = () => turnPage(page + 1);
+$("intro-back").onclick = () => turnPage(page - 1);
 $("skip").onclick = start;
 $("start").onclick = start;
 
@@ -581,12 +568,10 @@ $("help").onclick = () => about.showModal();
 about.addEventListener("click", (e) => { if (e.target === about) about.close(); });
 $("homeward").onclick = () => {
   r = 0;
-  Sound.click();
   count("Wynik ", reveals.length);
   reveal();
 };
 $("onward").onclick = () => {
-  Sound.click();
   r++;
   if (r < reveals.length) reveal();
   else home(played);
@@ -600,7 +585,6 @@ $("numeric").onsubmit = (e) => {
   const v = number();
   if (v == null) return refuse(true);
   busy = true;
-  Sound.click();
   answer(v);
 };
 info();

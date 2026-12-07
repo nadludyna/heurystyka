@@ -116,7 +116,7 @@ każdej sytuacji), dla zakotwiczenia wyceny graczy.
 - **Nic nie podpowiada odpowiedzi.** Klucz odpowiedzi, rodzaj zadania i
   wariant kotwicy zostają na serwerze do końca gry (sprawdza to test
   automatyczny). Rysunek przystanku to piktogram rzeczy z treści, bez liczb.
-  Każda odpowiedź daje ten sam dźwięk. Nazwy zjawisk padają dopiero po
+  Nazwy zjawisk padają dopiero po
   ostatniej odpowiedzi.
 - **Losowa kolejność.** Kolejność przystanków i warianty kotwic losuje się
   dla każdego gracza. Najwyżej dwie zagadki z rzędu, dwie inne sytuacje tego
@@ -147,7 +147,7 @@ każdej sytuacji), dla zakotwiczenia wyceny graczy.
   Windows gra otwiera własne okno (Wails, WebView2), na Linuksie okno
   przeglądarki Chromium. Gra nie łączy się z internetem.
 - **Strona gry:** HTML, CSS i JavaScript bez bibliotek, wbudowane w program.
-  Dźwięk syntezowany (Web Audio API), piktogramy Material Design Icons.
+  Piktogramy Material Design Icons.
 - **Tryb grupowy:** `heurystyka -serve` uruchamia grę jako serwer w sieci
   lokalnej; cała grupa gra przez przeglądarkę, a wyniki trafiają do jednego
   pliku i na stronę „Wyniki graczy”.
