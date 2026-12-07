@@ -48,7 +48,7 @@
 - **Nothing gives the answer away.** The answer key stays on the server until the end, the order of the stops and the numbers in the price questions are drawn for each player, and no results show during the road.
 - **Wyniki graczy.** The distribution of scores, each riddle, the frame pairs, sunk cost and the median prices after a high and a low number, for every game on the computer.
 
-The full description, with the tasks, scoring, limitations and bibliography, is in [docs/sprawozdanie.md](docs/sprawozdanie.md) (in Polish).
+The project report, with the diagnostic goal, scoring, limitations and bibliography, is in [docs/sprawozdanie.md](docs/sprawozdanie.md) (in Polish).
 
 ---
 
