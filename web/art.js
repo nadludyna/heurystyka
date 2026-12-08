@@ -10,33 +10,87 @@
 
 const glyph = (d) => `<path class="g" transform="translate(32 2) scale(4)" d="${d}"/>`;
 
-// A leg of the horse, its top under the body at (x, 22) and its hoof on the
-// ground at y = 35.3: a fore leg with its knee, or a hind leg with its hock
-// bent back; both narrow to the fetlock and end in a pastern and a hoof.
-const leg = (x, hind, far) => {
-  const at = (pts) => pts.map(([dx, dy]) => `${+(x + dx).toFixed(2)} ${+(22 + dy).toFixed(2)}`);
-  const p = at(hind
-    ? [[-2.4, 0], [-2.5, 3.8], [-2.7, 6.2], [-1.5, 7.7], [-1.25, 11.2], [-1, 12.1], [-1.3, 13.3],
-      [1.2, 13.3], [0.75, 12.1], [0.35, 11.3], [0.35, 7.8], [0.7, 5.4], [2.2, 0]]
-    : [[-1.8, 0], [-1.3, 6.3], [-0.8, 7.8], [-0.7, 11.2], [-0.5, 12.1], [-0.8, 13.3],
-      [1.8, 13.3], [1.2, 12.1], [0.65, 11.3], [0.65, 7.8], [1.1, 6.3], [1.8, 0]]);
-  return `<path class="leg${far ? " b" : ""}" d="M${p.join("L")}Z"/>`;
-};
+// The horse's legs. Each hangs from a point under the body and ends in a hoof:
+// two bones with a joint between (a fore leg's knee bends forward, a hind
+// leg's hock back), then the pastern and the hoof. A pose says where each hoof
+// is; the joint follows from the bones (two-bone inverse kinematics), so the
+// legs bend the way a horse's do.
+const HORSE_TOP = 22, GROUND = 35.3;
+const HOOVES = [
+  { x: 65.6, hind: true, far: true, beat: 0.5 },
+  { x: 75.4, hind: false, far: true, beat: 0.75 },
+  { x: 62.2, hind: true, far: false, beat: 0 },
+  { x: 78.8, hind: false, far: false, beat: 0.25 },
+];
+const BONES = { fore: [6.6, 4.65, 0.3, 1], hind: [6.8, 5.3, -0.6, -1] };   // two bones, the hoof's x at rest, the joint's side
+const STRIDE = 10, STANCE = 0.6, LIFT = 2.8;
 
-// The horse of the wagon, 33 × 31 in its own units, heading right. The far
-// pair of legs (.b) is a shade behind the near one.
+// The walk after d units of road: lateral sequence (near hind, near fore, far
+// hind, far fore). A hoof on the ground stays where it was put down while the
+// body goes on, so the legs never slide; a lifted one swings forward. With
+// a below 1 (starting off, pulling up) the steps are shorter, at 0 the horse stands.
+function gait(d, a = 1) {
+  return HOOVES.map((h) => {
+    const phase = (((d / STRIDE + h.beat) % 1) + 1) % 1;
+    if (phase < STANCE) return { dx: a * STRIDE * STANCE * (0.5 - phase / STANCE), lift: 0, flex: 0, phase };
+    const u = (phase - STANCE) / (1 - STANCE);
+    const e = u * u * (3 - 2 * u), up = Math.sin(Math.PI * u);
+    return { dx: a * STRIDE * STANCE * (e - 0.5), lift: a * LIFT * up, flex: a * up, phase };
+  });
+}
+
+// The outline of one leg with its hoof dx from rest, lifted by lift, the
+// pastern flexed by flex (0..1).
+function legPath(h, { dx = 0, lift = 0, flex = 0 } = {}) {
+  const [l1, l2, rest, side] = h.hind ? BONES.hind : BONES.fore;
+  const top = [h.x, HORSE_TOP];
+  const hoof = [h.x + rest + dx, GROUND - lift];
+  const pastern = [-0.55 + 1.5 * flex, -2.1 + 0.25 * flex];
+  const fet = [hoof[0] + pastern[0], hoof[1] + pastern[1]];
+  let vx = fet[0] - top[0], vy = fet[1] - top[1];
+  const d = Math.hypot(vx, vy);
+  vx /= d; vy /= d;
+  let joint;
+  if (d >= l1 + l2) joint = [top[0] + vx * d * l1 / (l1 + l2), top[1] + vy * d * l1 / (l1 + l2)];
+  else {
+    const along = (l1 * l1 - l2 * l2 + d * d) / (2 * d), off = Math.sqrt(Math.max(0, l1 * l1 - along * along));
+    joint = [top[0] + vx * along + vy * off * side, top[1] + vy * along - vx * off * side];
+  }
+  const tilt = 0.9 * flex;
+  const toe = [Math.cos(tilt), -Math.sin(tilt) * 0.6];
+  const crown = [hoof[0] + pastern[0] * 0.4, hoof[1] + pastern[1] * 0.4];
+  const chain = [top, joint, fet, crown, hoof];
+  const width = h.hind ? [4.4, 2.5, 1.35, 1.9, 2.5] : [3.4, 2.2, 1.3, 1.9, 2.5];
+  const left = [], right = [];
+  chain.forEach((pt, k) => {
+    let nx, ny;
+    if (k === chain.length - 1) [nx, ny] = toe;
+    else {
+      const a = chain[Math.max(0, k - 1)], b = chain[k + 1];
+      const tx = b[0] - a[0], ty = b[1] - a[1], n = Math.hypot(tx, ty) || 1;
+      nx = -ty / n; ny = tx / n;
+      if (nx < 0) { nx = -nx; ny = -ny; }
+    }
+    const w = width[k] / 2;
+    left.push(`${(pt[0] - nx * w).toFixed(2)} ${(pt[1] - ny * w).toFixed(2)}`);
+    right.unshift(`${(pt[0] + nx * w).toFixed(2)} ${(pt[1] + ny * w).toFixed(2)}`);
+  });
+  return `M${left.join("L")}L${right.join("L")}Z`;
+}
+
+// The horse of the wagon, 33 × 31 in its own units, heading right, standing.
+// The far pair of legs (.b) is a shade behind the near one.
 const HORSE = `
   <path d="M60.4 19C57.6 20 57 24 57.9 28"/>
-  ${leg(65.6, true, true)}${leg(75.4, false, true)}${leg(62.2, true)}${leg(78.8, false)}
+  ${HOOVES.map((h) => `<path class="leg${h.far ? " b" : ""}" d="${legPath(h)}"/>`).join("")}
   <path class="solid" d="M60.5 18.5C63 16.5 70 16.8 75 16.5C77.5 15 79.5 11 81 7.5L81.6 4.6L83 7C84.5 8 87.5 11.5 88.6 13.6C89 14.6 88.2 15.6 87 15.4C85.5 15 84.5 14 83.6 13.4C83 16 82.8 19 81.5 21.5C80.5 23.5 78 24.5 76 24.5L66 24.8C63 25 60.5 23.5 60 21C59.8 20 60 19 60.5 18.5Z"/>
   <path class="mane" d="M76.4 15.4C78.1 13.4 79.5 10.6 80.6 8"/>
   <path class="thin" d="M79.3 15.6C80.5 17.5 81 19.5 80.8 21.6"/>
   <circle class="dot" cx="84.6" cy="10.6" r=".55"/>`;
 
-// The same horse standing with its hind hooves at (x, y), s times larger.
 // The merchant's wagon, horse and driver with a whip: the same drawing on the
 // road and on the start screen. 92 × 36, the ground at y = 35.5, heading
-// right. On the road the legs (in diagonal pairs, .b) and the whip move.
+// right. On the road the legs walk (road.js) and the whip cracks.
 const RIG = `
   <g class="dust"><circle cx="5" cy="31" r="2.2"/><circle cx="1" cy="27.5" r="1.5"/><circle cx="8" cy="26.5" r="1.2"/></g>
   <path class="rein" d="M51.6 18.6L86.8 14.4"/>

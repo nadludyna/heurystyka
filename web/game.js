@@ -29,7 +29,7 @@ const tidy = (t) => t.replace(/(?<=^|[\s(„])([aiouwzAIOUWZ]) /g, "$1" + String
   .replace(/(?<=\d) (?=[\p{L}%])/gu, String.fromCharCode(160));
 
 function only(id) {
-  for (const s of ["intro", "scene", "result", "error"]) $(s).hidden = s !== id;
+  for (const s of ["intro", "scene", "travel", "result", "error"]) $(s).hidden = s !== id;
   $("app").scrollTop = 0;
   enter($(id));
 }
@@ -48,31 +48,6 @@ function fail(message, again) {
   $("retry").focus();
 }
 
-// ---- the road ----
-
-// The wagon drives to the stop in a second, its horse taking two strides;
-// the way home is one long ride.
-function road(done, total, homeward = false) {
-  const r = $("road");
-  r.classList.toggle("back", homeward);
-  r.style.setProperty("--trip", homeward ? "5s" : "1s");
-  r.style.setProperty("--steps", homeward ? 10 : 2);
-  r.style.setProperty("--p", total ? done / total : 0);
-  r.classList.toggle("arrived", total > 0 && done === total && !homeward);
-  const stops = $("stops");
-  if (stops.children.length !== total) {
-    stops.replaceChildren(...Array.from({ length: total }, (_, k) => {
-      const d = document.createElement("i");
-      d.style.setProperty("--k", k / total);
-      return d;
-    }));
-  }
-  [...stops.children].forEach((d, k) => d.classList.toggle("passed", k < done));
-  r.classList.remove("moving");
-  void r.offsetWidth;
-  r.classList.add("moving");
-}
-
 // ---- the journey: at every stop a story, a question, then what happens next ----
 
 async function start() {
@@ -86,15 +61,27 @@ async function start() {
   answers = [];
   i = 0;
   keep(null);
+  road.place(0, run.steps.length);
   show();
 }
 
-let next = null;   // what the "Dalej" button does at this moment of the stop
+let next = null;   // what the button under the stop does at this moment
 
+// A stop has three parts, marked on its top: the road (what happens as the
+// wagon comes), the question, and what comes next once it is answered.
 function phase(name, label, then) {
+  $("scene").dataset.phase = name;
+  const order = ["story", "question", "then"];
+  for (const li of $("steps").children) {
+    const k = order.indexOf(li.dataset.phase), now = order.indexOf(name);
+    li.classList.toggle("now", k === now);
+    li.classList.toggle("past", k < now);
+    if (k === now) li.setAttribute("aria-current", "step");
+    else li.removeAttribute("aria-current");
+  }
   $("story").hidden = name !== "story";
   $("question").hidden = name !== "question";
-  $("then").hidden = name !== "then";
+  $("after").hidden = name !== "then";
   $("go").hidden = name === "question";
   if (name !== "question") {
     $("numeric").hidden = true;
@@ -109,12 +96,12 @@ function show() {
   const s = run.steps[i];
   busy = false;
   $("where").textContent = `Przystanek ${i + 1} z ${run.steps.length}`;
-  road(i, run.steps.length);
   $("scene-art").replaceChildren(...[art(s.id)].filter(Boolean));
+  $("scene-mini").replaceChildren(...[art(s.id)].filter(Boolean));
   $("title").textContent = s.title;
-  $("story").replaceChildren(tag("p", "tale", s.story));
+  $("story").replaceChildren(tag("p", null, s.story));
   only("scene");
-  phase("story", "Dalej", ask);
+  phase("story", "Do rzeczy", ask);
   $("onward").focus({ preventScroll: true });
 }
 
@@ -163,7 +150,7 @@ function settle(box, k, then) {
 
 function choose(o, k) {
   if (busy) return;
-  settle($("choices"), k, () => answer(o.value, o.then));
+  settle($("choices"), k, () => answer(o.value, o.then, o.label));
 }
 
 function number() {
@@ -177,22 +164,34 @@ function refuse(on) {
 }
 
 // The answer is given and stays given: the road goes on with what happens
-// next, and the next stop or the fair comes after it.
-function answer(value, then) {
+// next, then the wagon drives to the next stop or to the fair.
+function answer(value, then, said) {
   const s = run.steps[i];
   answers.push({ id: s.id, value: String(value) });
+  $("echo").textContent = tidy(said || [value, s.unit].filter(Boolean).join(" "));
   $("then").textContent = tidy(then || s.then || "");
   const last = i === run.steps.length - 1;
-  phase("then", last ? "Wjeżdżam na jarmark" : "Ruszam dalej", () => {
-    i++;
-    if (last) finish();
-    else show();
-  });
+  phase("then", last ? "Wjeżdżam na jarmark" : "Ruszam dalej", () => travel(last));
   $("onward").focus({ preventScroll: true });
 }
 
+// Between two stops the card steps aside and the road has the stage.
+async function travel(last) {
+  if (busy === "road") return;
+  busy = "road";
+  const n = run.steps.length;
+  $("whither").textContent = last ? "Na jarmark" : `Przystanek ${i + 2} z ${n}`;
+  $("place").textContent = last ? "Siwek czuje już zapach pierników." : run.steps[i + 1].title;
+  only("travel");
+  await road.drive(i + 1, n, { arrived: last });
+  i++;
+  if (last) {
+    road.hear.bell();
+    finish();
+  } else show();
+}
+
 async function finish() {
-  road(run.steps.length, run.steps.length);
   let out;
   try {
     const res = await fetch("api/results", {
@@ -219,17 +218,46 @@ async function peersFrom() {
   }
 }
 
-// The fair: everything in one place, then the wagon turns for home.
+// The fair: the reckoning in three tabs on one card; the wagon turns for home.
 function ended(review) {
-  $("reveal").replaceChildren(...results(review));
+  const items = review;
+  $("pane-score").replaceChildren(...diagnosis(items));
+  $("pane-riddles").replaceChildren(...riddles(items));
+  const t = tricks(items);
+  $("pane-tricks").replaceChildren(...t);
+  $("tab-tricks").hidden = !t.length;
+  pick($("tab-score"));
   only("result");
   $("result-title").focus({ preventScroll: true });
-  const n = $("stops").children.length;
-  road(n, n);
+  const n = Number($("road").dataset.stops);
+  road.place(n, n, { arrived: true });
   clearTimeout(homeward);
-  homeward = setTimeout(() => road(0, n, true), calm.matches ? 0 : 1200);
+  homeward = setTimeout(() => road.drive(0, n, { home: true }).then(() => road.place(0, n)), calm.matches ? 0 : 1500);
 }
 let homeward = 0;
+
+const TABS = ["tab-score", "tab-riddles", "tab-tricks"];
+function pick(tab) {
+  for (const id of TABS) {
+    const t = $(id), on = t === tab;
+    t.setAttribute("aria-selected", String(on));
+    t.tabIndex = on ? 0 : -1;
+    $(t.getAttribute("aria-controls")).hidden = !on;
+  }
+}
+for (const id of TABS) {
+  $(id).onclick = () => pick($(id));
+  $(id).onkeydown = (e) => {
+    const shown = TABS.map($).filter((t) => !t.hidden);
+    const k = shown.indexOf($(id));
+    const to = e.key === "ArrowRight" ? shown[(k + 1) % shown.length]
+      : e.key === "ArrowLeft" ? shown[(k - 1 + shown.length) % shown.length] : null;
+    if (!to) return;
+    e.preventDefault();
+    pick(to);
+    to.focus();
+  };
+}
 
 // Answers light up under the pointer only after it moves: a pointer left where
 // the last button was must not make the next scene's answer look chosen.
@@ -355,58 +383,47 @@ function diagnosis(items) {
   ];
 }
 
-// One situation on a result card: its name, the question, then a line each
-// for what was given and what was right.
-function item(cls, name, ask) {
-  const d = tag("div", `item ${cls}`);
-  d.append(tag("p", "name", name));
-  if (ask) d.append(tag("p", "q", ask));
+// One line of the reckoning that opens to say more: a mark, the name, what
+// it came to; inside, the details.
+function fold(mark, name, value, valueCls, inside, open = false) {
+  const d = document.createElement("details");
+  d.className = "fold";
+  d.open = open;
+  const head = document.createElement("summary");
+  const m = tag("span", `mark ${mark}`);
+  m.setAttribute("aria-hidden", "true");
+  head.append(m, tag("span", "name", name), tag("b", valueCls, value));
+  const body = tag("div", "inside");
+  body.append(...inside);
+  d.append(head, body);
   return d;
 }
-function line(label, value, cls) {
-  const p = tag("p", cls ? `line ${cls}` : "line");
-  p.append(tag("span", "label", label), tag("b", null, value));
-  return p;
-}
 
+// The riddles, wrong ones first: each shows what was given, and opens to the
+// question, the right answer and why.
 function riddles(items) {
   const crt = scoreOf(items).crt;
   const wrong = crt.filter((x) => !x.right), right = crt.filter((x) => x.right);
-  const out = [];
-  if (wrong.length) {
-    out.push(tag("h3", "part", `Błędne odpowiedzi: ${wrong.length}`));
-    for (const x of wrong) {
-      const d = item("wrong", x.title, x.ask);
-      d.append(
-        line("Twoja odpowiedź", x.said + (x.first ? " (pierwsza myśl)" : ""), "bad"),
-        line("Prawidłowa odpowiedź", x.answer, "good"),
-        tag("p", "why", x.why));
-      out.push(d);
-    }
+  const head = tag("p", "tally");
+  head.append(tag("b", null, String(right.length)), " dobrze, ", tag("b", null, String(wrong.length)), " źle. Kliknij zagadkę, żeby zobaczyć rozwiązanie.");
+  const list = tag("div", "folds");
+  for (const x of [...wrong, ...right]) {
+    const inside = [tag("p", "q", x.ask)];
+    if (!x.right) inside.push(tag("p", "fix", `Prawidłowa odpowiedź: ${x.answer}${x.first ? ". Twoja to typowa pierwsza myśl." : "."}`));
+    inside.push(tag("p", "why", x.why));
+    list.append(fold(x.right ? "ok" : "no", x.title, x.said, x.right ? "good" : "bad", inside));
   }
-  if (right.length) {
-    out.push(tag("h3", "part", `Prawidłowe odpowiedzi: ${right.length}`));
-    const list = tag("div", "solved");
-    for (const x of right) {
-      const r = tag("div", "solved-row");
-      r.append(tag("span", "q", x.ask), tag("b", "good", x.said));
-      list.append(r);
-    }
-    out.push(list);
-  }
-  out.push(tag("p", "why study", "Źródła zagadek: Frederick (2005), Thomson i Oppenheimer (2016), Toplak, West i Stanovich (2014)."), rule(TRAPS.crt));
-  return out;
+  return [head, list, rule(TRAPS.crt),
+    tag("p", "study", "Źródła zagadek: Frederick (2005), Thomson i Oppenheimer (2016), Toplak, West i Stanovich (2014).")];
 }
 
-// The three tricks on one card: each with the player's outcome first, what
-// it is in a sentence, then a short row per situation.
+// The three tricks: each says in one line how it went, and opens to what it
+// is, the situations one by one and the rule to take home.
 function tricks(items) {
   const pairs = pairsOf(items), sunk = items.filter((x) => x.kind === "sunk");
   const prices = items.filter((x) => x.kind === "anchor");
   const body = [];
-  const section = (t, caught, outcome, rows) => {
-    const d = tag("section", "trick");
-    d.append(tag("h3", "part", t.name), tag("p", "effect", t.effect), tag("p", caught ? "summary caught" : "summary", outcome), tag("p", "lead-in", t.what));
+  const section = (t, caught, outcome, rows, verdict) => {
     const list = tag("div", "solved");
     for (const [name, value, bad, note] of rows) {
       const r = tag("div", "solved-row");
@@ -415,7 +432,9 @@ function tricks(items) {
       r.append(tag("span", "q", name), v);
       list.append(r);
     }
-    d.append(list, rule(t));
+    const d = fold(caught ? "caught" : "free", t.name, verdict || (caught ? "złapało cię" : "nie dało rady"), caught ? "hit" : verdict ? "dim" : "good",
+      [tag("p", "summary", outcome), tag("p", "effect", t.effect), tag("p", "lead-in", t.what), list, rule(t)]);
+    d.classList.add("trick");
     body.push(d);
   };
   if (pairs.length) {
@@ -437,8 +456,10 @@ function tricks(items) {
       !p ? "Na tym komputerze jest jeszcze za mało gier, żeby porównać twoje wyceny."
         : p.pulled ? "Liczba rzucona w pytaniu ściągnęła twoje wyceny." : "Twoje wyceny nie dały się zakotwiczyć na liczbie z pytania.",
       prices.filter((y) => y.anchor != null).map((y) => [`${y.title}, w pytaniu\u00a0${y.question}`,
-        y.said, false, typical.has(y.id) ? `inni bez liczby: ${num(typical.get(y.id))}` : null]));
+        y.said, false, typical.has(y.id) ? `inni bez liczby: ${num(typical.get(y.id))}` : null]),
+      p ? null : "jeszcze nie wiadomo");
   }
+  if (body.length) body.unshift(tag("p", "tally", "Trzy sztuczki, które działają na prawie każdego. Kliknij, żeby zobaczyć, jak poszło i jak się bronić."));
   return body;
 }
 
@@ -464,15 +485,6 @@ function rule(t) {
   return d;
 }
 
-function results(items) {
-  const trickBody = tricks(items);
-  return [
-    tag("h3", "sec", "Twój wynik"), ...diagnosis(items),
-    tag("h3", "sec", "Zagadki pod lupą"), ...riddles(items),
-    ...(trickBody.length ? [tag("h3", "sec", "Trzy sztuczki"), ...trickBody] : []),
-  ];
-}
-
 // ---- keys: 1, 2… pick an answer, Enter goes on ----
 
 document.addEventListener("keydown", (e) => {
@@ -489,13 +501,11 @@ document.addEventListener("keydown", (e) => {
 
 // ---- the start ----
 
-$("wagon").innerHTML = `<svg class="rig" viewBox="0 0 92 36">${RIG}</svg>`;
-road(0, Number($("road").dataset.stops));
+road.place(0, Number($("road").dataset.stops));
 $("intro-art").replaceChildren(art("intro"));
 $("result-art").replaceChildren(art("turn"));
 
 $("start").onclick = start;
-$("again").onclick = start;
 $("onward").onclick = () => next && next();
 $("retry").onclick = () => retry && retry();
 $("number").oninput = () => { if (number() != null) refuse(false); };

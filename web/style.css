@@ -100,10 +100,10 @@ html.win [data-win] { display: grid !important; }
    A stop starts at the same height every time, so its title doesn't jump. */
 .scroll:not(.wide) { display: flex; flex-direction: column; }
 .scroll:not(.wide) > .card { flex: none; margin-block: auto; }
-/* A stop fills the height: the situation with its drawing on top, the question
-   and the answers at the bottom, both always in the same place. */
-.scroll:not(.wide) > #scene { margin-block: 6px 0; }
-#scene .body { display: flow-root; }
+/* A stop and the fair fill the height: what is said on top, what to do at
+   the bottom, always in the same place. */
+.scroll:not(.wide) > #scene, .scroll:not(.wide) > #result { flex: 1 0 auto; margin-block: 6px 0; display: flex; flex-direction: column; }
+#scene .body { display: flow-root; flex: 1 0 auto; }
 .scroll.wide > * { max-width: 880px; }
 .scroll::-webkit-scrollbar { width: 10px; }
 .scroll::-webkit-scrollbar-thumb { background: var(--road); border: 2px solid transparent; border-radius: 6px; background-clip: padding-box; }
@@ -141,31 +141,28 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 
 /* --p is how far the journey has gone, 0..1. The wagon (--w wide) goes from the
    start of the road to the flag at its end (--g); a stop is a dot on the way. */
-.road { --p: 0; --trip: 1s; --steps: 2; --w: 98px; --g: 30px; --run: calc(100% - var(--w) - var(--g)); position: relative; z-index: 1; height: 48px; }
+.road { --p: 0; --w: 98px; --g: 30px; --run: calc(100% - var(--w) - var(--g)); position: relative; z-index: 1; height: 48px; }
 .road .track, .road .done { position: absolute; bottom: 10px; height: 2px; border-radius: 1px; }
 .road .track { left: calc(var(--w) / 2); right: calc(var(--g) - 3px); background: var(--road); }
 .road .done {
   left: 0; width: calc(var(--p) * var(--run) + var(--w) / 2);
   background: linear-gradient(90deg, transparent, var(--acc) 40px);
   box-shadow: 0 0 10px var(--glow);
-  transition: width var(--trip) var(--ease);
 }
 .road.arrived .done { width: calc(100% - var(--g) + 3px); }
 .road .stops i {
   position: absolute; bottom: 8px; left: calc(var(--k) * var(--run) + var(--w) / 2); width: 6px; height: 6px; margin-left: -3px;
   border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--road);
 }
-.road .stops i.passed { background: var(--acc); box-shadow: none; transition: background .3s var(--trip), box-shadow .3s var(--trip); }
+.road .stops i.passed { background: var(--acc); box-shadow: none; transition: background .2s, box-shadow .2s; }
 .road .goal { position: absolute; right: 0; bottom: 10px; width: 16px; height: 26px; overflow: visible; }
 .road .goal path { fill: none; stroke: var(--dim); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .road .goal .flag { fill: color-mix(in srgb, var(--acc) 30%, transparent); stroke: var(--acc); }
 .road .wagon {
   position: absolute; bottom: 12px; left: calc(var(--p) * var(--run)); width: var(--w); height: 38.5px;
-  transition: left var(--trip) var(--ease);
 }
-.road.back .wagon { transition-timing-function: cubic-bezier(.4, 0, .3, 1); }
-.road .wagon svg { width: 100%; height: 100%; overflow: visible; }
-.road.back .wagon { transform: scaleX(-1); }
+.road .wagon svg { width: 100%; height: 100%; overflow: visible; transition: transform .45s var(--ease); }
+.road.back .wagon svg { transform: scaleX(-1); }
 .rig path, .rig circle, .rig rect { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .rig .tint { fill: color-mix(in srgb, var(--acc) 18%, var(--bg)); }
 .rig .solid { fill: var(--bg); }
@@ -175,28 +172,22 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 .rig .mane { stroke: var(--acc); stroke-width: 2; }
 .rig .dot { fill: var(--ink); stroke: none; }
 .rig .wheel circle { fill: var(--bg); stroke: var(--acc); stroke-width: 2; }
-.rig .wheel .spokes { stroke: var(--acc); stroke-width: 1.2; transform-box: fill-box; transform-origin: center; }
+.rig .wheel .spokes { stroke: var(--acc); stroke-width: 1.2; }
 .rig .wheel .hub { fill: var(--acc); stroke: none; }
 .rig .glow { fill: var(--acc); stroke: none; filter: drop-shadow(0 0 3px var(--acc)); }
 .rig .dust circle { fill: var(--dim); stroke: none; opacity: 0; }
 .art .rig .solid, .art .rig .wheel circle:not(.hub) { fill: var(--card); }
 .art .rig .dust { display: none; }
-/* On the move the wagon rolls along the ground, never off it: the wheels
-   turn, the horse trots in diagonal pairs and the driver cracks the whip once. */
-.rig .leg { fill: var(--bg); stroke-width: 1; transform-box: fill-box; transform-origin: 50% 0; }
+/* The legs and the wheels are drawn frame by frame from the road (road.js);
+   the driver cracks the whip and the dust rises when a drive begins. */
+.rig .leg { fill: var(--bg); stroke-width: 1; }
 .rig .leg.b { fill: color-mix(in srgb, var(--ink) 35%, var(--bg)); }
 .art .rig .leg:not(.b) { fill: var(--card); }
 .rig .whip { transform-box: view-box; transform-origin: 51.6px 18.6px; }
-.road.moving .wagon .spokes { animation: roll var(--trip) var(--ease); }
-.road.moving .wagon .leg { animation: trot calc(var(--trip) / var(--steps)) ease-in-out var(--steps); }
-.road.moving .wagon .leg.b { animation-name: trot-b; }
-.road.moving .wagon .whip { animation: crack .7s ease-out; }
-.road.moving .wagon .dust circle { animation: dust .7s ease-out; }
-.road.moving .wagon .dust circle:nth-child(2) { animation-delay: .08s; }
-.road.moving .wagon .dust circle:nth-child(3) { animation-delay: .16s; }
-@keyframes roll { to { transform: rotate(calc(var(--steps) * 135deg)); } }
-@keyframes trot { 25% { transform: rotate(16deg); } 75% { transform: rotate(-16deg); } }
-@keyframes trot-b { 25% { transform: rotate(-16deg); } 75% { transform: rotate(16deg); } }
+.wagon.crack .whip { animation: crack .7s ease-out; }
+.wagon.crack .dust circle { animation: dust .7s ease-out; }
+.wagon.crack .dust circle:nth-child(2) { animation-delay: .08s; }
+.wagon.crack .dust circle:nth-child(3) { animation-delay: .16s; }
 @keyframes crack { 30% { transform: rotate(-28deg); } 55% { transform: rotate(12deg); } }
 @keyframes dust { 20% { opacity: .5; } to { opacity: 0; transform: translate(-7px, -3px) scale(1.6); } }
 
@@ -249,6 +240,7 @@ button { font: inherit; color: inherit; }
 .ibtn:active { transform: scale(.92); }
 .ibtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ibtn.close:hover { background: #e5484d; color: #fff; }
+#sound[aria-pressed="true"] .off, #sound[aria-pressed="false"] .on { display: none; }
 #pin[aria-pressed="true"] { color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); }
 #pin[aria-pressed="true"] svg path { fill: color-mix(in srgb, var(--acc) 35%, transparent); }
 .btn.small { height: 36px; padding: 0 14px; border-radius: 10px; font-size: 14px; gap: 6px; }
@@ -301,12 +293,50 @@ button { font: inherit; color: inherit; }
 .art svg { display: block; width: 100%; height: auto; aspect-ratio: 160 / 100; overflow: visible; }
 .art.sq svg { aspect-ratio: 1; }
 /* ---- a stop: one template, nothing moves between stops ---- */
-#scene .pic { width: 120px; margin: 0 0 10px 26px; padding: 14px; }
-#result .pic, #intro .pic { width: 110px; padding: 12px; }
-#scene .text p, #scene p.text { margin: 0; }
-#scene .then { color: var(--fg); }
-#scene .ask { margin-top: 18px; }
-#scene .actions { margin-top: 18px; }
+/* The stop's drawing: a wide scene while the road is told and when it goes
+   on, a small mark by the title while the question is put. */
+.stage {
+  display: grid; place-items: center; height: 150px; margin-bottom: 16px; border-radius: 14px; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--acc) 12%, transparent), transparent 70%), color-mix(in srgb, var(--acc) 5%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: height .35s var(--ease), margin .35s var(--ease), opacity .25s;
+}
+.stage .art { width: 116px; }
+.stage .art:not(.sq) { width: 210px; }
+#scene[data-phase="then"] .stage { height: 112px; }
+#scene[data-phase="question"] .stage { height: 0; margin-bottom: 0; opacity: 0; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.mini { flex: none; width: 46px; height: 46px; display: grid; place-items: center; margin: -4px 0 6px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 7%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.mini .art { width: 30px; --sw: 2; }
+.mini .art:not(.sq) { width: 40px; }
+#scene:not([data-phase="question"]) .mini { display: none; }
+#intro .pic { width: 110px; padding: 12px; }
+#scene p { margin: 0; }
+#scene .actions, #scene .numeric, #scene .choices { margin-top: 22px; }
+
+/* The top of a stop: which one it is, and which of its three parts is on. */
+.stop-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px 0 14px; }
+.stop-head .kicker { margin: 0; }
+.steps { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; font-weight: 600; }
+.steps li { display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; color: var(--dim); white-space: nowrap; }
+.steps li + li::before { content: ""; width: 14px; height: 1.5px; margin: 0 8px 0 -8px; background: var(--line2); }
+.steps li.past { color: var(--tonal); }
+.steps li.now { color: var(--tonal); background: color-mix(in srgb, var(--acc) 15%, transparent); }
+/* Each part looks its own: the road is told, the question is put, the answer
+   stays written above what comes of it. */
+#scene h2 { font-size: 24px; margin-bottom: 10px; }
+.tale { font-size: 18.5px; line-height: 1.6; max-width: 60ch; }
+.quest .text { font-size: 17px; }
+.quest .ask { margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 8%, transparent); box-shadow: inset 3px 0 0 var(--acc); }
+.echo { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; max-width: 100%; margin-bottom: 16px !important; padding: 7px 14px; border-radius: 10px; background: color-mix(in srgb, var(--fg) 6%, transparent); font-size: 15px; }
+.echo span { color: var(--dim); font-size: 13px; }
+.after .tale { padding-left: 16px; box-shadow: inset 3px 0 0 var(--line2); }
+
+/* Between two stops the road has the stage. */
+.travel { margin-block: auto; padding: 24px; text-align: center; }
+.travel .kicker { margin-bottom: 4px; }
+.whither { margin: 0; font-size: 28px; font-weight: 650; }
+.place { margin: 6px 0 0; font-size: 17px; color: var(--dim); }
 .art path, .art circle, .art ellipse {
   fill: none; stroke: var(--ink); stroke-width: calc(2.2 * var(--sw, 1)); stroke-linecap: round; stroke-linejoin: round;
 }
@@ -342,22 +372,28 @@ button { font: inherit; color: inherit; }
 #intro .fine { margin-top: 10px; }
 #intro .actions { margin-top: 16px; }
 
-/* ---- the fair: the whole result on one card, then the way home ---- */
-#result > .lead { font-size: 16px; }
-.sec { clear: both; margin: 26px 0 6px; padding-top: 16px; border-top: 1px solid var(--line2); font-size: 19px; font-weight: 700; }
-.reveal > .sec:first-child { margin-top: 18px; }
-.rule-box { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 8%, transparent); }
+/* ---- the fair: the reckoning in three tabs, then the way home ---- */
+.fair-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.fair-head .lead { margin: 4px 0 0; font-size: 15.5px; line-height: 1.55; color: var(--dim); }
+.fair-head .mini { width: 64px; height: 64px; margin: 0; }
+.fair-head .mini .art { width: 40px; }
+#result .reveal { flex: 1 0 auto; }
+.tabs { display: flex; width: fit-content; gap: 2px; margin: 16px 0 14px; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.tab { padding: 7px 18px; border: 0; border-radius: 9px; background: transparent; color: var(--dim); font-size: 15px; font-weight: 600; cursor: pointer; transition: background .12s, color .12s; }
+.tab:hover { color: var(--fg); }
+.tab[aria-selected="true"] { background: var(--card); color: var(--fg); box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 0 0 1px var(--line); }
+.pane { animation: rise .25s var(--ease) backwards; }
+.rule-box { margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 8%, transparent); }
 .reveal .rule-box p { margin: 0; }
 .reveal .rule-box .rule { font-weight: 650; }
 .reveal .rule-box .life { margin-top: 4px; color: var(--dim); font-size: 14.5px; }
 .kicker { margin: 0 0 2px; font-size: 13px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
 .reveal p { margin: 7px 0 0; font-size: 15.5px; line-height: 1.5; }
-.reveal .quote { color: var(--dim); }
-.reveal .why { clear: both; max-width: 66ch; }
-.reveal .study { color: var(--dim); font-size: 14.5px; }
-.reveal .summary { margin: 0; font-size: 16.5px; font-weight: 650; }
-.reveal .summary.caught { color: var(--tonal); }
-.reveal .lead-in { margin-top: 6px; color: var(--dim); }
+.reveal .study { margin-top: 12px; color: var(--dim); font-size: 13.5px; }
+.reveal .tally { margin: 0 0 8px; color: var(--dim); }
+.reveal .tally b { color: var(--fg); }
+.reveal .summary { margin: 0; font-weight: 650; }
+.reveal .lead-in { color: var(--dim); }
 .reveal .score { margin: 0; font-size: 17px; color: var(--dim); }
 .reveal .score b { font-size: 40px; line-height: 1.1; color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
 .reveal .band { margin-top: 8px; color: var(--dim); }
@@ -368,31 +404,45 @@ button { font: inherit; color: inherit; }
 .scale .b2 { background: color-mix(in srgb, var(--acc) 24%, var(--line)); }
 .scale .you { background: var(--acc); color: var(--on-acc); font-weight: 700; }
 .reveal .part { margin: 18px 0 0; font-size: 15px; font-weight: 650; }
-.reveal .part:first-child { margin-top: 2px; }
-.item { clear: both; margin-top: 10px; padding: 10px 14px 12px; border: 1px solid var(--line2); border-radius: 12px; }
-.item.wrong { border-color: color-mix(in srgb, var(--err) 45%, transparent); }
-.reveal .item p { margin-top: 4px; }
-.reveal .item .name { margin: 0; font-size: 13px; font-weight: 650; color: var(--dim); }
-.reveal .item .q { margin: 2px 0 8px; font-size: 15.5px; font-weight: 600; }
-.reveal .line { display: grid; grid-template-columns: 11.5em 1fr; gap: 0 10px; margin-top: 3px; }
-.reveal .line .label { color: var(--dim); }
-.reveal .line b { font-weight: 650; }
-.reveal .bad b { color: var(--err); }
-.reveal .good b, .reveal b.good { color: var(--tonal); }
+.reveal .bad, .reveal b.bad { color: var(--err); }
+.reveal b.good { color: var(--tonal); }
 .reveal b.hit { color: var(--tonal); }
-.reveal .trick .part { font-size: 16.5px; }
-.reveal .trick .effect { margin: 0; font-size: 13px; color: var(--dim); }
-.reveal .trick .summary { margin-top: 2px; font-size: 15.5px; font-weight: 600; }
-.trick + .trick { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line2); }
-.reveal .item .why { margin-top: 8px; font-size: 14.5px; }
+.reveal b.dim { color: var(--dim); font-weight: 500; }
+.reveal .effect { margin: 0; font-size: 13px; color: var(--dim); }
+/* A line of the reckoning that opens: a mark, the name, what it came to. */
+.folds { border-top: 1px solid var(--line); }
+.fold { border-bottom: 1px solid var(--line); }
+.trick { border-top: 1px solid var(--line); }
+.trick + .trick { border-top: 0; }
+.fold > summary {
+  display: grid; grid-template-columns: 20px 1fr auto 14px; align-items: center; gap: 12px;
+  padding: 10px 2px; list-style: none; cursor: pointer; border-radius: 8px;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: ""; width: 7px; height: 7px; border: solid var(--dim); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s; }
+.fold[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.fold > summary:hover { background: color-mix(in srgb, var(--fg) 4%, transparent); }
+.fold > summary .name { font-weight: 600; }
+.fold > summary b { text-align: right; }
+.fold .inside { padding: 0 2px 14px 34px; }
+.fold .inside > :first-child { margin-top: 0; }
+.fold .q { margin-top: 0; font-weight: 600; }
+.fold .fix { color: var(--tonal); font-weight: 600; }
+.mark { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; line-height: 1; }
+.mark.ok { background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--tonal); }
+.mark.ok::before { content: "✓"; }
+.mark.no { background: color-mix(in srgb, var(--err) 16%, transparent); color: var(--err); }
+.mark.no::before { content: "✕"; }
+.mark.caught { background: var(--acc); }
+.mark.free { box-shadow: inset 0 0 0 2px var(--acc); }
+.home { clear: both; margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--line2); font-size: 15.5px; line-height: 1.55; }
+#result .fine { margin-top: 8px; }
 .solved { margin-top: 6px; }
 .solved-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .solved-row .q { color: var(--fg); }
 .solved-row .v { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .solved-row b { white-space: nowrap; }
 .solved-row small { font-size: 13px; color: var(--dim); white-space: nowrap; }
-.list { margin: 6px 0 0; padding-left: 20px; }
-.list li { margin-top: 4px; }
 .fine { margin: 18px 0 0; font-size: 13.5px; color: var(--dim); }
 .link { font: inherit; color: var(--tonal); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .link:disabled { color: var(--dim); text-decoration: none; cursor: default; }
@@ -446,12 +496,14 @@ tr:last-child > * { border-bottom: 0; }
 @media (max-width: 600px) { .sky { display: none; } }
 @media (max-width: 760px) { html.win .sky { display: none; } }
 @media (max-width: 520px) {
-  .reveal .line { grid-template-columns: 1fr; }
+  .steps li:not(.now) { font-size: 0; padding: 4px; }
+  .steps li:not(.now)::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .5; }
+  .tale { font-size: 17px; }
   .top { padding: 14px 8px 8px 14px; gap: 8px; }
   .scroll { padding: 2px 4px 18px; }
   .foot { padding: 0 14px; }
   .land { margin-inline: -14px; }
-  .pic, #scene .pic, #intro .pic, #result .pic { width: 84px; height: 84px; display: grid; place-items: center; margin: 0 0 6px 14px; padding: 10px; }
+  .pic, #intro .pic { width: 84px; height: 84px; display: grid; place-items: center; margin: 0 0 6px 14px; padding: 10px; }
   .pic:has(> .art:not(.sq)) { width: 132px; padding: 8px; }
   .pic .art { width: 100%; --sw: 1.5; }
   .card { padding: 20px 18px; border-radius: 16px; }
