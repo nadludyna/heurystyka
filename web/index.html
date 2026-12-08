@@ -22,6 +22,9 @@
       <button class="ibtn" id="pin" type="button" data-win aria-pressed="false" aria-label="Okno nad innymi" title="Przypnij okno nad innymi">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6M10 3.5v5.5l-3.5 4h11L14 9V3.5M12 13v7.5"/></svg>
       </button>
+      <button class="ibtn" id="sound" type="button" aria-pressed="true" title="Wyłącz dźwięk" aria-label="Dźwięk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button>
       <button class="ibtn" id="theme" type="button" title="Zmień motyw" aria-label="Zmień motyw">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></svg>
       </button>
@@ -60,16 +63,26 @@
     </section>
 
     <section id="scene" class="card" hidden>
-      <div class="body">
-        <div class="pic" id="scene-art"></div>
+      <div class="stop-head">
         <p class="kicker" id="where"></p>
-        <h2 id="title" tabindex="-1"></h2>
-        <div class="text" id="story"></div>
-        <div id="question">
+        <ol class="steps" id="steps" aria-label="Etapy przystanku">
+          <li data-phase="story">Na trakcie</li>
+          <li data-phase="question">Pytanie</li>
+          <li data-phase="then">Co dalej</li>
+        </ol>
+      </div>
+      <div class="stage" id="scene-art"></div>
+      <div class="body">
+        <div class="head"><h2 id="title" tabindex="-1"></h2><div class="mini" id="scene-mini"></div></div>
+        <div class="tale" id="story"></div>
+        <div class="quest" id="question">
           <p class="text" id="text"></p>
           <p class="ask" id="ask"></p>
         </div>
-        <p class="text then" id="then" aria-live="polite"></p>
+        <div class="after" id="after">
+          <p class="echo"><span>Twoja odpowiedź</span> <b id="echo"></b></p>
+          <p class="tale then" id="then" aria-live="polite"></p>
+        </div>
       </div>
       <div class="actions" id="go"><button id="onward" class="btn primary" type="button">Dalej</button></div>
       <form class="numeric" id="numeric" hidden autocomplete="off" novalidate>
@@ -83,22 +96,37 @@
       <div class="choices" id="choices" role="group" aria-labelledby="title" aria-describedby="text ask"></div>
     </section>
 
+    <section id="travel" class="travel" hidden aria-live="polite">
+      <p class="kicker">W drodze</p>
+      <p class="whither" id="whither"></p>
+      <p class="place" id="place"></p>
+    </section>
+
     <section id="result" class="card" hidden>
-      <div class="pic" id="result-art"></div>
-      <p class="kicker">Jarmark</p>
-      <h2 id="result-title" tabindex="-1">Towar sprzedany, czas na rachunek</h2>
-      <p class="lead">Wóz pusty, sakiewka cięższa. Ale prawdziwy handel szedł po drodze, w&nbsp;twojej głowie:
-        10&nbsp;przystanków to zagadki z&nbsp;testu refleksji poznawczej, a&nbsp;10 to sytuacje z&nbsp;klasycznych eksperymentów
-        nad podejmowaniem decyzji.</p>
-      <div class="reveal" id="reveal"></div>
-      <h3 class="sec">Droga do domu</h3>
-      <p class="lead">Siwek sam zna drogę, więc masz czas pomyśleć. Na każdym rozstaju są dwie drogi: szybka, którą
-        podsuwa pierwsza myśl, i&nbsp;wolna, na której się sprawdza. Szybka zwykle wystarcza. Wolna przydaje się tam,
-        gdzie ktoś zastawił haczyk.</p>
+      <div class="fair-head">
+        <div>
+          <p class="kicker">Jarmark</p>
+          <h2 id="result-title" tabindex="-1">Towar sprzedany, czas na rachunek</h2>
+          <p class="lead">Wóz pusty, sakiewka cięższa, ale prawdziwy handel szedł w&nbsp;twojej głowie:
+            10&nbsp;zagadek z&nbsp;testu refleksji poznawczej i&nbsp;10&nbsp;sytuacji z&nbsp;klasycznych eksperymentów.</p>
+        </div>
+        <div class="mini" id="result-art"></div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Rachunek">
+        <button class="tab" role="tab" id="tab-score" aria-controls="pane-score" aria-selected="true" type="button">Wynik</button>
+        <button class="tab" role="tab" id="tab-riddles" aria-controls="pane-riddles" aria-selected="false" tabindex="-1" type="button">Zagadki</button>
+        <button class="tab" role="tab" id="tab-tricks" aria-controls="pane-tricks" aria-selected="false" tabindex="-1" type="button">Sztuczki</button>
+      </div>
+      <div class="reveal">
+        <div class="pane" role="tabpanel" id="pane-score" aria-labelledby="tab-score"></div>
+        <div class="pane" role="tabpanel" id="pane-riddles" aria-labelledby="tab-riddles" hidden></div>
+        <div class="pane" role="tabpanel" id="pane-tricks" aria-labelledby="tab-tricks" hidden></div>
+      </div>
+      <p class="home">Siwek sam zna drogę do domu, więc masz czas pomyśleć. Na każdym rozstaju są dwie drogi: szybka,
+        którą podsuwa pierwsza myśl, i&nbsp;wolna, na której się sprawdza. Wolna przydaje się tam, gdzie ktoś zastawił haczyk.</p>
       <p class="fine">Jedna rozgrywka to migawka, nie diagnoza: zmęczenie, pośpiech albo znajomość tych zagadek potrafią mocno zmienić wynik.</p>
       <div class="actions">
-        <button id="again" class="btn primary" type="button">Zagraj jeszcze raz</button>
-        <a href="stats.html" class="btn">Wyniki graczy</a>
+        <a href="stats.html" class="btn primary">Wyniki graczy</a>
         <button id="quit" class="btn" type="button" hidden>Zakończ grę</button>
       </div>
     </section>
@@ -115,6 +143,8 @@
   </footer>
 </div>
   <script src="art.js"></script>
+  <script src="road.js"></script>
+  <script src="sound.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
