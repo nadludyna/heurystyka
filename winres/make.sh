@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds the Windows resources (icon and version info) into a .syso file that
-# "go build" picks up by itself for windows/amd64. Needs
+# Builds the Windows resources (icon and version info) into the .syso files that
+# "go build" picks up by itself for windows/amd64 and windows/arm64. Needs
 # llvm-windres (apt install llvm). The .syso file is committed, so a normal
 # build doesn't need this; scripts/release.sh reruns it to stamp the version.
 #   winres/make.sh 1.2.0
@@ -29,4 +29,6 @@ fi
 sed -e "s/@MAJOR@/$major/g; s/@MINOR@/$minor/g; s/@PATCH@/$patch/g; s/@VERSION@/$version/g" heurystyka.rc.in > heurystyka.rc
 trap 'rm -f heurystyka.rc' EXIT
 # --no-preprocess: the script needs no C preprocessor, and so no clang on the machine.
-"$windres" --no-preprocess --target=x86_64-w64-mingw32 -O coff heurystyka.rc ../cmd/heurystyka/rsrc_windows_amd64.syso
+for arch in amd64:x86_64 arm64:aarch64; do
+  "$windres" --no-preprocess --target="${arch#*:}-w64-mingw32" -O coff heurystyka.rc "../cmd/heurystyka/rsrc_windows_${arch%%:*}.syso"
+done
