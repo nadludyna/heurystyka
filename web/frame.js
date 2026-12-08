@@ -87,21 +87,46 @@
       document.startViewTransition(apply).finished.finally(still);
     }
 
+    const info = fetch("api/info").then((r) => r.json()).catch(() => ({}));
+    const farewell = (title, text) => {
+      document.querySelector("main").innerHTML = `<section class="card enter"><h2>${title}</h2><p class="lead">${text}</p></section>`;
+    };
+
     // "Zakończ grę": in the Windows window it closes the window like the X;
     // in the Linux window the program stops its browser window and ends. A
     // game served to a group has no such button.
     for (const b of document.querySelectorAll("#quit")) {
       if (host) b.hidden = false;
-      else fetch("api/info").then((r) => r.json()).then((i) => { b.hidden = !i.quit; }).catch(() => {});
+      else info.then((i) => { b.hidden = !i.quit; });
       b.onclick = () => {
         if (host) return send("close");
         fetch("api/quit", { method: "POST" }).catch(() => {}).finally(() => {
           window.close();
-          document.querySelector("main").innerHTML = '<section class="card enter"><h2>Do zobaczenia na trakcie</h2>' +
-            '<p class="lead">Gra jest wyłączona. To okno możesz już zamknąć.</p></section>';
+          farewell("Do zobaczenia na trakcie", "Gra jest wyłączona. To okno możesz już zamknąć.");
         });
       };
     }
+
+    // A new version the window downloaded when it opened (cmd/heurystyka/update.go):
+    // the start screen offers to restart into it. A game served to a group never has one.
+    const update = document.getElementById("update");
+    if (update) info.then((i) => {
+      if (!i.update) return;
+      document.getElementById("update-tag").textContent = i.update;
+      update.hidden = false;
+      const now = document.getElementById("update-now");
+      now.onclick = () => {
+        now.disabled = true;
+        now.textContent = "Aktualizuję…";
+        fetch("api/update", { method: "POST" }).then((r) => {
+          if (!r.ok) throw new Error(r.status);
+          farewell("Ruszamy w nowej wersji", `Heurystyka ${i.update} za chwilę otworzy się sama.`);
+        }).catch(() => {
+          update.textContent = "Nie udało się zaktualizować teraz. Spróbuj przy następnym uruchomieniu; " +
+            "co poszło nie tak, zapisano w heurystyka-data/heurystyka.log.";
+        });
+      };
+    });
 
     if (!host) return;
     const pin = document.getElementById("pin");

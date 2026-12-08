@@ -37,7 +37,7 @@ func TestWindowOpensTheGameAndEndsWithIt(t *testing.T) {
 	}
 	done := make(chan error, 1)
 	quit := make(chan struct{})
-	go func() { done <- runWindow(newServer(st, heurystyka.Web(), quit), dir, quit) }()
+	go func() { done <- runWindow(newServer(st, heurystyka.Web(), quit, nil), dir, quit) }()
 	select {
 	case err := <-done:
 		if err != nil {
@@ -76,7 +76,7 @@ func TestQuitClosesTheWindowAndEndsTheGame(t *testing.T) {
 	}
 	done := make(chan error, 1)
 	quit := make(chan struct{})
-	go func() { done <- runWindow(newServer(st, heurystyka.Web(), quit), dir, quit) }()
+	go func() { done <- runWindow(newServer(st, heurystyka.Web(), quit, nil), dir, quit) }()
 	select {
 	case err := <-done:
 		if err != nil {

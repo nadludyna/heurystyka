@@ -32,7 +32,13 @@ var version = "dev"
 
 func main() {
 	serve := flag.Bool("serve", false, "tylko serwer HTTP (ADDR, domyślnie :8080), żeby grać z innych komputerów w sieci")
+	after := flag.Int("after", 0, "najpierw poczekaj, aż ten proces się zakończy (gra uruchamia się ponownie po aktualizacji)")
+	showVersion := flag.Bool("version", false, "wypisz wersję i zakończ")
 	flag.Parse()
+	if *showVersion {
+		fmt.Println("Heurystyka", version)
+		return
+	}
 
 	dir := dataDir()
 	if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -45,10 +51,27 @@ func main() {
 	}
 	log.Printf("Heurystyka %s, dane w %s (zapisanych gier: %d)", version, dir, len(st.snapshot()))
 	if *serve {
-		log.Fatal(serveHTTP(newServer(st, heurystyka.Web(), nil)))
+		log.Fatal(serveHTTP(newServer(st, heurystyka.Web(), nil, nil)))
+	}
+	if *after != 0 {
+		waitGone(*after)
+	}
+	var upd *updater
+	if _, release := semver(version); release {
+		upd = newUpdater(dir)
+	}
+	if upd != nil {
+		if upd.apply() && upd.start(false) == nil {
+			return
+		}
+		go func() {
+			if err := upd.check(); err != nil {
+				log.Printf("aktualizacja: %v", err)
+			}
+		}()
 	}
 	quit := make(chan struct{})
-	if err := runWindow(newServer(st, heurystyka.Web(), quit), dir, quit); err != nil {
+	if err := runWindow(newServer(st, heurystyka.Web(), quit, upd), dir, quit); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -145,16 +168,18 @@ func openBrowser(url string) {
 }
 
 type server struct {
-	store *store
-	quit  chan struct{} // closed when the player ends the game; nil when the game is a server for a group
-	once  sync.Once
+	store  *store
+	quit   chan struct{} // closed when the player ends the game; nil when the game is a server for a group
+	once   sync.Once
+	update *updater // nil when the game doesn't update itself
 }
 
 // newServer serves the game. With a quit channel the page gets a button that
-// ends the game, which closes the channel; without one (heurystyka -serve)
-// nobody on the network can stop it from a page.
-func newServer(st *store, web fs.FS, quit chan struct{}) http.Handler {
-	s := &server{store: st, quit: quit}
+// ends the game, which closes the channel, and with an updater also one that
+// restarts the game into its new version; without them (heurystyka -serve)
+// nobody on the network can stop or replace it from a page.
+func newServer(st *store, web fs.FS, quit chan struct{}, upd *updater) http.Handler {
+	s := &server{store: st, quit: quit, update: upd}
 	mux := http.NewServeMux()
 	mux.Handle("GET /", http.FileServerFS(web))
 	mux.HandleFunc("GET /api/run", s.run)
@@ -163,6 +188,9 @@ func newServer(st *store, web fs.FS, quit chan struct{}) http.Handler {
 	mux.HandleFunc("GET /api/info", s.info)
 	if quit != nil {
 		mux.HandleFunc("POST /api/quit", s.end)
+		if upd != nil {
+			mux.HandleFunc("POST /api/update", s.renew)
+		}
 	}
 	return mux
 }
@@ -210,15 +238,27 @@ func (s *server) results(w http.ResponseWriter, r *http.Request) {
 }
 
 // info is what the page needs to know about the program: the version, how
-// many games were played here so far and whether the page may end the game.
+// many games were played here so far, whether the page may end the game and
+// the new version waiting for a restart, if any.
 func (s *server) info(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]any{"version": version, "games": len(s.store.snapshot()), "quit": s.quit != nil})
+	writeJSON(w, http.StatusOK, map[string]any{"version": version, "games": len(s.store.snapshot()),
+		"quit": s.quit != nil, "update": s.update.ready()})
 }
 
 // end ends the game: the window closes and the program exits.
 func (s *server) end(w http.ResponseWriter, _ *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 	s.once.Do(func() { close(s.quit) })
+}
+
+// renew puts the new version in place, starts it and ends this game.
+func (s *server) renew(w http.ResponseWriter, r *http.Request) {
+	if err := s.update.restart(); err != nil {
+		log.Printf("aktualizacja: %v", err)
+		writeJSON(w, http.StatusConflict, map[string]string{"error": err.Error()})
+		return
+	}
+	s.end(w, r)
 }
 
 func (s *server) stats(w http.ResponseWriter, _ *http.Request) {
