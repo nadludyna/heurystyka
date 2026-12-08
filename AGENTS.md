@@ -19,6 +19,7 @@ own window (Wails and WebView2 on Windows, a Chromium app window on Linux) serve
 
 ### Measurement
 - The tasks, their answer keys and the studies they come from live in `internal/game/scenarios.go`; the score's bands and the words of the result in `web/game.js`. The README says what the game measures and lists the research; a change to a scenario or the scoring is reflected there in the same PR.
+- A stop is a story, then the question, then what happens next (`Story`, `Text`, `Then` in `scenarios.go`). The scene after a riddle is one for every answer and carries no doubt: a nudge to check would teach reflection in the middle of the test. Only traps end in a doubt, of the same weight for each choice, never naming the other choice or the mechanism, and with no numbers (`TestEveryAnswerIsFollowedByAScene`).
 - Nothing may hint at an answer. The answer key, the task kind and the anchor variant stay on the server (`TestAnswerKeyNotSentToClient`) until the game ends; a scene's drawing shows only what its text says, never the solution, the first thought or the anchor, and gives both sides of a choice the same weight; nothing lights up an answer the player has not pointed at; the two scenes of a framing pair must not look alike.
 - The scenarios are adaptations of published experiments. Keep their numbers and structure; reword only so the meaning stays the same, and say in the PR what changed.
 
@@ -31,7 +32,7 @@ own window (Wails and WebView2 on Windows, a Chromium app window on Linux) serve
 - The program writes only to `heurystyka-data` next to it (results, log, the window's browser profile). Nothing in AppData, `~/.config` or the registry.
 
 ### I/O
-- The page talks to the server only at `/api/run`, `/api/results`, `/api/stats` and `/api/info`, and shows every failure in plain Polish with what to do next.
+- The page talks to the server only at `/api/run`, `/api/results`, `/api/stats` and `/api/info`, and shows every failure in plain Polish with what to do next. `/api/quit` exists only when the program runs as a window (not with `-serve`), so nobody on the network can stop a group's game (`TestAServerForAGroupCannotBeEndedFromAPage`).
 - The window's own buttons (pin, minimise, close, dragging) reach the Windows window as WebView2 messages `heurystyka:*` from `web/frame.js`, never through HTTP (`TestWindowButtonsReachTheWindow`).
 
 ### Context

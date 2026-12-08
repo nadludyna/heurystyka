@@ -154,18 +154,65 @@ func TestEverySceneIsASituationAndThenAQuestion(t *testing.T) {
 	}
 }
 
-func TestEveryStopIsOneSentenceOfPlaceThenTheFacts(t *testing.T) {
-	for _, st := range NewRun(7).Steps {
-		place, facts, ok := strings.Cut(st.Text, "\n")
-		if !ok || strings.Contains(facts, "\n") {
-			t.Errorf("%s: want a place and the facts, got %q", st.ID, st.Text)
-			continue
+func TestEveryStopIsAStoryThenTheFacts(t *testing.T) {
+	digit := regexp.MustCompile(`\d`)
+	for _, s := range Scenarios {
+		if n := strings.Count(s.Story, ". "); n < 1 || n > 2 || !strings.HasSuffix(s.Story, ".") || len([]rune(s.Story)) > 230 {
+			t.Errorf("%s: the story is two or three short sentences, got %q", s.ID, s.Story)
 		}
-		if strings.Count(place, ".") != 1 || !strings.HasSuffix(place, ".") || len([]rune(place)) > 90 {
-			t.Errorf("%s: the place is one short sentence, got %q", st.ID, place)
+		if digit.MatchString(s.Story) {
+			t.Errorf("%s: the numbers of the task belong to the facts, not to the story %q", s.ID, s.Story)
 		}
-		if regexp.MustCompile(`\d`).MatchString(place) {
-			t.Errorf("%s: the numbers of the task belong to the facts, not to %q", st.ID, place)
+		for _, text := range []string{s.Text, s.AnchorText} {
+			if strings.Contains(text, "\n") {
+				t.Errorf("%s: the facts are one paragraph, got %q", s.ID, text)
+			}
+		}
+	}
+}
+
+// After an answer the road goes on with a short scene. A riddle's scene is
+// one for every answer, so it can't tell right from wrong; each choice of a
+// trap has its own. No scene carries a number, which could pass for a result
+// or a new anchor.
+func TestEveryAnswerIsFollowedByAScene(t *testing.T) {
+	digit := regexp.MustCompile(`\d`)
+	for _, s := range Scenarios {
+		own := 0
+		for _, o := range s.Options {
+			if o.Then != "" {
+				own++
+			}
+			if digit.MatchString(o.Then) {
+				t.Errorf("%s: the scene after %q has a number", s.ID, o.Value)
+			}
+		}
+		switch {
+		case s.Kind == KindCRT || s.Kind == KindAnchor:
+			if s.Then == "" || own > 0 {
+				t.Errorf("%s: want one scene for every answer, got %q and %d of the options' own", s.ID, s.Then, own)
+			}
+		case s.Then != "" || own != len(s.Options):
+			t.Errorf("%s: want a scene for each choice, got %d of %d", s.ID, own, len(s.Options))
+		}
+		if digit.MatchString(s.Then) {
+			t.Errorf("%s: the scene %q has a number", s.ID, s.Then)
+		}
+	}
+}
+
+// The player is "ty" with no grammatical gender: no -łeś or -łaś anywhere.
+func TestThePlayerHasNoGender(t *testing.T) {
+	gendered := regexp.MustCompile(`\p{L}+(łeś|łaś|łbyś|łabyś)(\P{L}|$)`)
+	for _, s := range Scenarios {
+		texts := []string{s.Story, s.Text, s.AnchorText, s.Ask, s.Then, s.Why}
+		for _, o := range s.Options {
+			texts = append(texts, o.Label, o.Then)
+		}
+		for _, text := range texts {
+			if w := gendered.FindStringSubmatch(text); w != nil {
+				t.Errorf("%s: %q speaks to the player as a man or a woman", s.ID, strings.TrimSpace(w[0]))
+			}
 		}
 	}
 }

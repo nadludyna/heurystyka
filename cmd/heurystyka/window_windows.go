@@ -29,7 +29,7 @@ import (
 // The page's frame is 760×660; the rest is room for its shadow.
 const winWidth, winHeight = 780, 680
 
-func runWindow(h http.Handler, dir string) error {
+func runWindow(h http.Handler, dir string, quit <-chan struct{}) error {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
 		return err
@@ -104,6 +104,7 @@ func runWindow(h http.Handler, dir string) error {
 		go place()
 	})
 	go func() { time.Sleep(3 * time.Second); place() }() // in case the event never comes
+	go func() { <-quit; app.Quit() }()
 	return app.Run()
 }
 

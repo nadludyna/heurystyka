@@ -38,7 +38,7 @@ func TestEverySceneHasItsDrawingAndNoOther(t *testing.T) {
 	for _, m := range regexp.MustCompile("(?m)^  ([a-z]+): `").FindAllStringSubmatch(string(b), -1) {
 		drawn[m[1]] = true
 	}
-	want := map[string]bool{"skrot": true, "intro": true, "nauka": true, "turn": true, "result": true}
+	want := map[string]bool{"intro": true, "turn": true}
 	for _, s := range game.Scenarios {
 		want[s.ID] = true
 		if !drawn[s.ID] {
@@ -79,15 +79,15 @@ func TestNothingNamesATrapBeforeTheFair(t *testing.T) {
 		t.Fatal(err)
 	}
 	page := string(b)
-	from, to := strings.Index(page, `<section id="intro"`), strings.Index(page, `<section id="turn"`)
+	from, to := strings.Index(page, `<section id="intro"`), strings.Index(page, `<section id="result"`)
 	if from < 0 || to < from {
 		t.Fatal("index.html: the start and the fair are not where the test expects them")
 	}
 	seen := []string{page[from:to]}
 	for _, s := range game.Scenarios {
-		seen = append(seen, s.Title, s.Text, s.AnchorText, s.Ask)
+		seen = append(seen, s.Title, s.Story, s.Text, s.AnchorText, s.Ask, s.Then)
 		for _, o := range s.Options {
-			seen = append(seen, o.Label)
+			seen = append(seen, o.Label, o.Then)
 		}
 	}
 	for _, text := range seen {

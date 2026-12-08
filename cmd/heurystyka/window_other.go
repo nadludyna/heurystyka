@@ -4,8 +4,9 @@ package main
 
 // The game's window on Linux: an app window of a Chromium-family
 // browser (no tabs, no address bar) with a profile of its own in the data
-// folder, so closing the window ends the game. Without such a browser the
-// game opens in the default browser and runs until Ctrl+C.
+// folder, so closing the window ends the game, and so does the page's own
+// button (quit). Without such a browser the game opens in the default browser
+// and runs until Ctrl+C or that button.
 
 import (
 	"errors"
@@ -15,6 +16,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"syscall"
 	"time"
 )
 
@@ -23,7 +25,7 @@ import (
 // game keeps serving it.
 var handedOver = 3 * time.Second
 
-func runWindow(h http.Handler, dir string) error {
+func runWindow(h http.Handler, dir string, quit <-chan struct{}) error {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return err
@@ -36,7 +38,7 @@ func runWindow(h http.Handler, dir string) error {
 	if browser == "" {
 		log.Printf("Gra działa pod %s. Naciśnij Ctrl+C, żeby ją wyłączyć.", url)
 		openBrowser(url)
-		return <-served
+		return until(served, quit)
 	}
 	profile, err := filepath.Abs(filepath.Join(dir, "browser"))
 	if err != nil {
@@ -47,15 +49,40 @@ func runWindow(h http.Handler, dir string) error {
 	if err := cmd.Start(); err != nil {
 		log.Printf("nie udało się uruchomić %s (%v), otwieram zwykłą przeglądarkę", browser, err)
 		openBrowser(url)
-		return <-served
+		return until(served, quit)
 	}
 	log.Printf("Okno gry: %s", browser)
-	cmd.Wait() // its exit status says nothing about the game
+	closed := make(chan struct{})
+	go func() {
+		cmd.Wait() // its exit status says nothing about the game
+		close(closed)
+	}()
+	select {
+	case <-closed:
+	case <-quit:
+		cmd.Process.Signal(syscall.SIGTERM)
+		select {
+		case <-closed:
+		case <-time.After(3 * time.Second):
+			cmd.Process.Kill()
+		}
+		return nil
+	}
 	if time.Since(started) < handedOver {
 		log.Printf("Gra działa w już otwartym oknie (%s). Naciśnij Ctrl+C, żeby ją wyłączyć.", url)
-		return <-served
+		return until(served, quit)
 	}
 	return nil
+}
+
+// until serves the game until the server fails or the player ends the game.
+func until(served <-chan error, quit <-chan struct{}) error {
+	select {
+	case err := <-served:
+		return err
+	case <-quit:
+		return nil
+	}
 }
 
 // appArgs open url as an app window with a profile of its own, without the

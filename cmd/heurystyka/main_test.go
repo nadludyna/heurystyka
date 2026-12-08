@@ -22,7 +22,7 @@ func newTest(t *testing.T) (*httptest.Server, string) {
 		t.Fatal(err)
 	}
 	web := fstest.MapFS{"index.html": {Data: []byte("<h1>gra</h1>")}}
-	ts := httptest.NewServer(newServer(st, web))
+	ts := httptest.NewServer(newServer(st, web, nil))
 	t.Cleanup(ts.Close)
 	return ts, dir
 }
@@ -172,5 +172,19 @@ func TestWindowButtonsReachTheWindow(t *testing.T) {
 		if !strings.Contains(string(win), `case "heurystyka:`+m+`":`) {
 			t.Errorf("the page sends %q, the window doesn't handle it", "heurystyka:"+m)
 		}
+	}
+}
+
+// A game served to a group can't be stopped from a page: there is no quit,
+// and the page is told so.
+func TestAServerForAGroupCannotBeEndedFromAPage(t *testing.T) {
+	ts, _ := newTest(t)
+	if res := post(t, ts.URL+"/api/quit", ""); res.StatusCode == http.StatusNoContent {
+		t.Errorf("POST /api/quit: %s", res.Status)
+	}
+	var info struct{ Quit bool }
+	getJSON(t, ts.URL+"/api/info", &info)
+	if info.Quit {
+		t.Error("/api/info offers the page a way to end the game")
 	}
 }
