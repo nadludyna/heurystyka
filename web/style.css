@@ -54,7 +54,7 @@ body {
 }
 /* An app, not a document: a stray click or Ctrl+A doesn't paint the buttons blue.
    The story text, the results and the tables stay selectable. */
-.text, .ask, table, .lead, .reveal, .traps { -webkit-user-select: text; user-select: text; }
+.text, .ask, table, .lead, .reveal { -webkit-user-select: text; user-select: text; }
 a { color: var(--tonal); }
 
 /* ---- the frame: the window itself ----
@@ -102,10 +102,8 @@ html.win [data-win] { display: grid !important; }
 .scroll:not(.wide) > .card { flex: none; margin-block: auto; }
 /* A stop fills the height: the situation with its drawing on top, the question
    and the answers at the bottom, both always in the same place. */
-.scroll:not(.wide) > :is(#scene, #back) { margin-block: 6px 0; }
-:is(#scene, #back) .body { display: flow-root; }
-#back .actions { margin-top: 14px; }
-#turn .lead { margin-bottom: 11px; }
+.scroll:not(.wide) > #scene { margin-block: 6px 0; }
+#scene .body { display: flow-root; }
 .scroll.wide > * { max-width: 880px; }
 .scroll::-webkit-scrollbar { width: 10px; }
 .scroll::-webkit-scrollbar-thumb { background: var(--road); border: 2px solid transparent; border-radius: 6px; background-clip: padding-box; }
@@ -138,38 +136,34 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 
 /* ---- the bottom: the road with the wagon, how far the journey has gone ---- */
 .foot { flex: none; position: relative; padding: 2px 24px 0; }
-/* The stop's number stands over the road's end, in the faded edge of the scroll
-   area, so it takes no height from the stop. The buttons after the game get a row. */
-.status { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
-.ended { display: flex; gap: 8px; }
 /* The ground is a strip under the road: nothing on the road reaches into it. */
 .land { height: 14px; margin: 0 -24px; pointer-events: none; }
 
 /* --p is how far the journey has gone, 0..1. The wagon (--w wide) goes from the
    start of the road to the flag at its end (--g); a stop is a dot on the way. */
-.road { --p: 0; --w: 98px; --g: 30px; --run: calc(100% - var(--w) - var(--g)); position: relative; z-index: 1; height: 48px; }
+.road { --p: 0; --trip: 1s; --steps: 2; --w: 98px; --g: 30px; --run: calc(100% - var(--w) - var(--g)); position: relative; z-index: 1; height: 48px; }
 .road .track, .road .done { position: absolute; bottom: 10px; height: 2px; border-radius: 1px; }
 .road .track { left: calc(var(--w) / 2); right: calc(var(--g) - 3px); background: var(--road); }
 .road .done {
   left: 0; width: calc(var(--p) * var(--run) + var(--w) / 2);
   background: linear-gradient(90deg, transparent, var(--acc) 40px);
   box-shadow: 0 0 10px var(--glow);
-  transition: width .6s var(--ease);
+  transition: width var(--trip) var(--ease);
 }
 .road.arrived .done { width: calc(100% - var(--g) + 3px); }
 .road .stops i {
   position: absolute; bottom: 8px; left: calc(var(--k) * var(--run) + var(--w) / 2); width: 6px; height: 6px; margin-left: -3px;
   border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--road);
-  transition: background .3s, box-shadow .3s;
 }
-.road .stops i.passed { background: var(--acc); box-shadow: none; }
+.road .stops i.passed { background: var(--acc); box-shadow: none; transition: background .3s var(--trip), box-shadow .3s var(--trip); }
 .road .goal { position: absolute; right: 0; bottom: 10px; width: 16px; height: 26px; overflow: visible; }
 .road .goal path { fill: none; stroke: var(--dim); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .road .goal .flag { fill: color-mix(in srgb, var(--acc) 30%, transparent); stroke: var(--acc); }
 .road .wagon {
   position: absolute; bottom: 12px; left: calc(var(--p) * var(--run)); width: var(--w); height: 38.5px;
-  transition: left .6s var(--ease);
+  transition: left var(--trip) var(--ease);
 }
+.road.back .wagon { transition-timing-function: cubic-bezier(.4, 0, .3, 1); }
 .road .wagon svg { width: 100%; height: 100%; overflow: visible; }
 .road.back .wagon { transform: scaleX(-1); }
 .rig path, .rig circle, .rig rect { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -187,14 +181,22 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 .rig .dust circle { fill: var(--dim); stroke: none; opacity: 0; }
 .art .rig .solid, .art .rig .wheel circle:not(.hub) { fill: var(--card); }
 .art .rig .dust { display: none; }
-.road.moving .wagon svg { animation: bump .6s var(--ease); }
-.road.moving .wagon .spokes { animation: roll .6s var(--ease); }
+/* On the move the wagon rolls along the ground, never off it: the wheels
+   turn, the horse trots in diagonal pairs and the driver cracks the whip once. */
+.rig .leg { transform-box: fill-box; transform-origin: 50% 0; }
+.rig .whip { transform-box: view-box; transform-origin: 51.6px 18.6px; }
+.road.moving .wagon .spokes { animation: roll var(--trip) var(--ease); }
+.road.moving .wagon .leg { animation: trot calc(var(--trip) / var(--steps)) ease-in-out var(--steps); }
+.road.moving .wagon .leg.b { animation-name: trot-b; }
+.road.moving .wagon .whip { animation: crack .7s ease-out; }
 .road.moving .wagon .dust circle { animation: dust .7s ease-out; }
 .road.moving .wagon .dust circle:nth-child(2) { animation-delay: .08s; }
 .road.moving .wagon .dust circle:nth-child(3) { animation-delay: .16s; }
-@keyframes roll { to { transform: rotate(270deg); } }
+@keyframes roll { to { transform: rotate(calc(var(--steps) * 135deg)); } }
+@keyframes trot { 25% { transform: rotate(16deg); } 75% { transform: rotate(-16deg); } }
+@keyframes trot-b { 25% { transform: rotate(-16deg); } 75% { transform: rotate(16deg); } }
+@keyframes crack { 30% { transform: rotate(-28deg); } 55% { transform: rotate(12deg); } }
 @keyframes dust { 20% { opacity: .5; } to { opacity: 0; transform: translate(-7px, -3px) scale(1.6); } }
-@keyframes bump { 30% { transform: translateY(-3px) rotate(-3deg); } 60% { transform: translateY(0) rotate(1deg); } }
 
 /* ---- cards ---- */
 .card {
@@ -298,17 +300,11 @@ button { font: inherit; color: inherit; }
 .art.sq svg { aspect-ratio: 1; }
 /* ---- a stop: one template, nothing moves between stops ---- */
 #scene .pic { width: 120px; margin: 0 0 10px 26px; padding: 14px; }
-#turn .pic { width: 110px; padding: 12px; }
-.split { clear: both; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-.part-box { border: 1px solid var(--line2); border-radius: 14px; padding: 14px 16px; }
-.part-box p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
-.part-box .big { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.1; color: var(--tonal); }
-.part-box .big span { font-size: 17px; font-weight: 650; color: var(--fg); }
-#result .pic { width: 92px; padding: 12px; }
-#scene .text p { margin: 0; }
-#scene .tale { color: var(--dim); font-size: 16px; line-height: 1.55; }
-#scene .text .facts { margin-top: 12px; }
-#scene .ask { margin-top: 22px; }
+#result .pic, #intro .pic { width: 110px; padding: 12px; }
+#scene .text p, #scene p.text { margin: 0; }
+#scene .then { color: var(--fg); }
+#scene .ask { margin-top: 18px; }
+#scene .actions { margin-top: 18px; }
 .art path, .art circle, .art ellipse {
   fill: none; stroke: var(--ink); stroke-width: calc(2.2 * var(--sw, 1)); stroke-linecap: round; stroke-linejoin: round;
 }
@@ -334,25 +330,8 @@ button { font: inherit; color: inherit; }
 .art .road { opacity: .35; }
 .art .n circle { fill: var(--card); stroke: none; }
 
-/* ---- start: three pages before the road ---- */
+/* ---- start: one page before the road ---- */
 #intro .lead { font-size: 16.5px; }
-#intro .lead + .lead { margin-top: 0; }
-.btn.link { border: 0; height: auto; padding: 6px 4px; margin-left: auto; color: var(--dim); font-weight: 500; font-size: 14px; }
-.btn.link:hover { background: none; color: var(--fg); text-decoration: underline; }
-
-/* ---- what the game is about, at any moment (the ? in the header) ---- */
-#about {
-  max-width: min(560px, calc(100vw - 40px)); max-height: calc(100vh - 60px); overflow: auto;
-  padding: 22px 26px; border: 1px solid var(--line2); border-radius: 18px;
-  background: var(--card); color: var(--fg); box-shadow: var(--shadow);
-  -webkit-user-select: text; user-select: text;
-}
-#about::backdrop { background: rgba(10, 6, 14, .55); }
-#about h2 { margin-bottom: 12px; }
-#about h3 { margin: 14px 0 4px; font-size: 16px; font-weight: 650; }
-#about p { margin: 0 0 10px; font-size: 15px; line-height: 1.55; color: var(--dim); }
-#about .actions { margin-top: 18px; }
-
 /* ---- start ---- */
 .lead { font-size: 17px; line-height: 1.6; }
 .lead + .fine { margin-top: 0; }
@@ -361,18 +340,14 @@ button { font: inherit; color: inherit; }
 #intro .fine { margin-top: 10px; }
 #intro .actions { margin-top: 16px; }
 
-/* ---- result: the answers gone through ---- */
-.traps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.trap { border: 1px solid var(--line2); border-radius: 14px; padding: 12px 14px; }
-.trap.caught { border-color: color-mix(in srgb, var(--acc) 55%, transparent); background: color-mix(in srgb, var(--acc) 7%, transparent); }
-.trap .head { display: flex; flex-direction: column; margin-bottom: 6px; }
-.trap .name { font-weight: 650; }
-.trap .effect { font-size: 13px; color: var(--dim); }
-.trap p { margin: 0; font-size: 14.5px; line-height: 1.5; }
-.trap .rule { margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--acc); font-weight: 600; }
-.trap .life { margin-top: 6px; color: var(--dim); font-size: 13.5px; }
-#result .lead { font-size: 15.5px; color: var(--dim); }
-.over { margin: 0 0 10px; font-size: 17px; font-weight: 650; }
+/* ---- the fair: the whole result on one card, then the way home ---- */
+#result > .lead { font-size: 16px; }
+.sec { clear: both; margin: 26px 0 6px; padding-top: 16px; border-top: 1px solid var(--line2); font-size: 19px; font-weight: 700; }
+.reveal > .sec:first-child { margin-top: 18px; }
+.rule-box { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 8%, transparent); }
+.reveal .rule-box p { margin: 0; }
+.reveal .rule-box .rule { font-weight: 650; }
+.reveal .rule-box .life { margin-top: 4px; color: var(--dim); font-size: 14.5px; }
 .kicker { margin: 0 0 2px; font-size: 13px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
 .reveal p { margin: 7px 0 0; font-size: 15.5px; line-height: 1.5; }
 .reveal .quote { color: var(--dim); }
@@ -381,7 +356,6 @@ button { font: inherit; color: inherit; }
 .reveal .summary { margin: 0; font-size: 16.5px; font-weight: 650; }
 .reveal .summary.caught { color: var(--tonal); }
 .reveal .lead-in { margin-top: 6px; color: var(--dim); }
-.reveal .rule { margin-top: 14px; padding-left: 10px; border-left: 2px solid var(--acc); font-weight: 600; }
 .reveal .score { margin: 0; font-size: 17px; color: var(--dim); }
 .reveal .score b { font-size: 40px; line-height: 1.1; color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
 .reveal .band { margin-top: 8px; color: var(--dim); }
@@ -405,6 +379,7 @@ button { font: inherit; color: inherit; }
 .reveal .good b, .reveal b.good { color: var(--tonal); }
 .reveal b.hit { color: var(--tonal); }
 .reveal .trick .part { font-size: 16.5px; }
+.reveal .trick .effect { margin: 0; font-size: 13px; color: var(--dim); }
 .reveal .trick .summary { margin-top: 2px; font-size: 15.5px; font-weight: 600; }
 .trick + .trick { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line2); }
 .reveal .item .why { margin-top: 8px; font-size: 14.5px; }
@@ -454,6 +429,16 @@ tbody th { color: var(--fg); font-weight: 600; }
 tbody th .small { font-weight: 400; }
 tr:last-child > * { border-bottom: 0; }
 
+/* The theme changes in a circle from its button (frame.js); meanwhile no
+   transition runs, so nothing lags behind in the old colours. */
+.theming, .theming * { transition: none !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: spread .55s var(--ease); }
+@keyframes spread {
+  from { clip-path: circle(0 at var(--tx) var(--ty)); }
+  to { clip-path: circle(var(--tr) at var(--tx) var(--ty)); }
+}
+
 @media (max-width: 600px) { .sky { display: none; } }
 @media (max-width: 760px) { html.win .sky { display: none; } }
 @media (max-width: 520px) {
@@ -462,10 +447,9 @@ tr:last-child > * { border-bottom: 0; }
   .scroll { padding: 2px 4px 18px; }
   .foot { padding: 0 14px; }
   .land { margin-inline: -14px; }
-  .pic, #scene .pic, #turn .pic, #result .pic { width: 84px; height: 84px; display: grid; place-items: center; margin: 0 0 6px 14px; padding: 10px; }
+  .pic, #scene .pic, #intro .pic, #result .pic { width: 84px; height: 84px; display: grid; place-items: center; margin: 0 0 6px 14px; padding: 10px; }
   .pic:has(> .art:not(.sq)) { width: 132px; padding: 8px; }
   .pic .art { width: 100%; --sw: 1.5; }
-  .traps, .split { grid-template-columns: 1fr; }
   .card { padding: 20px 18px; border-radius: 16px; }
   h1 { font-size: 17px; letter-spacing: .28em; }
   .logo { width: 38px; height: 38px; border-radius: 10px; }
@@ -473,7 +457,6 @@ tr:last-child > * { border-bottom: 0; }
   .numeric .field { flex: none; }
   .chart { grid-template-columns: 1fr; }
   .chart .label { text-align: left; }
-  .status { align-items: center; }
   table { font-size: 13.5px; }
   th, td { padding: 6px 4px; white-space: normal; }
 }

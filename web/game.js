@@ -29,8 +29,7 @@ const tidy = (t) => t.replace(/(?<=^|[\s(„])([aiouwzAIOUWZ]) /g, "$1" + String
   .replace(/(?<=\d) (?=[\p{L}%])/gu, String.fromCharCode(160));
 
 function only(id) {
-  for (const s of ["intro", "scene", "turn", "back", "result", "error"]) $(s).hidden = s !== id;
-  $("ended").hidden = id !== "result";
+  for (const s of ["intro", "scene", "result", "error"]) $(s).hidden = s !== id;
   $("app").scrollTop = 0;
   enter($(id));
 }
@@ -51,9 +50,13 @@ function fail(message, again) {
 
 // ---- the road ----
 
+// The wagon drives to the stop in a second, its horse taking two strides;
+// the way home is one long ride.
 function road(done, total, homeward = false) {
   const r = $("road");
   r.classList.toggle("back", homeward);
+  r.style.setProperty("--trip", homeward ? "5s" : "1s");
+  r.style.setProperty("--steps", homeward ? 10 : 2);
   r.style.setProperty("--p", total ? done / total : 0);
   r.classList.toggle("arrived", total > 0 && done === total && !homeward);
   const stops = $("stops");
@@ -70,7 +73,7 @@ function road(done, total, homeward = false) {
   r.classList.add("moving");
 }
 
-// ---- the journey ----
+// ---- the journey: at every stop a story, a question, then what happens next ----
 
 async function start() {
   try {
@@ -86,8 +89,21 @@ async function start() {
   show();
 }
 
-// A stop is told in two breaths: where you are, then what you need to know.
-const told = (text) => text.split("\n").map(tidy);
+let next = null;   // what the "Dalej" button does at this moment of the stop
+
+function phase(name, label, then) {
+  $("story").hidden = name !== "story";
+  $("question").hidden = name !== "question";
+  $("then").hidden = name !== "then";
+  $("go").hidden = name === "question";
+  if (name !== "question") {
+    $("numeric").hidden = true;
+    $("choices").hidden = true;
+  }
+  $("onward").textContent = label || "Dalej";
+  next = then;
+  enter($("scene"));
+}
 
 function show() {
   const s = run.steps[i];
@@ -96,11 +112,18 @@ function show() {
   road(i, run.steps.length);
   $("scene-art").replaceChildren(...[art(s.id)].filter(Boolean));
   $("title").textContent = s.title;
-  const [tale, facts] = told(s.text);
-  $("text").replaceChildren(tag("p", "tale", tale), tag("p", "facts", facts));
-  $("ask").textContent = tidy(s.ask);
+  $("story").replaceChildren(tag("p", "tale", s.story));
+  only("scene");
+  phase("story", "Dalej", ask);
+  $("onward").focus({ preventScroll: true });
+}
 
+function ask() {
+  const s = run.steps[i];
+  $("text").textContent = tidy(s.text);
+  $("ask").textContent = tidy(s.ask);
   const numeric = !s.options || s.options.length === 0;
+  phase("question");
   $("numeric").hidden = !numeric;
   $("choices").hidden = numeric;
   $("choices").className = "choices";
@@ -110,9 +133,8 @@ function show() {
     $("unit").textContent = s.unit || "";
     refuse(false);
   } else {
-    $("choices").replaceChildren(...s.options.map((o, k) => option(k + 1, o.label, () => choose(o.value, k))));
+    $("choices").replaceChildren(...s.options.map((o, k) => option(k + 1, o.label, () => choose(o, k))));
   }
-  only("scene");
   (numeric ? $("number") : $("title")).focus({ preventScroll: true });
 }
 
@@ -130,8 +152,8 @@ function option(key, label, onclick) {
   return b;
 }
 
-// The picked answer stays lit for a moment, so the click is seen before the
-// next scene comes.
+// The picked answer stays lit for a moment, so the click is seen before
+// the scene goes on.
 function settle(box, k, then) {
   busy = true;
   box.classList.add("done");
@@ -139,9 +161,9 @@ function settle(box, k, then) {
   setTimeout(then, calm.matches ? 0 : 240);
 }
 
-function choose(value, k) {
+function choose(o, k) {
   if (busy) return;
-  settle($("choices"), k, () => answer(value));
+  settle($("choices"), k, () => answer(o.value, o.then));
 }
 
 function number() {
@@ -154,11 +176,19 @@ function refuse(on) {
   $("number").setAttribute("aria-invalid", String(on));
 }
 
-function answer(value) {
-  answers.push({ id: run.steps[i].id, value: String(value) });
-  i++;
-  if (i < run.steps.length) show();
-  else finish();
+// The answer is given and stays given: the road goes on with what happens
+// next, and the next stop or the fair comes after it.
+function answer(value, then) {
+  const s = run.steps[i];
+  answers.push({ id: s.id, value: String(value) });
+  $("then").textContent = tidy(then || s.then || "");
+  const last = i === run.steps.length - 1;
+  phase("then", last ? "Wjeżdżam na jarmark" : "Ruszam dalej", () => {
+    i++;
+    if (last) finish();
+    else show();
+  });
+  $("onward").focus({ preventScroll: true });
 }
 
 async function finish() {
@@ -176,29 +206,30 @@ async function finish() {
     return fail("Nie udało się zapisać wyniku. Twoje odpowiedzi są bezpieczne: kliknij i spróbuj ponownie.", finish);
   }
   keep(out.review);
+  await peersFrom();
+  ended(out.review);
+}
+
+async function peersFrom() {
   try {
     const res = await fetch("api/stats");
     group = res.ok ? await res.json() : null;
   } catch {
     group = null;
   }
-  ended(out.review);
 }
 
+// The fair: everything in one place, then the wagon turns for home.
 function ended(review) {
-  played = review;
-  reveals = results(review);
-  only("turn");
-  $("homeward").focus({ preventScroll: true });
-}
-
-function home(review) {
-  const n = $("stops").children.length;
-  road(0, n, true);
-  renderResult(review);
+  $("reveal").replaceChildren(...results(review));
   only("result");
   $("result-title").focus({ preventScroll: true });
+  const n = $("stops").children.length;
+  road(n, n);
+  clearTimeout(homeward);
+  homeward = setTimeout(() => road(0, n, true), calm.matches ? 0 : 1200);
 }
+let homeward = 0;
 
 // Answers light up under the pointer only after it moves: a pointer left where
 // the last button was must not make the next scene's answer look chosen.
@@ -213,11 +244,9 @@ function calmPointer() {
   addEventListener("pointermove", arm);
 }
 
-// ---- the result: the test's score, the riddles one by one, the three tricks ----
+// ---- the fair: the test's score, the riddles one by one, the three tricks,
+// each with the rule to take home ----
 
-let played = [];
-let reveals = [];
-let r = 0;
 let group = null;    // every game on this computer, read once this one is saved
 const ENOUGH = 5;    // fewer answers than this say more about chance than about players
 const PEERS = 10;    // games with every riddle before the player is compared with them
@@ -233,8 +262,8 @@ const num = (n) => {
   return t.length > 4 ? t.replace(/\B(?=(\d{3})+$)/g, String.fromCharCode(160)) : t;
 };
 
-// The four things the game shows, in the words the player meets them in on
-// the result and at home: the name, the rule that catches it, where it waits.
+// The four things the game shows, in the words the player meets them in at
+// the fair: the name, the rule that catches it, where it waits.
 const TRAPS = {
   crt: { name: "Pierwsza myśl", effect: "refleksja poznawcza",
     rule: "Zanim odpowiesz, podstaw swój wynik z powrotem do treści zadania i sprawdź, czy wszystko się spina.",
@@ -365,7 +394,7 @@ function riddles(items) {
     }
     out.push(list);
   }
-  out.push(tag("p", "why study", "Źródła zagadek: Frederick (2005), Thomson i Oppenheimer (2016), Toplak, West i Stanovich (2014)."));
+  out.push(tag("p", "why study", "Źródła zagadek: Frederick (2005), Thomson i Oppenheimer (2016), Toplak, West i Stanovich (2014)."), rule(TRAPS.crt));
   return out;
 }
 
@@ -377,7 +406,7 @@ function tricks(items) {
   const body = [];
   const section = (t, caught, outcome, rows) => {
     const d = tag("section", "trick");
-    d.append(tag("h3", "part", t.name), tag("p", caught ? "summary caught" : "summary", outcome), tag("p", "lead-in", t.what));
+    d.append(tag("h3", "part", t.name), tag("p", "effect", t.effect), tag("p", caught ? "summary caught" : "summary", outcome), tag("p", "lead-in", t.what));
     const list = tag("div", "solved");
     for (const [name, value, bad, note] of rows) {
       const r = tag("div", "solved-row");
@@ -386,7 +415,7 @@ function tricks(items) {
       r.append(tag("span", "q", name), v);
       list.append(r);
     }
-    d.append(list);
+    d.append(list, rule(t));
     body.push(d);
   };
   if (pairs.length) {
@@ -410,7 +439,7 @@ function tricks(items) {
       prices.filter((y) => y.anchor != null).map((y) => [`${y.title}, w pytaniu\u00a0${y.question}`,
         y.said, false, typical.has(y.id) ? `inni bez liczby: ${num(typical.get(y.id))}` : null]));
   }
-  return body.length ? [{ kind: "Wynik", title: "Trzy sztuczki", body }] : [];
+  return body;
 }
 
 // The player's two prices asked with a number, each against the price
@@ -428,115 +457,46 @@ function pull(prices) {
   return hi && lo ? { hi, lo, pulled: hi.ratio >= 1.5 * lo.ratio } : null;
 }
 
-function results(items) {
-  return [
-    { kind: "Wynik", title: "Refleksja poznawcza", body: diagnosis(items) },
-    { kind: "Wynik", title: "Zagadki pod lupą", body: riddles(items) },
-    ...tricks(items),
-  ];
-}
-
-function reveal() {
-  const c = reveals[r], n = $("stops").children.length;
-  road(n, n);
-  $("back-kind").textContent = `${c.kind} · ${r + 1} z ${reveals.length}`;
-  $("back-title").textContent = c.title;
-  $("back-body").replaceChildren(...c.body);
-  $("onward").textContent = r === reveals.length - 1 ? "Wracam do domu" : "Dalej";
-  only("back");
-  $("onward").focus({ preventScroll: true });
-}
-
-// ---- home: the score in one line and a rule for each of the four ----
-
-function trap(t, caught) {
-  const d = tag("div", caught ? "trap caught" : "trap");
-  const head = tag("div", "head");
-  head.append(tag("span", "name", t.name), tag("span", "effect", t.effect));
-  d.append(head, tag("p", "rule", t.rule), tag("p", "life", t.life));
+// What to take home from a trick: the rule, and where it waits in everyday life.
+function rule(t) {
+  const d = tag("div", "rule-box");
+  d.append(tag("p", "rule", t.rule), tag("p", "life", t.life));
   return d;
 }
 
-function renderResult(items) {
-  const s = scoreOf(items);
-  const sunk = items.filter((x) => x.kind === "sunk"), prices = items.filter((x) => x.kind === "anchor");
-  const pairs = pairsOf(items);
-  const changed = pairs.filter(([a, b]) => a.value !== b.value).length;
-  const stayed = sunk.filter((x) => x.value === "keep").length;
-
-  $("result-title").textContent = tidy(`Wynik testu: ${s.right} z ${s.n}`);
-  const anchored = prices.length ? pull(prices) : null;
-  const caught = [changed && TRAPS.frame.name, stayed && TRAPS.sunk.name, anchored?.pulled && TRAPS.anchor.name].filter(Boolean).map((n) => `„${n}”`);
-  $("result-line").textContent = tidy(`${s.band.name} (${s.band.style}). ` + (caught.length
-    ? `${caught.length > 1 ? "Sztuczki, które cię złapały" : "Sztuczka, która cię złapała"}: ${caught.length > 1 ? `${caught.slice(0, -1).join(", ")} i ${caught.at(-1)}` : caught[0]}.`
-    : "Żadna ze sztuczek cię nie złapała."));
-
-  const cards = [];
-  if (s.n) cards.push(trap(TRAPS.crt, s.first > 0));
-  if (pairs.length) cards.push(trap(TRAPS.frame, changed > 0));
-  if (sunk.length) cards.push(trap(TRAPS.sunk, stayed > 0));
-  if (prices.length) cards.push(trap(TRAPS.anchor, Boolean(anchored?.pulled)));
-  $("traps").replaceChildren(...cards);
+function results(items) {
+  const trickBody = tricks(items);
+  return [
+    tag("h3", "sec", "Twój wynik"), ...diagnosis(items),
+    tag("h3", "sec", "Zagadki pod lupą"), ...riddles(items),
+    ...(trickBody.length ? [tag("h3", "sec", "Trzy sztuczki"), ...trickBody] : []),
+  ];
 }
 
 // ---- keys: 1, 2… pick an answer, Enter goes on ----
 
 document.addEventListener("keydown", (e) => {
-  if ($("scene").hidden || busy || $("about").open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($("scene").hidden || $("choices").hidden || busy || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target instanceof HTMLInputElement) return;
   const n = Number(e.key);
   if (!Number.isInteger(n) || n < 1) return;
-  const box = $("choices");
-  if (box.hidden) return;
-  const b = box.children[n - 1];
+  const b = $("choices").children[n - 1];
   if (b) {
     e.preventDefault();
     b.click();
   }
 });
 
-// ---- start screen ----
+// ---- the start ----
 
 $("wagon").innerHTML = `<svg class="rig" viewBox="0 0 92 36">${RIG}</svg>`;
 road(0, Number($("road").dataset.stops));
-$("intro-art-1").replaceChildren(art("skrot"));
-$("intro-art-2").replaceChildren(art("intro"));
-$("intro-art-3").replaceChildren(art("nauka"));
-$("result-art").replaceChildren(art("result"));
-$("turn-art").replaceChildren(art("turn"));
+$("intro-art").replaceChildren(art("intro"));
+$("result-art").replaceChildren(art("turn"));
 
-// ---- the start: what a heuristic is, what the road is, what comes at the end ----
-
-let page = 1;
-const PAGES = 3;
-function turnPage(to) {
-  page = Math.max(1, Math.min(PAGES, to));
-  for (const d of document.querySelectorAll("#intro .page")) d.hidden = Number(d.dataset.page) !== page;
-  $("intro-back").hidden = page === 1;
-  $("intro-next").hidden = page === PAGES;
-  $("start").hidden = page !== PAGES;
-  $("skip").hidden = page === PAGES;
-  enter($("intro"));
-  (page === PAGES ? $("start") : $("intro-next")).focus({ preventScroll: true });
-}
-$("intro-next").onclick = () => turnPage(page + 1);
-$("intro-back").onclick = () => turnPage(page - 1);
-$("skip").onclick = start;
 $("start").onclick = start;
-
-const about = $("about");
-$("help").onclick = () => about.showModal();
-about.addEventListener("click", (e) => { if (e.target === about) about.close(); });
-$("homeward").onclick = () => {
-  r = 0;
-  reveal();
-};
-$("onward").onclick = () => {
-  r++;
-  if (r < reveals.length) reveal();
-  else home(played);
-};
 $("again").onclick = start;
+$("onward").onclick = () => next && next();
 $("retry").onclick = () => retry && retry();
 $("number").oninput = () => { if (number() != null) refuse(false); };
 $("numeric").onsubmit = (e) => {
@@ -547,13 +507,11 @@ $("numeric").onsubmit = (e) => {
   busy = true;
   answer(v);
 };
-turnPage(1);
+$("start").focus({ preventScroll: true });
 
 // Coming back from "Wyniki graczy": the result of the game just played is still here.
 const back = location.hash === "#wynik" && kept();
 if (back) {
   history.replaceState(null, "", "./");
-  const stops = Number($("road").dataset.stops);
-  road(stops, stops);
-  home(back);
+  peersFrom().then(() => ended(back));
 }

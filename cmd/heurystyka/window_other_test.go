@@ -36,7 +36,8 @@ func TestWindowOpensTheGameAndEndsWithIt(t *testing.T) {
 		t.Fatal(err)
 	}
 	done := make(chan error, 1)
-	go func() { done <- runWindow(newServer(st, heurystyka.Web()), dir) }()
+	quit := make(chan struct{})
+	go func() { done <- runWindow(newServer(st, heurystyka.Web(), quit), dir, quit) }()
 	select {
 	case err := <-done:
 		if err != nil {
@@ -52,6 +53,37 @@ func TestWindowOpensTheGameAndEndsWithIt(t *testing.T) {
 	profile, _ := os.ReadFile(filepath.Join(dir, "profile"))
 	if want := filepath.Join(dir, "browser"); strings.TrimSpace(string(profile)) != want {
 		t.Errorf("profile %q, want %q (inside the data folder)", profile, want)
+	}
+}
+
+// The page's "Zakończ" button ends the game: the window that is still open
+// closes and runWindow returns.
+func TestQuitClosesTheWindowAndEndsTheGame(t *testing.T) {
+	if _, err := exec.LookPath("curl"); err != nil {
+		t.Skip("needs curl")
+	}
+	dir := t.TempDir()
+	browser := filepath.Join(dir, "browser")
+	script := "#!/bin/sh\nfor a; do case $a in --app=*) url=${a#--app=};; esac; done\n" +
+		"curl -sf -X POST \"${url}api/quit\"\nexec sleep 30\n"
+	if err := os.WriteFile(browser, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("HEURYSTYKA_BROWSER", browser)
+	st, err := openStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	quit := make(chan struct{})
+	go func() { done <- runWindow(newServer(st, heurystyka.Web(), quit), dir, quit) }()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("the game went on after the player ended it")
 	}
 }
 

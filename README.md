@@ -5,7 +5,7 @@
 <h1 align="center">HEURYSTYKA</h1>
 
 <p align="center">
-  <b>A ten-minute road game that tests whether you check your first thought.</b><br><br>
+  <b>A fifteen-minute road game that tests whether you check your first thought.</b><br><br>
   <a href="https://github.com/nadludyna/heurystyka/releases/latest"><b>Download and play →</b></a>
 </p>
 
@@ -20,13 +20,13 @@
 
 **What's a heuristic?** A mental shortcut: the answer that comes by itself, without counting or weighing. Shortcuts save time and are usually good enough, but in some situations they mislead almost everyone, always the same way. Daniel Kahneman and Amos Tversky spent their careers mapping those situations; the game is built from their experiments and the ones that followed.
 
-**How it plays.** You are a travelling merchant driving goods to a fair, about ten minutes: 20 stops on the road, each a short situation and one question. At the fair the game tells you it was a test, then shows your score, every riddle with its solution, the three traps with your choices, and at home four rules to take into everyday life.
+**How it plays.** You are a travelling merchant driving a wagon of cloth to a fair, about fifteen minutes: 20 stops on the road. At each one you first learn where you are and why you stopped, then get the question, then see what happens next; after a trap that scene leaves you wondering whether you chose well, after a riddle it simply goes on, so the score stays clean. At the fair the game tells you it was a test and puts everything on one page: your score, every riddle with its solution, the three traps with your choices, and a rule for everyday life under each.
 
 > *Na rozstaju zawsze są dwie drogi: szybko i wolno. Gra patrzy, którą wybierasz.*<br>
 > At every crossroads there are two roads, fast and slow. The game watches which one you take.
 
 <p align="center">
-  <img src="docs/screenshot.png" width="760" alt="The game window, with the shortcut logo in the header, at one of its 20 stops: a pond overgrown with duckweed. A title, a pictogram of water, one line saying where you are, what the fisherman says, the question and a field for the answer; the wagon on the road at the bottom shows how far the journey has gone">
+  <img src="docs/screenshot.png" width="760" alt="The game window, with the shortcut logo in the header, at stop 3 of 20: a dyke between ponds. A title, a pictogram of water and the story of the stop, the wagon creeping along and an old fisherman dozing by the water, with a button to go on to the question; the wagon on the road at the bottom shows how far the journey has gone">
 </p>
 
 ---
@@ -35,7 +35,7 @@
 
 1. Download the archive for your system from [Releases](https://github.com/nadludyna/heurystyka/releases/latest) (`amd64` for most computers, `arm64` for ARM ones: Snapdragon laptops, Raspberry Pi) and unpack it.
 2. Run `heurystyka.exe` on Windows or `heurystyka` on Linux. The game opens in a window of its own.
-3. Read the three short screens on what the game is about (or skip them), then go through 20 stops on the road, about ten minutes. At the fair you get your result; the **Wyniki graczy** button shows everyone's results.
+3. Read the one screen on what the game is about, then go through 20 stops on the road, about fifteen minutes. At the fair you get your result; **Wyniki graczy** shows everyone's results and **Zakończ grę** closes the game.
 
 ---
 
@@ -44,7 +44,8 @@
 - **A test with a score.** 10 riddles from the Cognitive Reflection Test, retold in the merchant's world with the original numbers. Score 0–10 on a scale split into three styles: intuitive (0–3), mixed (4–6), reflective (7–10), plus how many times the typical wrong answer won.
 - **Something to compare with.** Three of the riddles are Frederick's original test, shown against his mean of 1.24 out of 3 (3,428 people). After 10 complete games on a computer, the result also says what share of its players scored lower.
 - **Three traps on the side.** Two choices told once as a gain and once as a loss (Tversky and Kahneman 1981; Kahneman and Tversky 1979), three chances to throw good money after bad (Arkes and Blumer 1985) and three prices asked with a high number, a low one or none (Tversky and Kahneman 1974). Each gets a verdict and the original study, but none counts toward the score: two or three questions are too few to judge one person. The prices are judged against what players who heard no number paid, once there are five such prices on the computer.
-- **A clear ending.** The score with what it means in research (Toplak, West and Stanovich 2011; Pennycook and Rand 2019), every riddle with the right answer and why, the traps, and four rules for everyday life.
+- **A clear ending.** One page: the score with what it means in research (Toplak, West and Stanovich 2011; Pennycook and Rand 2019), every riddle with the right answer and why, the traps, and under each part its rule for everyday life. Then the wagon drives home.
+- **A story, not a form.** Each stop is told in three steps: the story, the question, what happens next. The scene after a riddle is the same whatever the answer, so it never tells right from wrong and never nudges you to check the next one; only the traps, which aren't scored, leave you with a doubt, equally for each choice.
 - **Nothing gives the answer away.** The answer key stays on the server until the end, the order of the stops and the numbers in the price questions are drawn for each player, and no results show during the road.
 - **Wyniki graczy.** The distribution of scores, each riddle, the frame pairs, sunk cost and the median prices after a high and a low number, for every game on the computer.
 
@@ -53,7 +54,7 @@
 ### // Good to know
 
 - **Where results go.** Into the `heurystyka-data` folder next to the program: `results.jsonl` holds one line per game, `heurystyka.log` what the program did. Nothing identifies the player: no IP, no names, no cookies. Delete `results.jsonl` to start the statistics from zero. The folder travels with the program, so a copy on a USB stick keeps its own results.
-- **The window.** On Windows it is a window of its own with no system frame (WebView2, which Windows 10 and 11 already have): the game draws the frame and has its own buttons to pin the window over the others, switch between the dark and the light theme, minimise and close. Drag it by the header or the road at the bottom. On Linux it is an app window of Chrome, Chromium, Brave, Edge or Vivaldi, whichever is installed, with its own profile in `heurystyka-data/browser`; without any of them the game opens in your default browser. Closing the window ends the game.
+- **The window.** On Windows it is a window of its own with no system frame (WebView2, which Windows 10 and 11 already have): the game draws the frame and has its own buttons to pin the window over the others, switch between the dark and the light theme, minimise and close. Drag it by the header or the road at the bottom. On Linux it is an app window of Chrome, Chromium, Brave, Edge or Vivaldi, whichever is installed, with its own profile in `heurystyka-data/browser`; without any of them the game opens in your default browser. Closing the window, or **Zakończ grę** at the end, ends the game.
 - **What it talks to.** Nothing on the internet, and nobody else on your network either: the game listens only on your own computer.
 - **A whole group on one computer's statistics.** Start it with `heurystyka -serve`. It then runs as a server at port 8080 (another one if that is taken), and anyone on the same network can play at `http://<your computer's address>:8080`. Their games land in the same `results.jsonl`. Stop it with Ctrl+C.
 - **First launch.** Windows SmartScreen may warn about an unknown publisher: "More info" → "Run anyway".
@@ -73,7 +74,7 @@ It opens the game window, with the data in `heurystyka-data` in the current fold
 
 | | |
 |---|---|
-| `cmd/heurystyka/` | the program: the window (`window_windows.go`, `window_other.go`), the API (`/api/run`, `/api/results`, `/api/stats`, `/api/info`), saving results |
+| `cmd/heurystyka/` | the program: the window (`window_windows.go`, `window_other.go`), the API (`/api/run`, `/api/results`, `/api/stats`, `/api/info`, and `/api/quit` in the window only), saving results |
 | `internal/game/` | the 20 stops, drawing a run, scoring the answers and the statistics |
 | `web/` | the game, the window frame (`frame.js`) and the statistics page |
 | `docs/` | the screenshot and the cover |

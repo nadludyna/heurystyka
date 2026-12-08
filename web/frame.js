@@ -14,6 +14,7 @@
   const THEME = "heurystyka-theme";
   const PIN = "heurystyka-pin";
   const system = matchMedia("(prefers-color-scheme: light)");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const host = window.chrome && window.chrome.webview;
   const send = (m) => host && host.postMessage("heurystyka:" + m);
   const saved = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
@@ -39,14 +40,15 @@
     <g class="dots"><circle cx="66" cy="10" r="1.2"/><circle cx="136" cy="18" r="1"/><circle cx="4" cy="18" r="1"/><circle cx="126" cy="50" r="1"/></g>
   </svg>`;
 
-  // The ground with tufts of grass: a strip of its own under the road, so the
-  // wagon, the stops and the flag never cross it.
+  // The ground: one straight line with tufts of grass standing on it, a strip
+  // of its own under the road, so the wagon, the stops and the flag never
+  // cross it.
   const LAND = `<svg viewBox="0 62 760 16" preserveAspectRatio="xMidYMid slice">
-    <path class="o3" d="M0 74C40 70 80 72 120 74S220 70 280 73S400 76 460 72S600 70 680 74S740 72 760 73"/>
+    <path class="o3" d="M0 73H760"/>
     <g class="o3">
-      <path d="M136 73l-2-6M139 73v-8M142 73l2-6M226 73l-2-5M229 73v-7M232 73l2-5M392 74l-2-5M395 74v-7M398 74l2-5M536 72l-2-6M539 72v-8M542 72l2-6M722 73q2-9 6-13M729 73q-1-8 1-12M735 73q1-7 4-9"/>
+      <path d="M136 73l-2-6M139 73v-8M142 73l2-6M226 73l-2-5M229 73v-7M232 73l2-5M392 73l-2-5M395 73v-7M398 73l2-5M536 73l-2-6M539 73v-8M542 73l2-6M722 73q2-9 6-13M729 73q-1-8 1-12M735 73q1-7 4-9"/>
     </g>
-    <g class="dots"><circle cx="154" cy="71" r="1.3"/><circle cx="298" cy="74" r="1.2"/><circle cx="374" cy="71" r="1.2"/><circle cx="566" cy="72" r="1.3"/><circle cx="646" cy="71" r="1.2"/></g>
+    <g class="dots"><circle cx="154" cy="70" r="1.3"/><circle cx="298" cy="70" r="1.2"/><circle cx="374" cy="69" r="1.2"/><circle cx="566" cy="70" r="1.3"/><circle cx="646" cy="69" r="1.2"/></g>
   </svg>`;
 
   const ORNAMENT = { sky: SKY, land: LAND };
@@ -63,10 +65,43 @@
     themeLabel();
     themeButton.onclick = () => {
       save(THEME, root.dataset.theme === "dark" ? "light" : "dark");
-      root.dataset.theme = theme();
-      themeLabel();
+      turn(themeButton);
     };
-    system.addEventListener("change", () => { root.dataset.theme = theme(); themeLabel(); });
+    system.addEventListener("change", () => turn(null));
+
+    // The new theme spreads from the button in a circle. Nothing fades on its
+    // own meanwhile: a colour that eased over after the rest had changed would blink.
+    function turn(from) {
+      const apply = () => { root.dataset.theme = theme(); themeLabel(); };
+      root.classList.add("theming");
+      const still = () => requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theming")));
+      if (!document.startViewTransition || !from || calm.matches) {
+        apply();
+        return still();
+      }
+      const r = from.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      root.style.setProperty("--tx", `${x}px`);
+      root.style.setProperty("--ty", `${y}px`);
+      root.style.setProperty("--tr", `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+      document.startViewTransition(apply).finished.finally(still);
+    }
+
+    // "Zakończ grę": in the Windows window it closes the window like the X;
+    // in the Linux window the program stops its browser window and ends. A
+    // game served to a group has no such button.
+    for (const b of document.querySelectorAll("#quit")) {
+      if (host) b.hidden = false;
+      else fetch("api/info").then((r) => r.json()).then((i) => { b.hidden = !i.quit; }).catch(() => {});
+      b.onclick = () => {
+        if (host) return send("close");
+        fetch("api/quit", { method: "POST" }).catch(() => {}).finally(() => {
+          window.close();
+          document.querySelector("main").innerHTML = '<section class="card enter"><h2>Do zobaczenia na trakcie</h2>' +
+            '<p class="lead">Gra jest wyłączona. To okno możesz już zamknąć.</p></section>';
+        });
+      };
+    }
 
     if (!host) return;
     const pin = document.getElementById("pin");

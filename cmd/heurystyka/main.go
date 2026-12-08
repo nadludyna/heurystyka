@@ -44,11 +44,11 @@ func main() {
 		log.Fatal(err)
 	}
 	log.Printf("Heurystyka %s, dane w %s (zapisanych gier: %d)", version, dir, len(st.snapshot()))
-	h := newServer(st, heurystyka.Web())
 	if *serve {
-		log.Fatal(serveHTTP(h))
+		log.Fatal(serveHTTP(newServer(st, heurystyka.Web(), nil)))
 	}
-	if err := runWindow(h, dir); err != nil {
+	quit := make(chan struct{})
+	if err := runWindow(newServer(st, heurystyka.Web(), quit), dir, quit); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -144,16 +144,26 @@ func openBrowser(url string) {
 	go cmd.Wait()
 }
 
-type server struct{ store *store }
+type server struct {
+	store *store
+	quit  chan struct{} // closed when the player ends the game; nil when the game is a server for a group
+	once  sync.Once
+}
 
-func newServer(st *store, web fs.FS) http.Handler {
-	s := &server{store: st}
+// newServer serves the game. With a quit channel the page gets a button that
+// ends the game, which closes the channel; without one (heurystyka -serve)
+// nobody on the network can stop it from a page.
+func newServer(st *store, web fs.FS, quit chan struct{}) http.Handler {
+	s := &server{store: st, quit: quit}
 	mux := http.NewServeMux()
 	mux.Handle("GET /", http.FileServerFS(web))
 	mux.HandleFunc("GET /api/run", s.run)
 	mux.HandleFunc("POST /api/results", s.results)
 	mux.HandleFunc("GET /api/stats", s.stats)
 	mux.HandleFunc("GET /api/info", s.info)
+	if quit != nil {
+		mux.HandleFunc("POST /api/quit", s.end)
+	}
 	return mux
 }
 
@@ -199,10 +209,16 @@ func (s *server) results(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, resultsResponse{Profile: p, Review: game.Review(run.Steps, req.Answers)})
 }
 
-// info is what the start screen shows: the version and how many games
-// were played here so far.
+// info is what the page needs to know about the program: the version, how
+// many games were played here so far and whether the page may end the game.
 func (s *server) info(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]any{"version": version, "games": len(s.store.snapshot())})
+	writeJSON(w, http.StatusOK, map[string]any{"version": version, "games": len(s.store.snapshot()), "quit": s.quit != nil})
+}
+
+// end ends the game: the window closes and the program exits.
+func (s *server) end(w http.ResponseWriter, _ *http.Request) {
+	w.WriteHeader(http.StatusNoContent)
+	s.once.Do(func() { close(s.quit) })
 }
 
 func (s *server) stats(w http.ResponseWriter, _ *http.Request) {
