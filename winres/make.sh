@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds the Windows resources (icon and version info) into the .syso files that
 # "go build" picks up by itself for windows/amd64 and windows/arm64. Needs
-# llvm-windres (apt install llvm). The .syso file is committed, so a normal
+# llvm-windres (apt install llvm). The .syso files are committed, so a normal
 # build doesn't need this; scripts/release.sh reruns it to stamp the version.
 #   winres/make.sh 1.2.0
 set -eu
