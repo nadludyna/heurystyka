@@ -3,7 +3,7 @@
 Heurystyka is a game: the player is a travelling merchant, and 20 stops on the road are a test of
 cognitive reflection (10 CRT riddles, scored 0–10) and three decision traps. One Go program with its
 own window (Wails and WebView2 on Windows, a Chromium app window on Linux) serves an embedded page
-(`web/`). Releases are Windows and Linux, x64 only. The game is in Polish; code, comments, commits, PRs and the README are in English.
+(`web/`). Releases are Windows and Linux, each for x64 and ARM (arm64). The game is in Polish; code, comments, commits, PRs and the README are in English.
 
 ## Engineering Workflow & Agent Execution Protocol
 

@@ -33,7 +33,7 @@
 
 ### // Get started
 
-1. Download the archive for your system from [Releases](https://github.com/nadludyna/heurystyka/releases/latest) and unpack it.
+1. Download the archive for your system from [Releases](https://github.com/nadludyna/heurystyka/releases/latest) (`amd64` for most computers, `arm64` for ARM ones: Snapdragon laptops, Raspberry Pi) and unpack it.
 2. Run `heurystyka.exe` on Windows or `heurystyka` on Linux. The game opens in a window of its own.
 3. Read the three short screens on what the game is about (or skip them), then go through 20 stops on the road, about ten minutes. At the fair you get your result; the **Wyniki graczy** button shows everyone's results.
 
@@ -77,8 +77,8 @@ It opens the game window, with the data in `heurystyka-data` in the current fold
 | `internal/game/` | the 20 stops, drawing a run, scoring the answers and the statistics |
 | `web/` | the game, the window frame (`frame.js`) and the statistics page |
 | `docs/` | the screenshot and the cover |
-| `winres/` | the Windows icon and version info, compiled into the `.syso` file |
-| `scripts/release.sh` | builds the archives for Windows and Linux (x64) |
+| `winres/` | the Windows icon and version info, compiled into the `.syso` files |
+| `scripts/release.sh` | builds the archives for Windows and Linux, x64 and ARM |
 
 A new release: write `.github/release-notes/vX.Y.Z.md`, then Actions → Release → Run workflow → enter `vX.Y.Z`. It runs the tests, builds the programs and publishes them on the Releases page.
 
