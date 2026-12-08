@@ -236,13 +236,14 @@ function ended(review) {
 }
 let homeward = 0;
 
-const TABS = ["tab-score", "tab-riddles", "tab-tricks"];
+const PANES = { "tab-score": "pane-score", "tab-riddles": "pane-riddles", "tab-tricks": "pane-tricks" };
+const TABS = Object.keys(PANES);
 function pick(tab) {
   for (const id of TABS) {
     const t = $(id), on = t === tab;
     t.setAttribute("aria-selected", String(on));
     t.tabIndex = on ? 0 : -1;
-    $(t.getAttribute("aria-controls")).hidden = !on;
+    $(PANES[id]).hidden = !on;
   }
 }
 for (const id of TABS) {
