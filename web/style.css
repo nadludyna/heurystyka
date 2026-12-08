@@ -392,6 +392,8 @@ button { font: inherit; color: inherit; }
 .list { margin: 6px 0 0; padding-left: 20px; }
 .list li { margin-top: 4px; }
 .fine { margin: 18px 0 0; font-size: 13.5px; color: var(--dim); }
+.link { font: inherit; color: var(--tonal); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.link:disabled { color: var(--dim); text-decoration: none; cursor: default; }
 .error { border-color: color-mix(in srgb, var(--err) 55%, transparent); }
 
 /* ---- statistics page ---- */

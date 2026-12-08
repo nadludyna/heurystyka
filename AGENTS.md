@@ -29,10 +29,11 @@ own window (Wails and WebView2 on Windows, a Chromium app window on Linux) serve
 
 ### Data
 - `heurystyka-data/results.jsonl` is append-only: one line per finished game, nothing that identifies the player. Old lines stay readable (`TestStoreSkipsOldAndBrokenLines`); a format change adds fields, it never rewrites or drops lines. The data is deleted only by the person, by deleting the file.
-- The program writes only to `heurystyka-data` next to it (results, log, the window's browser profile). Nothing in AppData, `~/.config` or the registry.
+- The program writes only to `heurystyka-data` next to it (results, log, the window's browser profile, a downloaded update) and, when it updates, over its own file. Nothing in AppData, `~/.config` or the registry.
 
 ### I/O
-- The page talks to the server only at `/api/run`, `/api/results`, `/api/stats` and `/api/info`, and shows every failure in plain Polish with what to do next. `/api/quit` exists only when the program runs as a window (not with `-serve`), so nobody on the network can stop a group's game (`TestAServerForAGroupCannotBeEndedFromAPage`).
+- The page talks to the server only at `/api/run`, `/api/results`, `/api/stats` and `/api/info`, and shows every failure in plain Polish with what to do next. `/api/quit` and `/api/update` exist only when the program runs as a window (not with `-serve`), so nobody on the network can stop or replace a group's game (`TestAServerForAGroupCannotBeEndedFromAPage`).
+- The only request to the internet is the window's one question to GitHub about the latest release (`cmd/heurystyka/update.go`), with nothing about the player; a newer release goes in only if its SHA-256 matches the one GitHub lists for the file.
 - The window's own buttons (pin, minimise, close, dragging) reach the Windows window as WebView2 messages `heurystyka:*` from `web/frame.js`, never through HTTP (`TestWindowButtonsReachTheWindow`).
 
 ### Context

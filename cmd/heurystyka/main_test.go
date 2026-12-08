@@ -22,7 +22,7 @@ func newTest(t *testing.T) (*httptest.Server, string) {
 		t.Fatal(err)
 	}
 	web := fstest.MapFS{"index.html": {Data: []byte("<h1>gra</h1>")}}
-	ts := httptest.NewServer(newServer(st, web, nil))
+	ts := httptest.NewServer(newServer(st, web, nil, nil))
 	t.Cleanup(ts.Close)
 	return ts, dir
 }
@@ -175,16 +175,21 @@ func TestWindowButtonsReachTheWindow(t *testing.T) {
 	}
 }
 
-// A game served to a group can't be stopped from a page: there is no quit,
-// and the page is told so.
+// A game served to a group can't be stopped or replaced from a page: there
+// is no quit and no update, and the page is told so.
 func TestAServerForAGroupCannotBeEndedFromAPage(t *testing.T) {
 	ts, _ := newTest(t)
-	if res := post(t, ts.URL+"/api/quit", ""); res.StatusCode == http.StatusNoContent {
-		t.Errorf("POST /api/quit: %s", res.Status)
+	for _, api := range []string{"/api/quit", "/api/update"} {
+		if res := post(t, ts.URL+api, ""); res.StatusCode == http.StatusNoContent {
+			t.Errorf("POST %s: %s", api, res.Status)
+		}
 	}
-	var info struct{ Quit bool }
+	var info struct {
+		Quit   bool
+		Update string
+	}
 	getJSON(t, ts.URL+"/api/info", &info)
-	if info.Quit {
-		t.Error("/api/info offers the page a way to end the game")
+	if info.Quit || info.Update != "" {
+		t.Errorf("/api/info offers the page a way to end or replace the game: %+v", info)
 	}
 }
