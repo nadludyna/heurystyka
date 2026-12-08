@@ -183,7 +183,9 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 .art .rig .dust { display: none; }
 /* On the move the wagon rolls along the ground, never off it: the wheels
    turn, the horse trots in diagonal pairs and the driver cracks the whip once. */
-.rig .leg { transform-box: fill-box; transform-origin: 50% 0; }
+.rig .leg { fill: var(--bg); stroke-width: 1; transform-box: fill-box; transform-origin: 50% 0; }
+.rig .leg.b { fill: color-mix(in srgb, var(--ink) 35%, var(--bg)); }
+.art .rig .leg:not(.b) { fill: var(--card); }
 .rig .whip { transform-box: view-box; transform-origin: 51.6px 18.6px; }
 .road.moving .wagon .spokes { animation: roll var(--trip) var(--ease); }
 .road.moving .wagon .leg { animation: trot calc(var(--trip) / var(--steps)) ease-in-out var(--steps); }

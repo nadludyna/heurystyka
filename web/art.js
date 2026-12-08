@@ -10,11 +10,24 @@
 
 const glyph = (d) => `<path class="g" transform="translate(32 2) scale(4)" d="${d}"/>`;
 
-// The horse of the wagon, 33 × 31 in its own units, heading right.
+// A leg of the horse, its top under the body at (x, 22) and its hoof on the
+// ground at y = 35.3: a fore leg with its knee, or a hind leg with its hock
+// bent back; both narrow to the fetlock and end in a pastern and a hoof.
+const leg = (x, hind, far) => {
+  const at = (pts) => pts.map(([dx, dy]) => `${+(x + dx).toFixed(2)} ${+(22 + dy).toFixed(2)}`);
+  const p = at(hind
+    ? [[-2.4, 0], [-2.5, 3.8], [-2.7, 6.2], [-1.5, 7.7], [-1.25, 11.2], [-1, 12.1], [-1.3, 13.3],
+      [1.2, 13.3], [0.75, 12.1], [0.35, 11.3], [0.35, 7.8], [0.7, 5.4], [2.2, 0]]
+    : [[-1.8, 0], [-1.3, 6.3], [-0.8, 7.8], [-0.7, 11.2], [-0.5, 12.1], [-0.8, 13.3],
+      [1.8, 13.3], [1.2, 12.1], [0.65, 11.3], [0.65, 7.8], [1.1, 6.3], [1.8, 0]]);
+  return `<path class="leg${far ? " b" : ""}" d="M${p.join("L")}Z"/>`;
+};
+
+// The horse of the wagon, 33 × 31 in its own units, heading right. The far
+// pair of legs (.b) is a shade behind the near one.
 const HORSE = `
   <path d="M60.4 19C57.6 20 57 24 57.9 28"/>
-  <path class="leg" d="M62.2 23.4V35.3"/><path class="leg b" d="M65.6 24.6V35.3"/>
-  <path class="leg b" d="M75.4 24.5V35.3"/><path class="leg" d="M78.8 24V35.3"/>
+  ${leg(65.6, true, true)}${leg(75.4, false, true)}${leg(62.2, true)}${leg(78.8, false)}
   <path class="solid" d="M60.5 18.5C63 16.5 70 16.8 75 16.5C77.5 15 79.5 11 81 7.5L81.6 4.6L83 7C84.5 8 87.5 11.5 88.6 13.6C89 14.6 88.2 15.6 87 15.4C85.5 15 84.5 14 83.6 13.4C83 16 82.8 19 81.5 21.5C80.5 23.5 78 24.5 76 24.5L66 24.8C63 25 60.5 23.5 60 21C59.8 20 60 19 60.5 18.5Z"/>
   <path class="mane" d="M76.4 15.4C78.1 13.4 79.5 10.6 80.6 8"/>
   <path class="thin" d="M79.3 15.6C80.5 17.5 81 19.5 80.8 21.6"/>
