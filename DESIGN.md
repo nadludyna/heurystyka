@@ -27,9 +27,10 @@ changes the rule here in the same PR.
   has one place on every screen, so nothing moves between the parts of a stop or between stops:
   - A top row with the kicker on the left, and on the right the stop's three steps (on a stop) or the tabs (at
     the fair).
-  - The title, centered, under it.
+  - The title under it, on the left edge with the text.
   - The text on the left edge, with the picture tile at the right; the text flows round the tile.
-  - At the bottom, across the whole width, the question and its answers.
+  - Right under the text and the tile, across the whole width, the question and its answers, at the same
+    height on every stop.
   - The way on (*Ruszam w drogę*, *Do rzeczy*, *Odpowiadam*, *Ruszam dalej*, *Wyniki graczy*) in the middle of
     the bottom edge, one size, on every screen at the same point.
   - The free space is shared evenly between these places, not left as one empty band.
@@ -45,7 +46,9 @@ changes the rule here in the same PR.
   never changes the size of the pane.
 - **The wagon doesn't drive home.** At the fair it stands: the merchant gets down and looks back along the road,
   and the horse grazes.
-- **The question sits on its answers**, as plain bold text right above them, not on a plate.
+- **The question sits on its answers**, as plain bold text right above them, not on a plate. A number is
+  typed in a field across the width; *Odpowiadam* stands where every way-on button stands, and a refused number
+  says so inside the field.
 
 ## Visual language
 
