@@ -390,7 +390,7 @@ button { font: inherit; color: inherit; }
 .reveal b.hit { color: var(--tonal); }
 .reveal b.dim { color: var(--dim); font-weight: 500; }
 /* A line of the reckoning that opens: a mark, the name, what it came to. */
-.picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.picks { display: flex; justify-content: space-between; gap: 6px; }
 #pane-riddles .picks { display: flex; justify-content: space-between; }
 #pane-riddles .detail { margin-top: 14px; }
 .pick.num { padding: 4px; border-radius: 50%; }
@@ -476,7 +476,7 @@ tr:last-child > * { border-bottom: 0; }
   #result .tabs { flex: 1; }
   .tab { flex: 1 1 auto; padding: 7px 8px; }
   #pane-riddles .picks { flex-wrap: wrap; justify-content: flex-start; gap: 4px; }
-    #pane-tricks .picks { grid-template-columns: 1fr; gap: 2px; }
+    #pane-tricks .picks { flex-direction: column; gap: 2px; }
   .tale, .lead { font-size: 16.5px; }
   #intro h2, #scene h2 { font-size: 21px; }
   .top { padding: 14px 8px 8px 14px; gap: 8px; }
