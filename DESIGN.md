@@ -5,16 +5,18 @@ changes the rule here in the same PR.
 
 ## Layout
 
-- **One card pattern.** Every card (start, stop, fair) is: a top row with the kicker (and, on a stop, its
+- **No panels.** The start, the stops and the fair stand on the page itself, not on a bordered card: their
+  text lines up with the logo, and the country behind the road fades out under it.
+- **One pattern.** Every screen (start, stop, fair) is: a top row with the kicker (and, on a stop, its
   three steps), then a picture tile on the left and one content column on the right. Everything that is read
   or done, the title, the text, the question, the answers and the buttons, starts on that column's left edge.
   Long panes at the fair keep to the same column. Below 520 px the column takes the full width under the tile row.
-- **No holes.** A card is as tall as what it says. The space it leaves above the road shows the country behind
-  the road (`HORIZON` in `web/frame.js`), never an empty band inside a card. The fair's card is the exception:
-  it fills the height and scrolls, because it is long.
+- **No holes.** A screen is as tall as what it says. The space it leaves above the road shows the country behind
+  the road (`HORIZON` in `web/frame.js`), never an empty band inside the text. The fair is the exception: it
+  fills the height and scrolls, because it is long, and the country is hidden behind it.
 - **Things stay put.** A stop's tile, name and number don't move or resize through its three parts. Only the
   words under the name and the bottom change: the old fades out in place, the new rises 6 px into it, and the
-  card's bottom edge slides to the new height. Between stops the card folds to its head and shows the next stop
+  bottom edge slides to the new height. Between stops the stop folds to its head and shows the next stop
   while the wagon drives.
 - **The question sits on its answers**, as plain bold text right above them, not on a plate.
 

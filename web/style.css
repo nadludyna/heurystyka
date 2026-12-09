@@ -142,6 +142,7 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 .foot { flex: none; position: relative; padding: 2px 24px 0; }
 .horizon { position: absolute; left: 0; right: 0; bottom: 30px; height: 240px; pointer-events: none; }
 .horizon .d { stroke-dasharray: 2 3; }
+.frame:has(#result:not([hidden])) .horizon { display: none; }
 .horizon svg { display: block; width: 100%; height: 100%; }
 .horizon path, .horizon circle { fill: none; stroke: var(--acc); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .horizon .dots circle { fill: var(--acc); stroke: none; opacity: calc(.4 * var(--orn-k)); }
@@ -220,6 +221,12 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
   margin-top: 14px;
 }
 .scroll.wide > .card:first-child { margin-top: 6px; }
+/* The game's own screens stand on the page, not on a panel: their text lines
+   up with the logo, and the country behind the road fades out under it. */
+#intro, #scene, #result {
+  background: var(--bg); border-color: transparent; border-radius: 0; padding: 12px 1px 20px;
+  box-shadow: 0 0 24px 18px var(--bg);
+}
 .enter { animation: rise .3s var(--ease) backwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; font-weight: 650; letter-spacing: -.005em; text-wrap: balance; }
@@ -518,6 +525,7 @@ tr:last-child > * { border-bottom: 0; }
   .foot { padding: 0 14px; }
   .land { margin-inline: -14px; }
   .card { padding: 20px 18px; border-radius: 16px; }
+  #intro, #scene, #result { padding: 8px 0 18px; border-radius: 0; }
   h1 { font-size: 17px; letter-spacing: .28em; }
   .logo { width: 38px; height: 38px; border-radius: 10px; }
   .numeric { flex-direction: column; flex-wrap: nowrap; }
