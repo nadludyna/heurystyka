@@ -331,13 +331,14 @@ button { font: inherit; color: inherit; }
 .steps li.past + li::before { background: color-mix(in srgb, var(--acc) 60%, transparent); }
 .steps li.now { color: var(--fg); }
 .steps li.now i { background: var(--acc); color: var(--on-acc); box-shadow: 0 0 0 3px var(--glow); }
+.named { display: flex; align-items: center; gap: 16px; margin: 10px 0 14px; }
 .stage {
-  float: right; margin: 4px 0 0 22px; display: grid; place-items: center; width: 112px; height: 112px; border-radius: 20px;
+  flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px;
   background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 75%), color-mix(in srgb, var(--acc) 6%, transparent);
   box-shadow: inset 0 0 0 1px var(--line);
 }
-.stage .art { width: 70px; }
-#intro h2, #scene h2 { margin: 10px 0 14px; font-size: 24px; }
+.stage .art { width: 40px; }
+#intro h2, #scene h2 { margin: 0; font-size: 24px; line-height: 1.25; }
 #scene p { margin: 0; }
 .body { flex: none; }
 .tale { font-size: 17px; line-height: 1.6; max-width: 62ch; }
@@ -473,8 +474,9 @@ tr:last-child > * { border-bottom: 0; }
   .steps li:not(.now) { font-size: 0; gap: 0; }
   .steps li + li::before { width: 8px; margin: 0 5px; }
   .bottom { padding-top: 20px; }
-  .stage { width: 64px; height: 64px; border-radius: 14px; margin-left: 14px; }
-  .stage .art { width: 40px; }
+  .named { gap: 12px; }
+  .stage { width: 44px; height: 44px; border-radius: 12px; }
+  .stage .art { width: 28px; }
   .choices:has(> :nth-child(3)) { grid-template-columns: 1fr; gap: 6px; }
   #result .stop-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #result .tabs { flex: 1; }

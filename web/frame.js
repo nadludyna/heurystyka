@@ -48,9 +48,9 @@
   // end of the road, the town of the fair with its tents. It has a zone of its own at the
   // bottom of the window, with the road; nothing is ever drawn under text.
   const HORIZON = `<svg viewBox="0 0 760 102" preserveAspectRatio="xMaxYMax slice">
-    <path class="o1" d="M0 40c18-11 34-21 46-22s20 8 30 9 28-24 42-25 34 24 50 29 24-9 36-10 36 13 52 19M424 40c60-16 120-19 176-9s110 3 160-9"/>
+    <path class="o1" d="M0 40c18-11 34-21 46-22s20 8 30 9 28-24 42-25 34 24 50 29 24-9 36-10 36 13 52 19 48-14 84-12 52 12 84 12c30-10 50-26 70-27s30 14 50 15 40-22 66-23 44 22 70 22 50-8 80-18"/>
     <path class="o2" d="M0 70c90-20 190-22 280-10s170 18 260 3 150-19 220-8"/>
-    <path class="o2" d="M0 98c60-14 150-17 232-4M330 101c80-14 160-14 240-4"/>
+    <path class="o2" d="M0 98c60-14 150-17 232-4s60 8 98 7c80-14 160-14 240-4s120-6 190-8"/>
     <g class="o3">
       <path d="M50 66v-7M61 64v-9M72 66v-6M40 67v-5"/>
       <circle cx="50" cy="55" r="4.5"/><circle cx="61" cy="52" r="5.5"/><circle cx="72" cy="56" r="4.5"/><circle cx="40" cy="58" r="3.5"/>
