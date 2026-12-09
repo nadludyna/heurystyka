@@ -17,6 +17,7 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const host = window.chrome && window.chrome.webview;
   const send = (m) => host && host.postMessage("heurystyka:" + m);
+  const FRAME = { width: 660, height: 600 };
   const saved = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
   const save = (key, v) => { try { localStorage.setItem(key, v); } catch { /* not remembered */ } };
 
@@ -72,7 +73,15 @@
 
   const ORNAMENT = { land: LAND, horizon: HORIZON };
 
+  // Elsewhere than Windows the window is a browser's app window, opened at the
+  // frame's size; where the browser draws its own title bar inside that size,
+  // the page grows the window by what the bar took. A tab ignores this.
+  function fit() {
+    if (!host) resizeBy(FRAME.width - innerWidth, FRAME.height - innerHeight);
+  }
+
   function ready() {
+    fit();
     for (const el of document.querySelectorAll("[data-ornament]")) el.innerHTML = ORNAMENT[el.dataset.ornament];
 
     const themeButton = document.getElementById("theme");
