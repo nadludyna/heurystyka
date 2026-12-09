@@ -29,16 +29,30 @@ const tidy = (t) => t.replace(/(?<=^|[\s(„])([aiouwzAIOUWZ]) /g, "$1" + String
   .replace(/(?<=\d) (?=[\p{L}%])/gu, String.fromCharCode(160));
 
 function only(id) {
-  for (const s of ["intro", "scene", "travel", "result", "error"]) $(s).hidden = s !== id;
+  for (const s of ["intro", "scene", "result", "error"]) $(s).hidden = s !== id;
   $("app").scrollTop = 0;
   enter($(id));
 }
 
-// The card's content comes in with a short rise, once per change.
+// A card comes in with a short rise, once per change of card.
 function enter(el) {
   el.classList.remove("enter");
   void el.offsetWidth;
   el.classList.add("enter");
+}
+
+// Within a card, what changes fades out where it is and the new comes in
+// with a short rise; the rest of the card doesn't move.
+const OUT = { duration: 140, easing: "ease-in", fill: "forwards" };
+const IN = { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" };
+const fade = (els) => Promise.all(els.map((e) => calm.matches ? null : e.animate({ opacity: 0 }, OUT).finished.catch(() => {})));
+async function swap(els, change) {
+  await fade(els);
+  change();
+  for (const e of els) {
+    e.getAnimations().forEach((x) => x.cancel());
+    if (!calm.matches) e.animate({ opacity: [0, 1], transform: ["translateY(6px)", "none"] }, IN);
+  }
 }
 
 function fail(message, again) {
@@ -62,66 +76,182 @@ async function start() {
   i = 0;
   keep(null);
   road.place(0, run.steps.length);
-  show();
+  approach(0);
+  only("scene");
+  await document.fonts.ready;
+  size(0);
+  steps("story");
+  lay("story", "Do rzeczy", story(run.steps[0]));
+  arrive();
 }
 
 let next = null;   // what the button under the stop does at this moment
 
-// A stop has three parts, marked on its top: the road (what happens as the
-// wagon comes), the question, and what comes next once it is answered.
-function phase(name, label, then) {
-  $("scene").dataset.phase = name;
-  const order = ["story", "question", "then"];
+// A stop has three parts, marked on its top: the situation, the question,
+// and what comes of the answer. The card shows its number, its picture and
+// its name through all three; only the words and the buttons change.
+const PARTS = ["story", "question", "then", "road"];
+function steps(name) {
+  const now = PARTS.indexOf(name);
   for (const li of $("steps").children) {
-    const k = order.indexOf(li.dataset.phase), now = order.indexOf(name);
+    const k = PARTS.indexOf(li.dataset.phase);
     li.classList.toggle("now", k === now);
     li.classList.toggle("past", k < now);
     if (k === now) li.setAttribute("aria-current", "step");
     else li.removeAttribute("aria-current");
   }
+}
+
+// Puts one part of the stop on the block: which words show, what the
+// bottom holds.
+function lay(name, label, fill) {
+  const el = $("scene");
+  fill?.();
+  el.dataset.phase = name;
   $("story").hidden = name !== "story";
-  $("question").hidden = name !== "question";
+  $("text").hidden = name !== "question";
+  $("ask").hidden = name !== "question";
   $("after").hidden = name !== "then";
   $("go").hidden = name === "question";
-  if (name !== "question") {
-    $("numeric").hidden = true;
-    $("choices").hidden = true;
-  }
+  $("numeric").hidden = name !== "question" || el.dataset.kind !== "numeric";
+  $("choices").hidden = name !== "question" || el.dataset.kind !== "choices";
   $("onward").textContent = label || "Dalej";
-  next = then;
-  enter($("scene"));
 }
 
-function show() {
-  const s = run.steps[i];
-  busy = false;
-  $("where").textContent = `Przystanek ${i + 1} z ${run.steps.length}`;
-  $("scene-art").replaceChildren(...[art(s.id)].filter(Boolean));
-  $("scene-mini").replaceChildren(...[art(s.id)].filter(Boolean));
-  $("title").textContent = s.title;
-  $("story").replaceChildren(tag("p", null, s.story));
-  only("scene");
-  phase("story", "Do rzeczy", ask);
-  $("onward").focus({ preventScroll: true });
+function phase(name, label, then, fill) {
+  next = null;
+  steps(name);
+  $("onward").removeAttribute("aria-describedby");
+  return swap([$("body"), $("bottom")], () => {
+    lay(name, label, fill);
+    $("app").scrollTop = 0;
+  }).then(() => { next = then; });
 }
 
-function ask() {
-  const s = run.steps[i];
-  $("text").textContent = tidy(s.text);
-  $("ask").textContent = tidy(s.ask);
+// The words of each part, for stop s.
+const story = (s) => () => { $("story").textContent = tidy(s.story); };
+const after = (said, then) => () => {
+  $("echo").textContent = tidy(said);
+  $("then").textContent = tidy(then || "");
+};
+function question(s) {
   const numeric = !s.options || s.options.length === 0;
-  phase("question");
-  $("numeric").hidden = !numeric;
-  $("choices").hidden = numeric;
-  $("choices").className = "choices";
-  calmPointer();
-  if (numeric) {
-    $("number").value = "";
-    $("unit").textContent = s.unit || "";
-    refuse(false);
-  } else {
-    $("choices").replaceChildren(...s.options.map((o, k) => option(k + 1, o.label, () => choose(o, k))));
+  return () => {
+    $("scene").dataset.kind = numeric ? "numeric" : "choices";
+    $("text").textContent = tidy(s.text);
+    $("ask").textContent = tidy(s.ask);
+    $("choices").className = "choices";
+    if (numeric) {
+      $("number").value = "";
+      $("unit").textContent = s.unit || "";
+      refuse(false);
+    } else {
+      $("choices").replaceChildren(...s.options.map((o, k) => option(k + 1, o.label, () => choose(o, k))));
+    }
+  };
+}
+
+// The block takes the height of stop k's tallest part, the situation, the
+// question or the longest scene that can follow, so nothing in it moves while
+// the stop lasts. Each part is put on in turn and measured before anything is
+// painted, then the part on show is put back as it was: each part's words
+// live in their own elements, so the part on show keeps its words, its answer
+// half typed and the focus.
+function size(k) {
+  const el = $("scene"), s = run.steps[k], now = el.dataset.phase;
+  const label = $("onward").textContent, focus = document.activeElement;
+  const said = [$("echo").textContent, $("then").textContent];
+  el.style.minHeight = "";
+  const ends = s.options?.length ? s.options.map((o) => [o.label, o.then || s.then])
+    : [[["0000", s.unit].filter(Boolean).join(" "), s.then]];
+  const parts = [["story", story(s)], ["question", question(s)], ...ends.map(([words, then]) => ["then", after(words, then)])];
+  let top = 0;
+  for (const [name, fill] of parts) {
+    lay(name, "Wjeżdżam na jarmark", name === now && name === "question" ? null : fill);
+    top = Math.max(top, el.getBoundingClientRect().height);
   }
+  el.style.minHeight = `${Math.ceil(top)}px`;
+  [$("echo").textContent, $("then").textContent] = said;
+  lay(now, label);
+  if (focus !== document.activeElement) focus?.focus({ preventScroll: true });
+}
+
+// A window of another size wraps the words anew: once it stops changing, the
+// block is measured again for the stop it shows, or when the wagon stands.
+let stale = false;
+let resizing = 0;
+addEventListener("resize", () => {
+  clearTimeout(resizing);
+  resizing = setTimeout(() => {
+    stale = true;
+    refit();
+  }, 120);
+});
+function refit() {
+  const el = $("scene");
+  if (!run || el.hidden || "moving" in el.dataset || busy || i >= run.steps.length) return;
+  stale = false;
+  size(i);
+}
+
+// The card goes from its old height to its new one, so its bottom edge
+// slides instead of jumping.
+function grow(el, was) {
+  const now = el.offsetHeight;
+  if (now !== was && !calm.matches) el.animate({ height: [`${was}px`, `${now}px`] }, IN);
+}
+
+// The stop the wagon is heading for: its number, its picture, its name.
+function approach(k) {
+  const s = run.steps[k];
+  $("where").textContent = `Przystanek ${k + 1} z ${run.steps.length}`;
+  $("steps").hidden = false;
+  $("scene-art").replaceChildren(...[art(s.id)].filter(Boolean));
+  $("title").textContent = s.title;
+}
+
+// The wagon stands at the stop: its dot on the road is held, and under the
+// situation, told on the way, the button to go on comes in. A key still held
+// from the drive doesn't press it: the button waits for the key to be let go,
+// so the situation is never skipped unread.
+let down = false;
+let held = false;
+addEventListener("keydown", () => { down = true; }, true);
+addEventListener("keyup", () => { down = held = false; }, true);
+
+function arrive() {
+  const bottom = $("bottom"), go = $("onward");
+  busy = false;
+  held = down;
+  road.hold(i);
+  if (stale) refit();
+  bottom.getAnimations().forEach((x) => x.cancel());
+  if (!calm.matches) bottom.animate({ opacity: [0, 1], transform: ["translateY(6px)", "none"] }, IN);
+  next = ask;
+  go.setAttribute("aria-describedby", "story");
+  go.focus({ preventScroll: true });
+}
+
+// While the wagon drives, a click on the page or Enter or Space brings it
+// there at once. The key goes no further, and a key held down doesn't hurry.
+function hurry(e) {
+  if (!("moving" in $("scene").dataset)) return;
+  if (e.type === "keydown") {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.repeat) return;
+  }
+  road.hurry();
+}
+addEventListener("keydown", hurry, true);
+$("app").addEventListener("pointerdown", hurry);
+
+async function ask() {
+  const s = run.steps[i];
+  const numeric = !s.options || s.options.length === 0;
+  calmPointer();
+  await phase("question", null, null, question(s));
   (numeric ? $("number") : $("title")).focus({ preventScroll: true });
 }
 
@@ -163,32 +293,58 @@ function refuse(on) {
   $("number").setAttribute("aria-invalid", String(on));
 }
 
-// The answer is given and stays given: the road goes on with what happens
-// next, then the wagon drives to the next stop or to the fair.
-function answer(value, then, said) {
+// The answer is given and stays given: its dot on the road fills, and the
+// stop goes on with what comes of it.
+async function answer(value, then, said) {
   const s = run.steps[i];
   answers.push({ id: s.id, value: String(value) });
-  $("echo").textContent = tidy(said || [value, s.unit].filter(Boolean).join(" "));
-  $("then").textContent = tidy(then || s.then || "");
+  road.fill();
   const last = i === run.steps.length - 1;
-  phase("then", last ? "Wjeżdżam na jarmark" : "Ruszam dalej", () => travel(last));
+  await phase("then", last ? "Wjeżdżam na jarmark" : "Ruszam dalej", () => travel(last),
+    after(said || [value, s.unit].filter(Boolean).join(" "), then || s.then));
   $("onward").focus({ preventScroll: true });
 }
 
-// Between two stops the card steps aside and the road has the stage.
+// The dot lets go and the words leave the block. While the wagon drives, the
+// block takes the next stop, its head, its height and its situation to read
+// on the way; the button comes when the wagon stands.
 async function travel(last) {
   if (busy === "road") return;
   busy = "road";
-  const n = run.steps.length;
-  $("whither").textContent = last ? "Na jarmark" : `Przystanek ${i + 2} z ${n}`;
-  $("place").textContent = last ? "Siwek czuje już zapach pierników." : run.steps[i + 1].title;
-  only("travel");
-  await road.drive(i + 1, n, { arrived: last });
+  const n = run.steps.length, el = $("scene");
+  next = null;
+  steps("road");
+  $("onward").removeAttribute("aria-describedby");
+  await Promise.all([road.release(), fade([$("body"), $("bottom")])]);
+  el.dataset.moving = "";
+  lay("road");
+  const ride = road.drive(i + 1, n, { arrived: last });
+  await swap([$("where"), $("scene-art"), $("title"), $("body")], () => {
+    if (last) return fair();
+    const was = el.offsetHeight;
+    approach(i + 1);
+    size(i + 1);
+    steps("story");
+    lay("story", "Do rzeczy", story(run.steps[i + 1]));
+    grow(el, was);
+  });
+  await ride;
+  delete el.dataset.moving;
   i++;
   if (last) {
     road.hear.bell();
     finish();
-  } else show();
+  } else arrive();
+}
+
+function fair() {
+  $("where").textContent = "Jarmark";
+  $("steps").hidden = true;
+  $("scene-art").replaceChildren(art("turn"));
+  $("title").textContent = "Siwek czuje już zapach pierników";
+  const was = $("scene").offsetHeight;
+  $("scene").style.minHeight = "";
+  grow($("scene"), was);
 }
 
 async function finish() {
@@ -335,18 +491,6 @@ const pairsOf = (items) => Object.values(Object.groupBy(items.filter((x) => x.ki
   .filter((p) => p.length === 2)
   .map((p) => (p[0].frame === "gain" ? p : [p[1], p[0]]));
 
-// The score on a ruler from 0 to n, its three parts shaded, the player's mark lit.
-function scale(right, n) {
-  const box = tag("div", "scale");
-  box.setAttribute("aria-hidden", "true");
-  for (let k = 0; k <= n; k++) {
-    const part = BANDS.findIndex((b) => k / n < b.to);
-    const c = tag("span", `cell b${part}${k === right ? " you" : ""}`, String(k));
-    box.append(c);
-  }
-  return box;
-}
-
 // Where the player stands among the games on this computer, once there are enough.
 function peers(right) {
   const scores = group?.scores || [];
@@ -371,16 +515,16 @@ function diagnosis(items) {
       : s.first === wrong ? (wrong === 1 ? `Twój jedyny błąd to ${fast}.` : `Każdy z twoich ${wrong} błędów to ${fast}.`)
         : `Z ${wrong} błędów ${s.first} to ${fast}.`);
   const compare = [
-    ...(fred.length === 3 ? [`Trzy z tych zagadek tworzą oryginalny test Fredericka (miecz, kowale, rzęsa). Twój wynik z tej trójki to ${fred.filter((x) => x.right).length} z 3, a średnia w jego badaniach wyniosła 1,24 z 3 (przebadano 3428 osób).`] : []),
+    ...(fred.length === 3 ? [`W trzech zagadkach z oryginalnego testu Fredericka (miecz, kowale, rzęsa) masz ${fred.filter((x) => x.right).length} z 3. Średnia w jego badaniach: 1,24 z 3 (3428 osób).`] : []),
     ...[peers(s.right)].filter(Boolean),
   ];
   return [
-    head, scale(s.right, s.n), band,
+    head, band,
     tag("p", null, s.band.what),
     ...[first].filter(Boolean),
     ...(compare.length ? [tag("h3", "part", "Na tle innych"), ...compare.map((t) => tag("p", null, t))] : []),
     tag("h3", "part", "Co z tego wynika"),
-    tag("p", null, "Badania pokazują, że osoby z wyższym wynikiem w tym teście lepiej odróżniają rzetelne informacje od fake newsów (Pennycook i Rand, 2019) i rzadziej ulegają błędom poznawczym, niezależnie od poziomu inteligencji (Toplak, West i Stanovich, 2011)."),
+    tag("p", null, "Wyższy wynik w tym teście idzie w parze z lepszym odróżnianiem fake newsów (Pennycook i Rand, 2019) i rzadszymi błędami poznawczymi, niezależnie od inteligencji (Toplak, West i Stanovich, 2011)."),
   ];
 }
 
@@ -507,7 +651,10 @@ $("intro-art").replaceChildren(art("intro"));
 $("result-art").replaceChildren(art("turn"));
 
 $("start").onclick = start;
-$("onward").onclick = () => next && next();
+$("onward").onclick = (e) => {
+  if (held && e.detail === 0) return;
+  next?.();
+};
 $("retry").onclick = () => retry && retry();
 $("number").oninput = () => { if (number() != null) refuse(false); };
 $("numeric").onsubmit = (e) => {

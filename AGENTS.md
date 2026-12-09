@@ -15,6 +15,7 @@ own window (Wails and WebView2 on Windows, a Chromium app window on Linux) serve
 - **No Comment Fig Leaves:** Do not write inline comments to excuse workarounds, explain obvious logic, or leave notes for future sessions. Refactor so the workaround is unnecessary, or encode the edge case in a descriptive test name.
 - **Ratcheting Rule:** Never introduce new lint, type, or architectural violations. A touched file leaves no worse than it came.
 - **One piece, not parts.** A change is done when the whole game still reads as one story, not when the new part works. Before calling it done, play from the start screen to home as a first-time player and read every text in a row: each screen follows from the one before, in one narrator's voice, and the story holds (a merchant on a wagon, driving goods to a fair and back). When a part is added, rework the parts around it so they lead into it and out of it. Look at every drawing enlarged, not only in the layout. The person who owns the game has asked for this more than once; do it without being told.
+- **Screens follow `DESIGN.md`.** Before changing a screen, read it; look at the result with a critic's eye, the way the person who owns the game will: an empty band, two left edges, a fourth text size or a picture that changes size is a mistake to fix, not a detail.
 - **Shared kit.** The README layout, repo settings, topics, description and social preview follow the profile repo, [nadludyna/nadludyna](https://github.com/nadludyna/nadludyna); read its `AGENTS.md` before changing any of them.
 
 ### Measurement
@@ -54,7 +55,7 @@ go vet ./... && GOOS=windows go vet ./...   # part of the code is Windows-only
 go test ./...
 ```
 
-Then look at the result as a player: `go run ./cmd/heurystyka -serve` and Playwright at 760×660, the
+Then look at the result as a player: `go run ./cmd/heurystyka -serve` and Playwright at 660×600 (the window), the
 whole run, the result and `stats.html`, dark and light, narrow (~420 px), keyboard only. The
-Windows window's look is the same page with `window.chrome.webview` defined, in a 780×680 viewport. The
+Windows window's look is the same page with `window.chrome.webview` defined, in a 680×620 viewport. The
 Windows window can only be checked on Windows: say so in the PR when it wasn't.
