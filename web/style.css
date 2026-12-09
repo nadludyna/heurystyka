@@ -351,6 +351,11 @@ button { font: inherit; color: inherit; }
 .bottom { padding: 22px 0 0 116px; }
 #scene .ask { margin-bottom: 12px; font-size: 17px; line-height: 1.45; font-weight: 650; }
 #scene .actions, #scene .numeric, #scene .choices { margin-top: 0; }
+/* The way on is always at the right of the column, where "Odpowiadam" stands
+   and where the wagon goes. */
+#intro .actions, #scene .actions { justify-content: flex-end; }
+#result .actions { flex-direction: row-reverse; justify-content: flex-start; }
+#scene #go .btn, #intro .actions .btn { min-width: 168px; }
 /* On the road the card says only where the wagon is heading. */
 #scene[data-phase="road"] .body, #scene[data-phase="road"] .bottom { display: none; }
 .art path, .art circle, .art ellipse {
