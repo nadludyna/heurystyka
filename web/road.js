@@ -27,6 +27,7 @@ const road = (() => {
   let steps = [];     // each hoof's phase in the last frame: a hoof put down is a step
   let here = -1;      // the stop the player is at: its dot is held
   let kept = -1;      // the stop answered where the wagon stands: its dot is filled
+  let end = null;     // puts the wagon where the drive in progress ends
   const hear = { step: () => {}, roll: () => {}, crack: () => {}, bell: () => {} };
 
   function dots(n) {
@@ -99,6 +100,7 @@ const road = (() => {
   // The wagon stands at stop done of n.
   function place(done, n, { arrived = false, home = false } = {}) {
     ride = 0;
+    end = null;
     total = n;
     dots(n);
     p = n ? done / n : 0;
@@ -139,9 +141,20 @@ const road = (() => {
     return new Promise((done_) => {
       const t0 = performance.now();
       let last = 0;
+      end = () => {
+        end = null;
+        ride = 0;
+        gone += Math.abs(1 - last) * units;
+        p = to;
+        el.classList.toggle("arrived", arrived);
+        draw(0);
+        hear.roll(0);
+        done_();
+      };
       const frame = (now) => {
         if (id !== ride) return done_();
         const t = Math.min(span, now - t0);
+        if (t >= span) return end();
         const s = at(t);
         gone += Math.abs(s - last) * units;
         last = s;
@@ -149,18 +162,17 @@ const road = (() => {
         const a = Math.min(1, 1.6 * pace(t));
         draw(a);
         hear.roll(pace(t));
-        if (t < span) return requestAnimationFrame(frame);
-        ride = 0;
-        p = to;
-        el.classList.toggle("arrived", arrived);
-        draw(0);
-        hear.roll(0);
-        done_();
+        requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
     });
   }
 
+  // The drive in progress ends at once, where it would have ended.
+  function hurry() {
+    end?.();
+  }
+
   addEventListener("resize", () => { if (!ride) draw(0); });
-  return { place, drive, hold, fill, release, hear, get moving() { return ride !== 0; } };
+  return { place, drive, hurry, hold, fill, release, hear, get moving() { return ride !== 0; } };
 })();

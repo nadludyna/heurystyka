@@ -1,7 +1,7 @@
 "use strict";
 
-// The frame both pages share: the window itself, with the sky in its header
-// and the ground under its road, and its buttons.
+// The frame both pages share: the window itself, the country and the ground
+// under its road, and its buttons.
 // - The theme is the one picked with the button, else the system's. It is set
 //   before the page is drawn, so this file loads in <head>.
 // - In the game's own Windows window (WebView2) the page is the whole window:
@@ -30,21 +30,9 @@
   addEventListener("pointerdown", () => root.classList.add("pointing"), true);
   addEventListener("keydown", () => root.classList.remove("pointing"), true);
 
-  // ---- the sky in the header and the land under the road: one line style with
-  // the scenes (art.js). They never change during a run and carry no money,
-  // dice or words, so nothing in them leans toward an answer. ----
-
-  // viewBox 0 0 240 56: clouds, birds, and the sun or the moon with stars.
-  const SKY = `<svg viewBox="0 0 240 56" preserveAspectRatio="xMidYMid meet">
-    <path class="o3" d="M8 46h52a9 9 0 0 0-2.7-17.6 12.5 12.5 0 0 0-23.8-5.2 9.5 9.5 0 0 0-17.4 5.6A8.6 8.6 0 0 0 8 46z"/>
-    <path class="o2" d="M140 46h34a6 6 0 0 0-1.7-11.7 8 8 0 0 0-15.3-3 6 6 0 0 0-11 3.6A5.6 5.6 0 0 0 140 46z"/>
-    <path class="o1" d="M150 52h26M68 52h18M24 53h12"/>
-    <g class="o4"><path d="M84 22q4.5-4.5 9 0q4.5-4.5 9 0"/><path d="M110 11q3-3.5 6 0q3-3.5 6 0"/><path d="M76 35q3-3 6 0q3-3 6 0"/></g>
-    <g class="sun o3"><circle cx="212" cy="24" r="7.5"/><path d="M212 11v-4M212 37v4M199 24h-4M225 24h4M202.8 14.8l-2.8-2.8M221.2 14.8l2.8-2.8M202.8 33.2l-2.8 2.8M221.2 33.2l2.8 2.8"/></g>
-    <g class="moon o3"><path d="M215 11.6a12 12 0 1 0 8 19.4 10 10 0 0 1-8-19.4z"/>
-      <path d="M186 8v6M183 11h6M233 41v4M231 43h4M192 37v4M190 39h4"/></g>
-    <g class="dots"><circle cx="66" cy="10" r="1.2"/><circle cx="136" cy="18" r="1"/><circle cx="4" cy="18" r="1"/><circle cx="126" cy="50" r="1"/></g>
-  </svg>`;
+  // ---- the world at the bottom: the country and the land under the road, in
+  // the wagon's thin line style. They never change during a run and carry no
+  // money, dice or words, so nothing in them leans toward an answer. ----
 
   // The ground: one straight line with tufts of grass standing on it, a strip
   // of its own under the road, so the wagon, the stops and the flag never
@@ -57,22 +45,22 @@
     <g class="dots"><circle cx="154" cy="70" r="1.3"/><circle cx="298" cy="70" r="1.2"/><circle cx="374" cy="69" r="1.2"/><circle cx="566" cy="70" r="1.3"/><circle cx="646" cy="69" r="1.2"/></g>
   </svg>`;
 
-  // The country behind the road: hills, a copse, a windmill and, by the flag,
-  // the town of the fair with its tents. The card covers it while it has
-  // much to say and leaves it in sight when it has little.
-  const HORIZON = `<svg viewBox="0 0 760 240" preserveAspectRatio="xMaxYMax slice">
-    <path class="o1" d="M0 124c18-16 34-30 46-31s20 12 30 13 28-36 42-37 34 36 50 42 24-14 36-15 36 20 52 28M424 120c60-26 120-30 176-14s110 4 160-14"/>
-    <path class="o2" d="M0 170c90-30 190-32 280-14s170 26 260 4 150-28 220-12"/>
-    <path class="o2" d="M0 216c60-22 150-26 232-6M330 228c80-22 160-22 240-6"/>
+  // The country the road runs through: hills, a copse, a windmill and, by the
+  // flag, the town of the fair with its tents. It has a zone of its own at the
+  // bottom of the window, with the road; nothing is ever drawn under text.
+  const HORIZON = `<svg viewBox="0 0 760 102" preserveAspectRatio="xMaxYMax slice">
+    <path class="o1" d="M0 40c18-11 34-21 46-22s20 8 30 9 28-24 42-25 34 24 50 29 24-9 36-10 36 13 52 19M424 40c60-16 120-19 176-9s110 3 160-9"/>
+    <path class="o2" d="M0 70c90-20 190-22 280-10s170 18 260 3 150-19 220-8"/>
+    <path class="o2" d="M0 98c60-14 150-17 232-4M330 101c80-14 160-14 240-4"/>
     <g class="o3">
-      <path d="M58 166v-10M72 164v-13M86 166v-9M44 168v-8"/>
-      <circle cx="58" cy="150" r="6.5"/><circle cx="72" cy="146" r="7.5"/><circle cx="86" cy="152" r="6"/><circle cx="44" cy="155" r="5"/>
-      <path d="M300 160l3-24h8l3 24M307 136v-5M307 131l-11-10M307 131l11-10M307 131l-10 11M307 131l10 11"/>
-      <path d="M138 206l-7-16-7 16zM152 208l-6-13-6 13zM131 206v4M146 208v3"/>
-      <path d="M392 216h22M420 212h28M454 210h22M402 222h30M440 219h26"/>
-      <path d="M520 150l-5-11-5 11zM532 148l-5-12-5 12zM515 150v3M527 148v3"/>
+      <path d="M50 66v-7M61 64v-9M72 66v-6M40 67v-5"/>
+      <circle cx="50" cy="55" r="4.5"/><circle cx="61" cy="52" r="5.5"/><circle cx="72" cy="56" r="4.5"/><circle cx="40" cy="58" r="3.5"/>
+      <path d="M296 63l2-15h6l2 15M301 48v-4M301 44l-8-7M301 44l8-7M301 44l-7 8M301 44l7 8"/>
+      <path d="M138 95l-5-12-5 12zM150 96l-4-10-4 10zM133 95v3M146 96v2"/>
+      <path d="M392 96h18M416 93h22M444 92h18M402 100h24M432 98h22"/>
+      <path d="M522 62l-4-9-4 9zM532 61l-4-10-4 10z"/>
     </g>
-    <g class="o4" transform="translate(-48 0)">
+    <g class="o4" transform="translate(-48 -132)">
       <path d="M628 232v-14l10-8 10 8v14zM635 232v-7h6v7"/>
       <path d="M660 232v-30M653 210l7-16 7 16M653 232v-22h14v22M657 232v-6h6v6"/>
       <path d="M676 232v-11l8-7 8 7v11z"/>
@@ -80,10 +68,10 @@
       <path d="M709 217l24 3" class="d"/>
       <path d="M618 232h134"/>
     </g>
-    <g class="dots"><circle cx="190" cy="132" r="1.2"/><circle cx="410" cy="150" r="1.1"/><circle cx="560" cy="128" r="1.2"/><circle cx="604" cy="196" r="1.1"/><circle cx="268" cy="200" r="1.2"/><circle cx="350" cy="96" r="1"/></g>
+    <g class="dots"><circle cx="190" cy="30" r="1.2"/><circle cx="410" cy="56" r="1.1"/><circle cx="560" cy="26" r="1.2"/><circle cx="604" cy="84" r="1.1"/><circle cx="268" cy="86" r="1.2"/></g>
   </svg>`;
 
-  const ORNAMENT = { sky: SKY, land: LAND, horizon: HORIZON };
+  const ORNAMENT = { land: LAND, horizon: HORIZON };
 
   function ready() {
     for (const el of document.querySelectorAll("[data-ornament]")) el.innerHTML = ORNAMENT[el.dataset.ornament];

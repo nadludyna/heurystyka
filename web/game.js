@@ -78,6 +78,10 @@ async function start() {
   road.place(0, run.steps.length);
   approach(0);
   only("scene");
+  await document.fonts.ready;
+  size(0);
+  steps("story");
+  lay("story", "Do rzeczy", story(run.steps[0]));
   arrive();
 }
 
@@ -98,24 +102,96 @@ function steps(name) {
   }
 }
 
+// Puts one part of the stop on the block: which words show, what the
+// bottom holds.
+function lay(name, label, fill) {
+  const el = $("scene");
+  fill?.();
+  el.dataset.phase = name;
+  $("story").hidden = name !== "story";
+  $("text").hidden = name !== "question";
+  $("ask").hidden = name !== "question";
+  $("after").hidden = name !== "then";
+  $("go").hidden = name === "question";
+  $("numeric").hidden = name !== "question" || el.dataset.kind !== "numeric";
+  $("choices").hidden = name !== "question" || el.dataset.kind !== "choices";
+  $("onward").textContent = label || "Dalej";
+}
+
 function phase(name, label, then, fill) {
   next = null;
   steps(name);
+  $("onward").removeAttribute("aria-describedby");
   return swap([$("body"), $("bottom")], () => {
-    const was = $("scene").offsetHeight;
-    $("scene").dataset.phase = name;
-    $("story").hidden = name !== "story";
-    $("text").hidden = name !== "question";
-    $("ask").hidden = name !== "question";
-    $("after").hidden = name !== "then";
-    $("go").hidden = name === "question";
-    $("numeric").hidden = true;
-    $("choices").hidden = true;
-    $("onward").textContent = label || "Dalej";
-    fill?.();
+    lay(name, label, fill);
     $("app").scrollTop = 0;
-    grow($("scene"), was);
   }).then(() => { next = then; });
+}
+
+// The words of each part, for stop s.
+const story = (s) => () => { $("story").textContent = tidy(s.story); };
+const after = (said, then) => () => {
+  $("echo").textContent = tidy(said);
+  $("then").textContent = tidy(then || "");
+};
+function question(s) {
+  const numeric = !s.options || s.options.length === 0;
+  return () => {
+    $("scene").dataset.kind = numeric ? "numeric" : "choices";
+    $("text").textContent = tidy(s.text);
+    $("ask").textContent = tidy(s.ask);
+    $("choices").className = "choices";
+    if (numeric) {
+      $("number").value = "";
+      $("unit").textContent = s.unit || "";
+      refuse(false);
+    } else {
+      $("choices").replaceChildren(...s.options.map((o, k) => option(k + 1, o.label, () => choose(o, k))));
+    }
+  };
+}
+
+// The block takes the height of stop k's tallest part, the situation, the
+// question or the longest scene that can follow, so nothing in it moves while
+// the stop lasts. Each part is put on in turn and measured before anything is
+// painted, then the part on show is put back as it was: each part's words
+// live in their own elements, so the part on show keeps its words, its answer
+// half typed and the focus.
+function size(k) {
+  const el = $("scene"), s = run.steps[k], now = el.dataset.phase;
+  const label = $("onward").textContent, focus = document.activeElement;
+  const said = [$("echo").textContent, $("then").textContent];
+  el.style.minHeight = "";
+  const ends = s.options?.length ? s.options.map((o) => [o.label, o.then || s.then])
+    : [[["0000", s.unit].filter(Boolean).join(" "), s.then]];
+  const parts = [["story", story(s)], ["question", question(s)], ...ends.map(([words, then]) => ["then", after(words, then)])];
+  let top = 0;
+  for (const [name, fill] of parts) {
+    lay(name, "Wjeżdżam na jarmark", name === now && name === "question" ? null : fill);
+    top = Math.max(top, el.getBoundingClientRect().height);
+  }
+  el.style.minHeight = `${Math.ceil(top)}px`;
+  [$("echo").textContent, $("then").textContent] = said;
+  lay(now, label);
+  if (focus !== document.activeElement) focus?.focus({ preventScroll: true });
+}
+
+// A window of another size wraps the words anew: once it stops changing, the
+// block is measured again for the stop it shows, or when the wagon stands.
+let stale = false;
+let resizing = 0;
+addEventListener("resize", () => {
+  clearTimeout(resizing);
+  resizing = setTimeout(() => {
+    stale = true;
+    refit();
+  }, 120);
+});
+function refit() {
+  const el = $("scene");
+  if (!run || el.hidden || "moving" in el.dataset || busy || i >= run.steps.length) return;
+  stale = false;
+  size(i);
 }
 
 // The card goes from its old height to its new one, so its bottom edge
@@ -134,34 +210,48 @@ function approach(k) {
   $("title").textContent = s.title;
 }
 
-// The wagon stands at the stop: its dot on the road is held, and the
-// situation is told.
-async function arrive() {
-  const s = run.steps[i];
+// The wagon stands at the stop: its dot on the road is held, and under the
+// situation, told on the way, the button to go on comes in. A key still held
+// from the drive doesn't press it: the button waits for the key to be let go,
+// so the situation is never skipped unread.
+let down = false;
+let held = false;
+addEventListener("keydown", () => { down = true; }, true);
+addEventListener("keyup", () => { down = held = false; }, true);
+
+function arrive() {
+  const bottom = $("bottom"), go = $("onward");
   busy = false;
+  held = down;
   road.hold(i);
-  await phase("story", "Do rzeczy", ask, () => { $("story").textContent = tidy(s.story); });
-  $("onward").focus({ preventScroll: true });
+  if (stale) refit();
+  bottom.getAnimations().forEach((x) => x.cancel());
+  if (!calm.matches) bottom.animate({ opacity: [0, 1], transform: ["translateY(6px)", "none"] }, IN);
+  next = ask;
+  go.setAttribute("aria-describedby", "story");
+  go.focus({ preventScroll: true });
 }
+
+// While the wagon drives, a click on the page or Enter or Space brings it
+// there at once. The key goes no further, and a key held down doesn't hurry.
+function hurry(e) {
+  if (!("moving" in $("scene").dataset)) return;
+  if (e.type === "keydown") {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.repeat) return;
+  }
+  road.hurry();
+}
+addEventListener("keydown", hurry, true);
+$("app").addEventListener("pointerdown", hurry);
 
 async function ask() {
   const s = run.steps[i];
   const numeric = !s.options || s.options.length === 0;
-  await phase("question", null, null, () => {
-    $("text").textContent = tidy(s.text);
-    $("ask").textContent = tidy(s.ask);
-    $("numeric").hidden = !numeric;
-    $("choices").hidden = numeric;
-    $("choices").className = "choices";
-    calmPointer();
-    if (numeric) {
-      $("number").value = "";
-      $("unit").textContent = s.unit || "";
-      refuse(false);
-    } else {
-      $("choices").replaceChildren(...s.options.map((o, k) => option(k + 1, o.label, () => choose(o, k))));
-    }
-  });
+  calmPointer();
+  await phase("question", null, null, question(s));
   (numeric ? $("number") : $("title")).focus({ preventScroll: true });
 }
 
@@ -210,29 +300,36 @@ async function answer(value, then, said) {
   answers.push({ id: s.id, value: String(value) });
   road.fill();
   const last = i === run.steps.length - 1;
-  await phase("then", last ? "Wjeżdżam na jarmark" : "Ruszam dalej", () => travel(last), () => {
-    $("echo").textContent = tidy(said || [value, s.unit].filter(Boolean).join(" "));
-    $("then").textContent = tidy(then || s.then || "");
-  });
+  await phase("then", last ? "Wjeżdżam na jarmark" : "Ruszam dalej", () => travel(last),
+    after(said || [value, s.unit].filter(Boolean).join(" "), then || s.then));
   $("onward").focus({ preventScroll: true });
 }
 
-// The dot lets go, the words leave the card and it folds to its head; while
-// the wagon drives, the head already shows where it is heading, and the
-// words come when it stands.
+// The dot lets go and the words leave the block. While the wagon drives, the
+// block takes the next stop, its head, its height and its situation to read
+// on the way; the button comes when the wagon stands.
 async function travel(last) {
   if (busy === "road") return;
   busy = "road";
-  const n = run.steps.length;
+  const n = run.steps.length, el = $("scene");
   next = null;
   steps("road");
+  $("onward").removeAttribute("aria-describedby");
   await Promise.all([road.release(), fade([$("body"), $("bottom")])]);
-  const was = $("scene").offsetHeight;
-  $("scene").dataset.phase = "road";
-  grow($("scene"), was);
+  el.dataset.moving = "";
+  lay("road");
   const ride = road.drive(i + 1, n, { arrived: last });
-  await swap([$("where"), $("scene-art"), $("title")], () => last ? fair() : approach(i + 1));
+  await swap([$("where"), $("scene-art"), $("title"), $("body")], () => {
+    if (last) return fair();
+    const was = el.offsetHeight;
+    approach(i + 1);
+    size(i + 1);
+    steps("story");
+    lay("story", "Do rzeczy", story(run.steps[i + 1]));
+    grow(el, was);
+  });
   await ride;
+  delete el.dataset.moving;
   i++;
   if (last) {
     road.hear.bell();
@@ -245,6 +342,9 @@ function fair() {
   $("steps").hidden = true;
   $("scene-art").replaceChildren(art("turn"));
   $("title").textContent = "Siwek czuje już zapach pierników";
+  const was = $("scene").offsetHeight;
+  $("scene").style.minHeight = "";
+  grow($("scene"), was);
 }
 
 async function finish() {
@@ -391,18 +491,6 @@ const pairsOf = (items) => Object.values(Object.groupBy(items.filter((x) => x.ki
   .filter((p) => p.length === 2)
   .map((p) => (p[0].frame === "gain" ? p : [p[1], p[0]]));
 
-// The score on a ruler from 0 to n, its three parts shaded, the player's mark lit.
-function scale(right, n) {
-  const box = tag("div", "scale");
-  box.setAttribute("aria-hidden", "true");
-  for (let k = 0; k <= n; k++) {
-    const part = BANDS.findIndex((b) => k / n < b.to);
-    const c = tag("span", `cell b${part}${k === right ? " you" : ""}`, String(k));
-    box.append(c);
-  }
-  return box;
-}
-
 // Where the player stands among the games on this computer, once there are enough.
 function peers(right) {
   const scores = group?.scores || [];
@@ -431,7 +519,7 @@ function diagnosis(items) {
     ...[peers(s.right)].filter(Boolean),
   ];
   return [
-    head, scale(s.right, s.n), band,
+    head, band,
     tag("p", null, s.band.what),
     ...[first].filter(Boolean),
     ...(compare.length ? [tag("h3", "part", "Na tle innych"), ...compare.map((t) => tag("p", null, t))] : []),
@@ -563,7 +651,10 @@ $("intro-art").replaceChildren(art("intro"));
 $("result-art").replaceChildren(art("turn"));
 
 $("start").onclick = start;
-$("onward").onclick = () => next && next();
+$("onward").onclick = (e) => {
+  if (held && e.detail === 0) return;
+  next?.();
+};
 $("retry").onclick = () => retry && retry();
 $("number").oninput = () => { if (number() != null) refuse(false); };
 $("numeric").onsubmit = (e) => {

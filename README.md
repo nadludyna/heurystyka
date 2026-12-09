@@ -20,7 +20,7 @@
 
 **What's a heuristic?** A mental shortcut: the answer that comes by itself, without counting or weighing. Shortcuts save time and are usually good enough, but in some situations they mislead almost everyone, always the same way. Daniel Kahneman and Amos Tversky spent their careers mapping those situations; the game is built from their experiments and the ones that followed.
 
-**How it plays.** You are a travelling merchant driving a wagon of cloth to a fair, about fifteen minutes: 20 stops on the road. At each one you first learn where you are and why you stopped, then get the question, then see what happens next; after a trap that scene leaves you wondering whether you chose well, after a riddle it simply goes on, so the score stays clean. Your stop's dot on the road below is held in a ring while you are there and fills once you answer; then it lets go and the wagon drives on, the horse walking and its hooves sounding, while the card already shows the next stop's name. At the fair the game tells you it was a test and puts the reckoning on one card in three tabs: your score, the riddles (each opens to its solution) and the three traps with your choices, each with a rule for everyday life.
+**How it plays.** You are a travelling merchant driving a wagon of cloth to a fair, about fifteen minutes: 20 stops on the road. At each one you first learn where you are and why you stopped, then get the question, then see what happens next; after a trap that scene leaves you wondering whether you chose well, after a riddle it simply goes on, so the score stays clean. Your stop's dot on the road below is held in a ring while you are there and fills once you answer; then it lets go and the wagon drives on, the horse walking and its hooves sounding, while the next stop's situation already comes in to read on the way (a click or Enter brings the wagon there at once). At the fair the game tells you it was a test and puts the reckoning on one card in three tabs: your score, the riddles (each opens to its solution) and the three traps with your choices, each with a rule for everyday life.
 
 > *Na rozstaju zawsze są dwie drogi: szybko i wolno. Gra patrzy, którą wybierasz.*<br>
 > At every crossroads there are two roads, fast and slow. The game watches which one you take.
@@ -79,7 +79,7 @@ It opens the game window, with the data in `heurystyka-data` in the current fold
 | `cmd/heurystyka/` | the program: the window (`window_windows.go`, `window_other.go`), the API (`/api/run`, `/api/results`, `/api/stats`, `/api/info`, and `/api/quit` in the window only), saving results |
 | `internal/game/` | the 20 stops, drawing a run, scoring the answers and the statistics |
 | `web/` | the game (`game.js`), the road with the walking horse (`road.js`) and its sounds (`sound.js`), the window frame (`frame.js`) and the statistics page |
-| `DESIGN.md` | how the screens are built: the card pattern, type sizes, motion, focus |
+| `DESIGN.md` | how the screens are built: the content and world zones, the stop block, type sizes, motion, focus |
 | `docs/` | the screenshot and the cover |
 | `winres/` | the Windows icon and version info, compiled into the `.syso` files |
 | `scripts/release.sh` | builds the archives for Windows and Linux, x64 and ARM |
