@@ -54,7 +54,7 @@ body {
 }
 /* An app, not a document: a stray click or Ctrl+A doesn't paint the buttons blue.
    The story text, the results and the tables stay selectable. */
-.text, .ask, table, .lead, .reveal { -webkit-user-select: text; user-select: text; }
+.text, .tale, .ask, table, .lead, .reveal { -webkit-user-select: text; user-select: text; }
 a { color: var(--tonal); }
 
 /* ---- the frame: the window itself ----
@@ -88,6 +88,7 @@ html.win [data-win] { display: grid !important; }
 /* The middle scrolls; the header and the road stay. Its content fades out at
    both edges instead of being cut by a line. */
 .scroll {
+  position: relative; z-index: 1;
   flex: 1; min-height: 0;
   overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
   scrollbar-gutter: stable both-edges;
@@ -102,8 +103,11 @@ html.win [data-win] { display: grid !important; }
 .scroll:not(.wide) > .card { flex: none; margin-block: auto; }
 /* A stop and the fair fill the height: what is said on top, what to do at
    the bottom, always in the same place. */
-.scroll:not(.wide) > #scene, .scroll:not(.wide) > #result { flex: 1 0 auto; margin-block: 6px 0; display: flex; flex-direction: column; }
-#scene .body { display: flow-root; flex: 1 0 auto; }
+.scroll:not(.wide) > #result { flex: 1 0 auto; margin-block: 6px 0; display: flex; flex-direction: column; }
+/* A stop is as tall as what it says, under the header in the same place
+   every time; below it the country behind the road stays in sight. */
+.scroll:not(.wide) > #scene, .scroll:not(.wide) > #intro { margin-block: 6px auto; }
+#scene { overflow: clip; }
 .scroll.wide > * { max-width: 880px; }
 .scroll::-webkit-scrollbar { width: 10px; }
 .scroll::-webkit-scrollbar-thumb { background: var(--road); border: 2px solid transparent; border-radius: 6px; background-clip: padding-box; }
@@ -136,25 +140,39 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 
 /* ---- the bottom: the road with the wagon, how far the journey has gone ---- */
 .foot { flex: none; position: relative; padding: 2px 24px 0; }
+.horizon { position: absolute; left: 0; right: 0; bottom: 30px; height: 240px; pointer-events: none; }
+.horizon .d { stroke-dasharray: 2 3; }
+.horizon svg { display: block; width: 100%; height: 100%; }
+.horizon path, .horizon circle { fill: none; stroke: var(--acc); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.horizon .dots circle { fill: var(--acc); stroke: none; opacity: calc(.4 * var(--orn-k)); }
 /* The ground is a strip under the road: nothing on the road reaches into it. */
 .land { height: 14px; margin: 0 -24px; pointer-events: none; }
 
 /* --p is how far the journey has gone, 0..1. The wagon (--w wide) goes from the
-   start of the road to the flag at its end (--g); a stop is a dot on the way. */
-.road { --p: 0; --w: 98px; --g: 30px; --run: calc(100% - var(--w) - var(--g)); position: relative; z-index: 1; height: 48px; }
+   start of the road to the flag at its end (--g); a stop is a dot on the way,
+   and the wagon stands with the horse just short of it (--a from its back). */
+.road { --p: 0; --w: 98px; --g: 30px; --a: calc(var(--w) + 8px); --run: calc(100% - var(--w) - var(--g)); position: relative; z-index: 1; height: 48px; }
 .road .track, .road .done { position: absolute; bottom: 10px; height: 2px; border-radius: 1px; }
-.road .track { left: calc(var(--w) / 2); right: calc(var(--g) - 3px); background: var(--road); }
+.road .track { left: var(--a); right: calc(var(--g) - 3px); background: var(--road); }
 .road .done {
-  left: 0; width: calc(var(--p) * var(--run) + var(--w) / 2);
+  left: 0; width: calc(var(--p) * var(--run) + var(--a));
   background: linear-gradient(90deg, transparent, var(--acc) 40px);
   box-shadow: 0 0 10px var(--glow);
 }
 .road.arrived .done { width: calc(100% - var(--g) + 3px); }
 .road .stops i {
-  position: absolute; bottom: 8px; left: calc(var(--k) * var(--run) + var(--w) / 2); width: 6px; height: 6px; margin-left: -3px;
+  position: absolute; bottom: 8px; left: calc(var(--k) * var(--run) + var(--a)); width: 6px; height: 6px; margin-left: -3px;
   border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--road);
 }
-.road .stops i.passed { background: var(--acc); box-shadow: none; transition: background .2s, box-shadow .2s; }
+.road .stops i.passed { background: var(--acc); box-shadow: none; transition: background .3s, box-shadow .3s; }
+/* The stop the player is at: a ring holds its dot until the wagon goes on. */
+.road .stops i::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  border: 1.5px solid var(--acc); box-shadow: 0 0 8px var(--glow);
+  opacity: 0; transform: scale(.3); transition: opacity .3s, transform .4s var(--ease);
+}
+.road .stops i.here::after { opacity: 1; transform: none; }
+.road .stops i.here.leaving::after { opacity: 0; transform: scale(2); transition: opacity .32s ease-out, transform .32s ease-out; }
 .road .goal { position: absolute; right: 0; bottom: 10px; width: 16px; height: 26px; overflow: visible; }
 .road .goal path { fill: none; stroke: var(--dim); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .road .goal .flag { fill: color-mix(in srgb, var(--acc) 30%, transparent); stroke: var(--acc); }
@@ -208,8 +226,6 @@ h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; font-weight: 650; lett
 h2:focus { outline: none; }
 p { margin: 0 0 14px; text-wrap: pretty; }
 .text { margin-bottom: 0; font-size: 17px; line-height: 1.55; max-width: 62ch; }
-/* A stop is the situation and then, apart from it, the question. */
-.ask { margin: 14px 0 0; font-size: 17.5px; line-height: 1.45; font-weight: 650; }
 .dim { color: var(--dim); }
 .small { font-size: 14px; }
 
@@ -247,6 +263,7 @@ button { font: inherit; color: inherit; }
 .btn.small:has(svg) { padding-left: 10px; }
 .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.pointing :focus-visible { outline: none; }
 
 /* ---- answers ---- */
 .choices { display: grid; gap: 8px; margin-top: 16px; }
@@ -254,7 +271,7 @@ button { font: inherit; color: inherit; }
   display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px;
   padding: 12px 16px; text-align: left; cursor: pointer;
   border: 1px solid var(--edge); border-radius: 14px; background: transparent;
-  font-size: 15.5px; line-height: 1.4;
+  font-size: 17px; line-height: 1.4;
   transition: background .08s, border-color .08s, transform .06s, opacity .2s;
 }
 .opt .key {
@@ -271,7 +288,7 @@ button { font: inherit; color: inherit; }
 .choices.done .opt { pointer-events: none; }
 
 .numeric { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-.hint { flex-basis: 100%; margin: 0; font-size: 14px; color: var(--err); }
+.hint { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--err); }
 .field {
   flex: 1; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px;
   border: 1px solid var(--edge); border-radius: 14px; background: color-mix(in srgb, var(--fg) 3%, transparent);
@@ -287,56 +304,48 @@ button { font: inherit; color: inherit; }
 .numeric .btn { height: 52px; border-radius: 14px; min-width: 112px; }
 
 /* ---- drawings (art.js): beside the text, which flows around them ---- */
-.pic { float: right; width: var(--pic, 190px); margin: 0 0 10px 20px; border-radius: 14px; padding: 8px; background: color-mix(in srgb, var(--acc) 6%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
-.pic:empty { display: none; }
-.pic ~ .actions, .pic ~ .over { clear: both; }
 .art svg { display: block; width: 100%; height: auto; aspect-ratio: 160 / 100; overflow: visible; }
 .art.sq svg { aspect-ratio: 1; }
-/* ---- a stop: one template, nothing moves between stops ---- */
-/* The stop's drawing: a wide scene while the road is told and when it goes
-   on, a small mark by the title while the question is put. */
-.stage {
-  display: grid; place-items: center; height: 150px; margin-bottom: 16px; border-radius: 14px; overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--acc) 12%, transparent), transparent 70%), color-mix(in srgb, var(--acc) 5%, transparent);
-  box-shadow: inset 0 0 0 1px var(--line);
-  transition: height .35s var(--ease), margin .35s var(--ease), opacity .25s;
-}
-.stage .art { width: 116px; }
-.stage .art:not(.sq) { width: 210px; }
-#scene[data-phase="then"] .stage { height: 112px; }
-#scene[data-phase="question"] .stage { height: 0; margin-bottom: 0; opacity: 0; }
-.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.mini { flex: none; width: 46px; height: 46px; display: grid; place-items: center; margin: -4px 0 6px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 7%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
-.mini .art { width: 30px; --sw: 2; }
-.mini .art:not(.sq) { width: 40px; }
-#scene:not([data-phase="question"]) .mini { display: none; }
-#intro .pic { width: 110px; padding: 12px; }
-#scene p { margin: 0; }
-#scene .actions, #scene .numeric, #scene .choices { margin-top: 22px; }
-
-/* The top of a stop: which one it is, and which of its three parts is on. */
-.stop-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px 0 14px; }
+/* ---- a stop: one card that stays put ----
+   On top, which stop it is and which of its three parts is on; under it the
+   stop's picture and its name, the same through all three parts. Only the
+   words under the name and what to do at the bottom change. */
+.stop-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -2px 0 14px; }
 .stop-head .kicker { margin: 0; }
-.steps { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; font-weight: 600; }
-.steps li { display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; color: var(--dim); white-space: nowrap; }
-.steps li + li::before { content: ""; width: 14px; height: 1.5px; margin: 0 8px 0 -8px; background: var(--line2); }
+.steps { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; font-size: 13px; font-weight: 600; color: var(--dim); }
+.steps li { display: flex; align-items: center; gap: 7px; white-space: nowrap; transition: color .25s; }
+.steps li + li::before { content: ""; width: 16px; height: 1.5px; margin: 0 9px; border-radius: 1px; background: var(--line2); transition: background .25s; }
+.steps i {
+  width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%;
+  font: 700 11px/1 Onest, system-ui, sans-serif; box-shadow: inset 0 0 0 1.5px var(--line2);
+  transition: background .25s, color .25s, box-shadow .25s;
+}
 .steps li.past { color: var(--tonal); }
-.steps li.now { color: var(--tonal); background: color-mix(in srgb, var(--acc) 15%, transparent); }
-/* Each part looks its own: the road is told, the question is put, the answer
-   stays written above what comes of it. */
-#scene h2 { font-size: 24px; margin-bottom: 10px; }
-.tale { font-size: 18.5px; line-height: 1.6; max-width: 60ch; }
-.quest .text { font-size: 17px; }
-.quest .ask { margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 8%, transparent); box-shadow: inset 3px 0 0 var(--acc); }
-.echo { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; max-width: 100%; margin-bottom: 16px !important; padding: 7px 14px; border-radius: 10px; background: color-mix(in srgb, var(--fg) 6%, transparent); font-size: 15px; }
-.echo span { color: var(--dim); font-size: 13px; }
-.after .tale { padding-left: 16px; box-shadow: inset 3px 0 0 var(--line2); }
-
-/* Between two stops the road has the stage. */
-.travel { margin-block: auto; padding: 24px; text-align: center; }
-.travel .kicker { margin-bottom: 4px; }
-.whither { margin: 0; font-size: 28px; font-weight: 650; }
-.place { margin: 6px 0 0; font-size: 17px; color: var(--dim); }
+.steps li.past i { box-shadow: inset 0 0 0 1.5px var(--acc); }
+.steps li.past + li::before { background: color-mix(in srgb, var(--acc) 60%, transparent); }
+.steps li.now { color: var(--fg); }
+.steps li.now i { background: var(--acc); color: var(--on-acc); box-shadow: 0 0 0 3px var(--glow); }
+.view { display: grid; grid-template-columns: 96px 1fr; grid-template-rows: auto 1fr; column-gap: 20px; }
+.stage {
+  grid-row: span 2; align-self: start; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 18px;
+  background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 75%), color-mix(in srgb, var(--acc) 6%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.stage .art { width: 60px; --sw: 1.4; }
+.stage .art:not(.sq) { width: 82px; }
+#intro h2, #result h2, #scene h2 { font-size: 24px; }
+#scene h2 { margin: 2px 0 8px; }
+#scene p { margin: 0; }
+.tale { font-size: 17px; line-height: 1.6; max-width: 62ch; }
+#scene .echo { margin-bottom: 6px; font-size: 13px; color: var(--dim); }
+.echo b { color: var(--fg); font-weight: 650; }
+/* The question sits on its answers, at the bottom with every other button. */
+/* Everything that is read or done lines up on one edge, right of the picture. */
+.bottom { padding: 22px 0 0 116px; }
+#scene .ask { margin-bottom: 12px; font-size: 17px; line-height: 1.45; font-weight: 650; }
+#scene .actions, #scene .numeric, #scene .choices { margin-top: 0; }
+/* On the road the card says only where the wagon is heading. */
+#scene[data-phase="road"] .body, #scene[data-phase="road"] .bottom { display: none; }
 .art path, .art circle, .art ellipse {
   fill: none; stroke: var(--ink); stroke-width: calc(2.2 * var(--sw, 1)); stroke-linecap: round; stroke-linejoin: round;
 }
@@ -363,33 +372,31 @@ button { font: inherit; color: inherit; }
 .art .n circle { fill: var(--card); stroke: none; }
 
 /* ---- start: one page before the road ---- */
-#intro .lead { font-size: 16.5px; }
 /* ---- start ---- */
 .lead { font-size: 17px; line-height: 1.6; }
 .lead + .fine { margin-top: 0; }
 .lead.secret { font-weight: 600; color: var(--tonal); }
 #intro .lead { margin-block: 0 10px; }
+#intro h2, #result h2 { margin: 2px 0 8px; }
 #intro .fine { margin-top: 10px; }
 #intro .actions { margin-top: 16px; }
 
 /* ---- the fair: the reckoning in three tabs, then the way home ---- */
-.fair-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
-.fair-head .lead { margin: 4px 0 0; font-size: 15.5px; line-height: 1.55; color: var(--dim); }
-.fair-head .mini { width: 64px; height: 64px; margin: 0; }
-.fair-head .mini .art { width: 40px; }
+.fair-head .lead { margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--dim); }
 #result .reveal { flex: 1 0 auto; }
+#result > :not(.view, .stop-head) { margin-left: 116px; }
 .tabs { display: flex; width: fit-content; gap: 2px; margin: 16px 0 14px; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
-.tab { padding: 7px 18px; border: 0; border-radius: 9px; background: transparent; color: var(--dim); font-size: 15px; font-weight: 600; cursor: pointer; transition: background .12s, color .12s; }
+.tab { padding: 7px 18px; border: 0; border-radius: 9px; background: transparent; color: var(--dim); font-size: 15.5px; font-weight: 600; cursor: pointer; transition: background .12s, color .12s; }
 .tab:hover { color: var(--fg); }
 .tab[aria-selected="true"] { background: var(--card); color: var(--fg); box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 0 0 1px var(--line); }
 .pane { animation: rise .25s var(--ease) backwards; }
 .rule-box { margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 8%, transparent); }
 .reveal .rule-box p { margin: 0; }
 .reveal .rule-box .rule { font-weight: 650; }
-.reveal .rule-box .life { margin-top: 4px; color: var(--dim); font-size: 14.5px; }
+.reveal .rule-box .life { margin-top: 4px; color: var(--dim); font-size: 13px; }
 .kicker { margin: 0 0 2px; font-size: 13px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
 .reveal p { margin: 7px 0 0; font-size: 15.5px; line-height: 1.5; }
-.reveal .study { margin-top: 12px; color: var(--dim); font-size: 13.5px; }
+.reveal .study { margin-top: 12px; color: var(--dim); font-size: 13px; }
 .reveal .tally { margin: 0 0 8px; color: var(--dim); }
 .reveal .tally b { color: var(--fg); }
 .reveal .summary { margin: 0; font-weight: 650; }
@@ -399,11 +406,11 @@ button { font: inherit; color: inherit; }
 .reveal .band { margin-top: 8px; color: var(--dim); }
 .reveal .band b { color: var(--fg); }
 .scale { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; margin-top: 10px; max-width: 440px; }
-.scale .cell { height: 26px; display: grid; place-items: center; border-radius: 6px; font-size: 12.5px; color: var(--dim); font-variant-numeric: tabular-nums; background: var(--line); }
+.scale .cell { height: 26px; display: grid; place-items: center; border-radius: 6px; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; background: var(--line); }
 .scale .b1 { background: color-mix(in srgb, var(--acc) 12%, var(--line)); }
 .scale .b2 { background: color-mix(in srgb, var(--acc) 24%, var(--line)); }
 .scale .you { background: var(--acc); color: var(--on-acc); font-weight: 700; }
-.reveal .part { margin: 18px 0 0; font-size: 15px; font-weight: 650; }
+.reveal .part { margin: 18px 0 0; font-size: 15.5px; font-weight: 650; }
 .reveal .bad, .reveal b.bad { color: var(--err); }
 .reveal b.good { color: var(--tonal); }
 .reveal b.hit { color: var(--tonal); }
@@ -438,12 +445,12 @@ button { font: inherit; color: inherit; }
 .home { clear: both; margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--line2); font-size: 15.5px; line-height: 1.55; }
 #result .fine { margin-top: 8px; }
 .solved { margin-top: 6px; }
-.solved-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.solved-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; }
 .solved-row .q { color: var(--fg); }
 .solved-row .v { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .solved-row b { white-space: nowrap; }
 .solved-row small { font-size: 13px; color: var(--dim); white-space: nowrap; }
-.fine { margin: 18px 0 0; font-size: 13.5px; color: var(--dim); }
+.fine { margin: 18px 0 0; font-size: 13px; color: var(--dim); }
 .link { font: inherit; color: var(--tonal); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .link:disabled { color: var(--dim); text-decoration: none; cursor: default; }
 .error { border-color: color-mix(in srgb, var(--err) 55%, transparent); }
@@ -496,16 +503,20 @@ tr:last-child > * { border-bottom: 0; }
 @media (max-width: 600px) { .sky { display: none; } }
 @media (max-width: 760px) { html.win .sky { display: none; } }
 @media (max-width: 520px) {
-  .steps li:not(.now) { font-size: 0; padding: 4px; }
-  .steps li:not(.now)::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .5; }
-  .tale { font-size: 17px; }
+  .steps li:not(.now) { font-size: 0; gap: 0; }
+  .steps li + li::before { width: 8px; margin: 0 5px; }
+  .view { grid-template-columns: 64px 1fr; column-gap: 14px; }
+  .bottom { padding-left: 0; }
+  #result > :not(.view, .stop-head) { margin-left: 0; }
+  .stage { width: 64px; height: 64px; border-radius: 14px; }
+  .stage .art { width: 40px; }
+  .tale, .lead { font-size: 16.5px; }
+  .stage .art:not(.sq) { width: 56px; }
+  #intro h2, #result h2, #scene h2 { font-size: 21px; }
   .top { padding: 14px 8px 8px 14px; gap: 8px; }
   .scroll { padding: 2px 4px 18px; }
   .foot { padding: 0 14px; }
   .land { margin-inline: -14px; }
-  .pic, #intro .pic { width: 84px; height: 84px; display: grid; place-items: center; margin: 0 0 6px 14px; padding: 10px; }
-  .pic:has(> .art:not(.sq)) { width: 132px; padding: 8px; }
-  .pic .art { width: 100%; --sw: 1.5; }
   .card { padding: 20px 18px; border-radius: 16px; }
   h1 { font-size: 17px; letter-spacing: .28em; }
   .logo { width: 38px; height: 38px; border-radius: 10px; }

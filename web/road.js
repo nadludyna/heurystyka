@@ -7,6 +7,8 @@
 // wagon passes it (and goes dark when it passes back on the way home), the
 // wheels turn by the road they cover and each hoof stays put on the ground
 // while it carries the horse. A wagon that stands doesn't move a leg.
+// The stop the player is at is held in a ring; its dot fills once the stop
+// is answered, and the ring lets go before the wagon moves on.
 
 const road = (() => {
   const el = document.getElementById("road");
@@ -23,6 +25,8 @@ const road = (() => {
   let gone = 0;       // units of road the wheels and the hooves have covered
   let ride = 0;       // the drive in progress (its id), 0 when the wagon stands
   let steps = [];     // each hoof's phase in the last frame: a hoof put down is a step
+  let here = -1;      // the stop the player is at: its dot is held
+  let kept = -1;      // the stop answered where the wagon stands: its dot is filled
   const hear = { step: () => {}, roll: () => {}, crack: () => {}, bell: () => {} };
 
   function dots(n) {
@@ -38,7 +42,7 @@ const road = (() => {
   // horse's steps (0: it stands).
   function draw(a) {
     el.style.setProperty("--p", p);
-    [...stops.children].forEach((d, k) => d.classList.toggle("passed", k / total < p - 1e-6));
+    mark();
     const pose = gait(gone, a);
     legs.forEach((l, k) => l.setAttribute("d", legPath(HOOVES[k], pose[k])));
     if (a > 0) pose.forEach((h, k) => {
@@ -50,6 +54,39 @@ const road = (() => {
       const c = hubs[k];
       s.setAttribute("transform", `rotate(${turn.toFixed(1)} ${c.getAttribute("cx")} ${c.getAttribute("cy")})`);
     });
+  }
+
+  function mark() {
+    [...stops.children].forEach((d, k) => {
+      d.classList.toggle("passed", k / total < p - 1e-6 || (k === kept && Math.abs(k / total - p) < 1e-6));
+      d.classList.toggle("here", k === here);
+    });
+  }
+
+  // The player is at stop k: its dot is held until the wagon goes on.
+  function hold(k) {
+    here = k;
+    kept = -1;
+    mark();
+  }
+
+  // The stop is answered: its dot fills.
+  function fill() {
+    kept = here;
+    mark();
+  }
+
+  // The dot lets the wagon go, and the promise keeps when it has.
+  function release() {
+    const d = stops.children[here];
+    const off = () => {
+      here = -1;
+      d?.classList.remove("leaving");
+      mark();
+    };
+    if (!d || calm.matches) return Promise.resolve(off());
+    d.classList.add("leaving");
+    return new Promise((done) => setTimeout(() => done(off()), 320));
   }
 
   // Road units per unit of p: the drawing is 92 units wide.
@@ -68,6 +105,7 @@ const road = (() => {
     el.classList.toggle("back", home);
     el.classList.toggle("arrived", arrived);
     steps = [];
+    here = kept = -1;
     draw(0);
   }
 
@@ -124,5 +162,5 @@ const road = (() => {
   }
 
   addEventListener("resize", () => { if (!ride) draw(0); });
-  return { place, drive, hear, get moving() { return ride !== 0; } };
+  return { place, drive, hold, fill, release, hear, get moving() { return ride !== 0; } };
 })();

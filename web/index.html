@@ -40,19 +40,22 @@
 
   <main id="app" class="scroll">
     <section id="intro" class="card">
-      <div class="pic" id="intro-art"></div>
-      <p class="kicker">Zanim ruszysz</p>
-      <h2>Gra o&nbsp;tym, jak łatwo oszukać własną głowę</h2>
-      <p class="lead">Jesteś wędrownym kupcem. Ładujesz wóz suknem, zaprzęgasz Siwka i&nbsp;ruszasz na jarmark.
-        Po drodze czeka 20&nbsp;przystanków: ktoś cię zaczepi, o&nbsp;coś zapyta albo poprosi o&nbsp;radę.</p>
-      <p class="lead">Głowa lubi chodzić na skróty i&nbsp;podsuwać pierwszą odpowiedź z&nbsp;brzegu. To jest właśnie heurystyka:
-        zwykle wystarcza, ale bywa, że prowadzi prosto na manowce. Odpowiadaj tak, jak naprawdę uważasz.
-        Na jarmarku zobaczysz, kiedy trafiasz w&nbsp;punkt.</p>
-      <p class="fine">Około 15&nbsp;minut. Wyniki zostają tylko na tym komputerze, bez imienia.</p>
-      <p class="fine" id="update" hidden>Czeka nowa wersja gry, <span id="update-tag"></span>: wejdzie sama przy następnym
-        uruchomieniu. <button class="link" id="update-now" type="button">Zaktualizuj teraz</button></p>
-      <div class="actions">
-        <button id="start" class="btn primary" type="button">Ruszam w drogę</button>
+      <div class="stop-head"><p class="kicker">Zanim ruszysz</p></div>
+      <div class="view">
+        <div class="stage" id="intro-art"></div>
+        <div>
+          <h2>Gra o&nbsp;tym, jak łatwo oszukać własną głowę</h2>
+          <p class="lead">Jesteś wędrownym kupcem: zaprzęgasz Siwka i&nbsp;wieziesz sukno na jarmark.
+            Po drodze ktoś cię zaczepi, o&nbsp;coś zapyta albo poprosi o&nbsp;radę.</p>
+          <p class="lead">Głowa lubi podsuwać pierwszą odpowiedź z&nbsp;brzegu. To właśnie heurystyka: zwykle wystarcza,
+            czasem prowadzi na manowce. Odpowiadaj tak, jak naprawdę uważasz, a&nbsp;na jarmarku zobaczysz, kiedy trafiasz w&nbsp;punkt.</p>
+          <p class="fine">20&nbsp;przystanków, około 15&nbsp;minut. Wyniki zostają tylko na tym komputerze, bez imienia.</p>
+          <p class="fine" id="update" hidden>Czeka nowa wersja gry, <span id="update-tag"></span>: wejdzie sama przy następnym
+            uruchomieniu. <button class="link" id="update-now" type="button">Zaktualizuj teraz</button></p>
+          <div class="actions">
+            <button id="start" class="btn primary" type="button">Ruszam w drogę</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -64,53 +67,48 @@
 
     <section id="scene" class="card" hidden>
       <div class="stop-head">
-        <p class="kicker" id="where"></p>
-        <ol class="steps" id="steps" aria-label="Etapy przystanku">
-          <li data-phase="story">Na trakcie</li>
-          <li data-phase="question">Pytanie</li>
-          <li data-phase="then">Co dalej</li>
+        <p class="kicker" id="where" aria-live="polite"></p>
+        <ol class="steps" id="steps" aria-label="Przystanek krok po kroku">
+          <li data-phase="story"><i aria-hidden="true">1</i>Sytuacja</li>
+          <li data-phase="question"><i aria-hidden="true">2</i>Pytanie</li>
+          <li data-phase="then"><i aria-hidden="true">3</i>Ciąg dalszy</li>
         </ol>
       </div>
-      <div class="stage" id="scene-art"></div>
-      <div class="body">
-        <div class="head"><h2 id="title" tabindex="-1"></h2><div class="mini" id="scene-mini"></div></div>
-        <div class="tale" id="story"></div>
-        <div class="quest" id="question">
-          <p class="text" id="text"></p>
-          <p class="ask" id="ask"></p>
-        </div>
-        <div class="after" id="after">
-          <p class="echo"><span>Twoja odpowiedź</span> <b id="echo"></b></p>
-          <p class="tale then" id="then" aria-live="polite"></p>
+      <div class="view">
+        <div class="stage" id="scene-art"></div>
+        <h2 id="title" tabindex="-1"></h2>
+        <div class="body" id="body">
+          <p class="tale" id="story"></p>
+          <p class="tale" id="text" hidden></p>
+          <div id="after" hidden>
+            <p class="echo">Twoja odpowiedź: <b id="echo"></b></p>
+            <p class="tale" id="then" aria-live="polite"></p>
+          </div>
         </div>
       </div>
-      <div class="actions" id="go"><button id="onward" class="btn primary" type="button">Dalej</button></div>
-      <form class="numeric" id="numeric" hidden autocomplete="off" novalidate>
-        <label class="field">
-          <input id="number" type="text" inputmode="decimal" placeholder="Twoja odpowiedź" aria-label="Twoja odpowiedź" aria-describedby="title text ask unit">
-          <span class="unit" id="unit"></span>
-        </label>
-        <button class="btn primary" id="next" type="submit">Odpowiadam</button>
-        <p class="hint" id="hint" role="alert" hidden>Wpisz liczbę cyframi.</p>
-      </form>
-      <div class="choices" id="choices" role="group" aria-labelledby="title" aria-describedby="text ask"></div>
-    </section>
-
-    <section id="travel" class="travel" hidden aria-live="polite">
-      <p class="kicker">W drodze</p>
-      <p class="whither" id="whither"></p>
-      <p class="place" id="place"></p>
+      <div class="bottom" id="bottom">
+        <p class="ask" id="ask" hidden></p>
+        <div class="actions" id="go"><button id="onward" class="btn primary" type="button">Dalej</button></div>
+        <form class="numeric" id="numeric" hidden autocomplete="off" novalidate>
+          <label class="field">
+            <input id="number" type="text" inputmode="decimal" placeholder="Twoja odpowiedź" aria-label="Twoja odpowiedź" aria-describedby="title text ask unit">
+            <span class="unit" id="unit"></span>
+          </label>
+          <button class="btn primary" id="next" type="submit">Odpowiadam</button>
+          <p class="hint" id="hint" role="alert" hidden>Wpisz liczbę cyframi.</p>
+        </form>
+        <div class="choices" id="choices" role="group" aria-labelledby="title" aria-describedby="text ask" hidden></div>
+      </div>
     </section>
 
     <section id="result" class="card" hidden>
-      <div class="fair-head">
+      <div class="stop-head"><p class="kicker">Jarmark</p></div>
+      <div class="view fair-head">
+        <div class="stage" id="result-art"></div>
         <div>
-          <p class="kicker">Jarmark</p>
           <h2 id="result-title" tabindex="-1">Towar sprzedany, czas na rachunek</h2>
-          <p class="lead">Wóz pusty, sakiewka cięższa, ale prawdziwy handel szedł w&nbsp;twojej głowie:
-            10&nbsp;zagadek z&nbsp;testu refleksji poznawczej i&nbsp;10&nbsp;sytuacji z&nbsp;klasycznych eksperymentów.</p>
+          <p class="lead">Wóz pusty, sakiewka cięższa. Teraz zobacz, jak szedł handel w&nbsp;twojej głowie.</p>
         </div>
-        <div class="mini" id="result-art"></div>
       </div>
       <div class="tabs" role="tablist" aria-label="Rachunek">
         <button class="tab" role="tab" id="tab-score" aria-controls="pane-score" aria-selected="true" type="button">Wynik</button>
@@ -122,9 +120,9 @@
         <div class="pane" role="tabpanel" id="pane-riddles" aria-labelledby="tab-riddles" hidden></div>
         <div class="pane" role="tabpanel" id="pane-tricks" aria-labelledby="tab-tricks" hidden></div>
       </div>
-      <p class="home">Siwek sam zna drogę do domu, więc masz czas pomyśleć. Na każdym rozstaju są dwie drogi: szybka,
-        którą podsuwa pierwsza myśl, i&nbsp;wolna, na której się sprawdza. Wolna przydaje się tam, gdzie ktoś zastawił haczyk.</p>
-      <p class="fine">Jedna rozgrywka to migawka, nie diagnoza: zmęczenie, pośpiech albo znajomość tych zagadek potrafią mocno zmienić wynik.</p>
+      <p class="home">Siwek sam zna drogę do domu. Na każdym rozstaju są dwie drogi: szybka, którą podsuwa pierwsza myśl,
+        i&nbsp;wolna, na której się sprawdza. Wolną bierz tam, gdzie ktoś zastawił haczyk.</p>
+      <p class="fine">Jedna gra to migawka, nie diagnoza: zmęczenie, pośpiech albo znajomość zagadek mocno zmieniają wynik.</p>
       <div class="actions">
         <a href="stats.html" class="btn primary">Wyniki graczy</a>
         <button id="quit" class="btn" type="button" hidden>Zakończ grę</button>
@@ -133,6 +131,7 @@
   </main>
 
   <footer class="foot" data-drag>
+    <div class="horizon" data-ornament="horizon" aria-hidden="true"></div>
     <div class="road" id="road" data-stops="20" aria-hidden="true">
       <div class="track"></div><div class="done"></div>
       <div class="stops" id="stops"></div>

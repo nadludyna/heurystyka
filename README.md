@@ -20,13 +20,13 @@
 
 **What's a heuristic?** A mental shortcut: the answer that comes by itself, without counting or weighing. Shortcuts save time and are usually good enough, but in some situations they mislead almost everyone, always the same way. Daniel Kahneman and Amos Tversky spent their careers mapping those situations; the game is built from their experiments and the ones that followed.
 
-**How it plays.** You are a travelling merchant driving a wagon of cloth to a fair, about fifteen minutes: 20 stops on the road. At each one you first learn where you are and why you stopped, then get the question, then see what happens next; after a trap that scene leaves you wondering whether you chose well, after a riddle it simply goes on, so the score stays clean. Between stops the wagon drives on: the horse walks, its hooves sounding on the road. At the fair the game tells you it was a test and puts the reckoning on one card in three tabs: your score, the riddles (each opens to its solution) and the three traps with your choices, each with a rule for everyday life.
+**How it plays.** You are a travelling merchant driving a wagon of cloth to a fair, about fifteen minutes: 20 stops on the road. At each one you first learn where you are and why you stopped, then get the question, then see what happens next; after a trap that scene leaves you wondering whether you chose well, after a riddle it simply goes on, so the score stays clean. Your stop's dot on the road below is held in a ring while you are there and fills once you answer; then it lets go and the wagon drives on, the horse walking and its hooves sounding, while the card already shows the next stop's name. At the fair the game tells you it was a test and puts the reckoning on one card in three tabs: your score, the riddles (each opens to its solution) and the three traps with your choices, each with a rule for everyday life.
 
 > *Na rozstaju zawsze są dwie drogi: szybko i wolno. Gra patrzy, którą wybierasz.*<br>
 > At every crossroads there are two roads, fast and slow. The game watches which one you take.
 
 <p align="center">
-  <img src="docs/screenshot.png" width="760" alt="The game window, with the shortcut logo in the header, at stop 3 of 20: a dyke between ponds. On top of the card the stop's three steps, the first one lit; a wide scene with a pictogram of water, the title and the story of the stop, the wagon creeping along and an old fisherman dozing by the water, with a button to get to the point; the wagon on the road at the bottom shows how far the journey has gone">
+  <img src="docs/screenshot.png" width="760" alt="The game window, with the shortcut logo in the header, at stop 3 of 20: a dyke between ponds. On top of the card the stop's three steps, the first one lit; a tile with a pictogram of water beside the title and the story of the stop, the wagon creeping along and an old fisherman dozing by the water, with a button to get to the point. Below the card, hills, a windmill and the town of the fair drawn in thin lines; on the road at the bottom the wagon stands at its stop, held in a ring">
 </p>
 
 ---
@@ -45,7 +45,7 @@
 - **Something to compare with.** Three of the riddles are Frederick's original test, shown against his mean of 1.24 out of 3 (3,428 people). After 10 complete games on a computer, the result also says what share of its players scored lower.
 - **Three traps on the side.** Two choices told once as a gain and once as a loss (Tversky and Kahneman 1981; Kahneman and Tversky 1979), three chances to throw good money after bad (Arkes and Blumer 1985) and three prices asked with a high number, a low one or none (Tversky and Kahneman 1974). Each gets a verdict and the original study, but none counts toward the score: two or three questions are too few to judge one person. The prices are judged against what players who heard no number paid, once there are five such prices on the computer.
 - **A clear ending.** One page: the score with what it means in research (Toplak, West and Stanovich 2011; Pennycook and Rand 2019), every riddle with the right answer and why, the traps, and under each part its rule for everyday life. Then the wagon drives home.
-- **A story, not a form.** Each stop is told in three steps, marked on its top: the story, the question, what happens next. The scene after a riddle is the same whatever the answer, so it never tells right from wrong and never nudges you to check the next one; only the traps, which aren't scored, leave you with a doubt, equally for each choice.
+- **A story, not a form.** Each stop is told in three steps, marked on its top: *Sytuacja* (where you are), *Pytanie* (the question) and *Ciąg dalszy* (what happens next). Its picture and name stay put through all three; only the words change. The scene after a riddle is the same whatever the answer, so it never tells right from wrong and never nudges you to check the next one; only the traps, which aren't scored, leave you with a doubt, equally for each choice.
 - **Nothing gives the answer away.** The answer key stays on the server until the end, the order of the stops and the numbers in the price questions are drawn for each player, and no results show during the road.
 - **Wyniki graczy.** The distribution of scores, each riddle, the frame pairs, sunk cost and the median prices after a high and a low number, for every game on the computer.
 
@@ -79,6 +79,7 @@ It opens the game window, with the data in `heurystyka-data` in the current fold
 | `cmd/heurystyka/` | the program: the window (`window_windows.go`, `window_other.go`), the API (`/api/run`, `/api/results`, `/api/stats`, `/api/info`, and `/api/quit` in the window only), saving results |
 | `internal/game/` | the 20 stops, drawing a run, scoring the answers and the statistics |
 | `web/` | the game (`game.js`), the road with the walking horse (`road.js`) and its sounds (`sound.js`), the window frame (`frame.js`) and the statistics page |
+| `DESIGN.md` | how the screens are built: the card pattern, type sizes, motion, focus |
 | `docs/` | the screenshot and the cover |
 | `winres/` | the Windows icon and version info, compiled into the `.syso` files |
 | `scripts/release.sh` | builds the archives for Windows and Linux, x64 and ARM |

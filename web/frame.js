@@ -24,6 +24,12 @@
   root.dataset.theme = theme();
   if (host) root.classList.add("win");
 
+  // The ring that marks where the keys act shows only once the keys are in
+  // use: on a new page and after a click, the button with the focus stays plain.
+  root.classList.add("pointing");
+  addEventListener("pointerdown", () => root.classList.add("pointing"), true);
+  addEventListener("keydown", () => root.classList.remove("pointing"), true);
+
   // ---- the sky in the header and the land under the road: one line style with
   // the scenes (art.js). They never change during a run and carry no money,
   // dice or words, so nothing in them leans toward an answer. ----
@@ -51,7 +57,33 @@
     <g class="dots"><circle cx="154" cy="70" r="1.3"/><circle cx="298" cy="70" r="1.2"/><circle cx="374" cy="69" r="1.2"/><circle cx="566" cy="70" r="1.3"/><circle cx="646" cy="69" r="1.2"/></g>
   </svg>`;
 
-  const ORNAMENT = { sky: SKY, land: LAND };
+  // The country behind the road: hills, a copse, a windmill and, by the flag,
+  // the town of the fair with its tents. The card covers it while it has
+  // much to say and leaves it in sight when it has little.
+  const HORIZON = `<svg viewBox="0 0 760 240" preserveAspectRatio="xMaxYMax slice">
+    <path class="o1" d="M0 124c18-16 34-30 46-31s20 12 30 13 28-36 42-37 34 36 50 42 24-14 36-15 36 20 52 28M424 120c60-26 120-30 176-14s110 4 160-14"/>
+    <path class="o2" d="M0 170c90-30 190-32 280-14s170 26 260 4 150-28 220-12"/>
+    <path class="o2" d="M0 216c60-22 150-26 232-6M330 228c80-22 160-22 240-6"/>
+    <g class="o3">
+      <path d="M58 166v-10M72 164v-13M86 166v-9M44 168v-8"/>
+      <circle cx="58" cy="150" r="6.5"/><circle cx="72" cy="146" r="7.5"/><circle cx="86" cy="152" r="6"/><circle cx="44" cy="155" r="5"/>
+      <path d="M300 160l3-24h8l3 24M307 136v-5M307 131l-11-10M307 131l11-10M307 131l-10 11M307 131l10 11"/>
+      <path d="M138 206l-7-16-7 16zM152 208l-6-13-6 13zM131 206v4M146 208v3"/>
+      <path d="M392 216h22M420 212h28M454 210h22M402 222h30M440 219h26"/>
+      <path d="M520 150l-5-11-5 11zM532 148l-5-12-5 12zM515 150v3M527 148v3"/>
+    </g>
+    <g class="o4" transform="translate(-48 0)">
+      <path d="M628 232v-14l10-8 10 8v14zM635 232v-7h6v7"/>
+      <path d="M660 232v-30M653 210l7-16 7 16M653 232v-22h14v22M657 232v-6h6v6"/>
+      <path d="M676 232v-11l8-7 8 7v11z"/>
+      <path d="M698 232l11-15 11 15zM709 217v-8l8 3-8 3M724 232l9-12 9 12zM733 220v-7l7 2.5-7 2.5"/>
+      <path d="M709 217l24 3" class="d"/>
+      <path d="M618 232h134"/>
+    </g>
+    <g class="dots"><circle cx="190" cy="132" r="1.2"/><circle cx="410" cy="150" r="1.1"/><circle cx="560" cy="128" r="1.2"/><circle cx="604" cy="196" r="1.1"/><circle cx="268" cy="200" r="1.2"/><circle cx="350" cy="96" r="1"/></g>
+  </svg>`;
+
+  const ORNAMENT = { sky: SKY, land: LAND, horizon: HORIZON };
 
   function ready() {
     for (const el of document.querySelectorAll("[data-ornament]")) el.innerHTML = ORNAMENT[el.dataset.ornament];
