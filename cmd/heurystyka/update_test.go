@@ -221,3 +221,42 @@ func TestLiveUpdate(t *testing.T) {
 		t.Errorf("the new program doesn't run: %v", err)
 	}
 }
+
+// The page asks for a new version whenever the player wants: the check runs
+// in the background, /api/info says it is running, and once the new version
+// is downloaded the page is offered it without a new start.
+func TestThePageCanAskForANewVersionAndIsToldWhenItIsReady(t *testing.T) {
+	u := updateSandbox(t, "old")
+	fakeRelease(t, "v2.2.0", packProgram("new"), "")
+	st, err := openStore(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	ts := httptest.NewServer(newServer(st, fstest.MapFS{}, make(chan struct{}), u))
+	t.Cleanup(ts.Close)
+
+	var info struct{ Update, Check string }
+	getJSON(t, ts.URL+"/api/info", &info)
+	if info.Update != "" || info.Check != "" {
+		t.Fatalf("before any check /api/info says %+v", info)
+	}
+	if res := post(t, ts.URL+"/api/update", ""); res.StatusCode != http.StatusAccepted {
+		t.Fatalf("POST /api/update with nothing waiting: %s, want a check to start", res.Status)
+	}
+	for end := time.Now().Add(5 * time.Second); time.Now().Before(end) && info.Update == ""; time.Sleep(20 * time.Millisecond) {
+		getJSON(t, ts.URL+"/api/info", &info)
+	}
+	if info.Update != "v2.2.0" || info.Check != "ready" {
+		t.Fatalf("after the check /api/info says %+v, want v2.2.0 ready", info)
+	}
+
+	version = "v2.2.0"
+	u.set("")
+	post(t, ts.URL+"/api/update", "")
+	for end := time.Now().Add(5 * time.Second); time.Now().Before(end) && info.Check != "latest"; time.Sleep(20 * time.Millisecond) {
+		getJSON(t, ts.URL+"/api/info", &info)
+	}
+	if info.Check != "latest" || info.Update != "" {
+		t.Errorf("with the newest version /api/info says %+v, want latest", info)
+	}
+}

@@ -11,9 +11,10 @@ changes the rule here in the same PR.
   - Content never goes into the world zone or under it. When content doesn't fit, it scrolls inside its own
     zone.
   - The world is 128 px tall, and 96 px below 520 px wide, where the content needs the room.
+  - The road ends in the town of the fair, with no flag or goal mark of its own.
   - The world is never drawn behind text.
-- **The window fits the longest stop, no more.** The game's frame is 660×600: the tallest stop just fits it
-  without scrolling. In its own window the frame fills the window. Only in a browser tab, with room around it,
+- **The window fits the longest stop, no more.** The game's frame is 660×600: the tallest stop and every tab
+  of the fair just fit it without scrolling. In its own window the frame fills the window. Only in a browser tab, with room around it,
   does it float as a card. A longer text is cut before the window grows.
 - **Decoration doesn't fill emptiness.** Empty space is a layout problem, solved by the layout: by placing and
   sizing the content, never by adding a drawing to cover the space. A drawing belongs to the game's world or it
@@ -22,26 +23,32 @@ changes the rule here in the same PR.
   lines up with the logo.
   - *Wyniki graczy* (`stats.html`) keeps its cards: it is a page of separate charts, and each needs its own frame
     to be read as one.
-- **One pattern.** Every screen (start, stop, fair) has the same layout:
-  - A top row with the kicker, plus the stop's three steps on a stop.
-  - A picture tile on the left.
-  - One content column on the right. Everything that is read or done starts on its left edge: the title, the
-    text, the question, the answers and the buttons. Long panes at the fair keep to the same column.
-  - Below 520 px the tile and the title make one row, and everything else takes the full width under it, on the
-    tile's left edge.
-- **A stop is one block, centered.** The block is as tall as the stop's tallest part: its situation, its
-  question, or the longest of the scenes that can follow. The block stands in the middle of the content zone.
-  - Through the three parts of a stop nothing in the block moves: the tile, the name, the number, and the way-on
-    button at the block's bottom right, where *Odpowiadam* stands.
-  - Only the words change. The old fades out in place and the new rises 6 px into it.
-  - Between stops the block takes the next stop's height, and its situation comes in while the wagon drives. The
-    way-on button comes in when the wagon stands.
+- **One pattern, fixed places.** The start, every stop and the fair are laid out the same way, and each thing
+  has one place on every screen, so nothing moves between the parts of a stop or between stops:
+  - A top row with the kicker on the left, and on the right the stop's three steps (on a stop) or the tabs (at
+    the fair).
+  - The title under it, on the left edge with the text.
+  - The text on the left edge, with the picture tile at the right; the text flows round the tile.
+  - Right under the text and the tile, across the whole width, the question and its answers, at the same
+    height on every stop.
+  - The way on (*Ruszam w drogę*, *Do rzeczy*, *Odpowiadam*, *Ruszam dalej*, *Wyniki graczy*) in the middle of
+    the bottom edge, one size, on every screen at the same point.
+  - The free space is shared evenly between these places, not left as one empty band.
+  - Through the three parts of a stop only the words change. The old fades out in place and the new fades in.
+  - Between stops the next stop's situation comes in while the wagon drives. The way-on button comes in when
+    the wagon stands.
   - The drive can be hurried: a click in the content zone, or Enter or Space, brings the wagon there at once. A key
     held down doesn't hurry it, and doesn't press the button on arrival either: the situation is never skipped
     unread.
-  - The start is centered the same way.
-  - The fair fills the zone and scrolls, because it is long.
-- **The question sits on its answers**, as plain bold text right above them, not on a plate.
+- **The fair fits the window.** Its reckoning is in four tabs (the score, the score among others, the riddles,
+  the tricks), and each fits without scrolling at 660×600. The riddles are ten numbered buttons, coloured by how
+  each went, over one place that shows the picked one; the tricks are three buttons over one such place. A pick
+  never changes the size of the pane.
+- **The wagon doesn't drive home.** At the fair it stands: the merchant gets down and looks back along the road,
+  and the horse grazes.
+- **The question sits on its answers**, as plain bold text right above them, not on a plate. A number is
+  typed in a field across the width; *Odpowiadam* stands where every way-on button stands, and a refused number
+  says so inside the field.
 
 ## Visual language
 
@@ -69,9 +76,10 @@ changes the rule here in the same PR.
 
 - A drive is the one big motion. The road moves from one number (`web/road.js`), and nothing else moves while it
   does except the block changing to the next stop.
+- At the fair the merchant gets down first, then the horse lowers its head to the grass.
 - The stop's dot is held in a ring while the player is there. It fills when the stop is answered and lets go
   before the wagon starts.
-- Animations are short: 140 ms out, 260 ms in. None play with reduced motion, and then the wagon doesn't drive:
+- Animations are short: 140 ms out, 260 ms in, opacity only. None play with reduced motion, and then the wagon doesn't drive:
   it stands at the next stop at once.
 
 ## Focus

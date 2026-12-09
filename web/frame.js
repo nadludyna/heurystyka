@@ -35,8 +35,7 @@
   // money, dice or words, so nothing in them leans toward an answer. ----
 
   // The ground: one straight line with tufts of grass standing on it, a strip
-  // of its own under the road, so the wagon, the stops and the flag never
-  // cross it.
+  // of its own under the road, so the wagon and the stops never cross it.
   const LAND = `<svg viewBox="0 62 760 16" preserveAspectRatio="xMidYMid slice">
     <path class="o3" d="M0 73H760"/>
     <g class="o3">
@@ -45,8 +44,8 @@
     <g class="dots"><circle cx="154" cy="70" r="1.3"/><circle cx="298" cy="70" r="1.2"/><circle cx="374" cy="69" r="1.2"/><circle cx="566" cy="70" r="1.3"/><circle cx="646" cy="69" r="1.2"/></g>
   </svg>`;
 
-  // The country the road runs through: hills, a copse, a windmill and, by the
-  // flag, the town of the fair with its tents. It has a zone of its own at the
+  // The country the road runs through: hills, a copse, a windmill and, at the
+  // end of the road, the town of the fair with its tents. It has a zone of its own at the
   // bottom of the window, with the road; nothing is ever drawn under text.
   const HORIZON = `<svg viewBox="0 0 760 102" preserveAspectRatio="xMaxYMax slice">
     <path class="o1" d="M0 40c18-11 34-21 46-22s20 8 30 9 28-24 42-25 34 24 50 29 24-9 36-10 36 13 52 19M424 40c60-16 120-19 176-9s110 3 160-9"/>
@@ -127,25 +126,43 @@
       };
     }
 
-    // A new version the window downloaded when it opened (cmd/heurystyka/update.go):
-    // the start screen offers to restart into it. A game served to a group never has one.
+    // The game's own version and its updates (cmd/heurystyka/update.go): the
+    // start screen's top row says what the check for a new version found, follows a check
+    // while it runs, and has one button for what can be done next: look again,
+    // or restart into the new version. A game served to a group never updates.
     const update = document.getElementById("update");
     if (update) info.then((i) => {
-      if (!i.update) return;
-      document.getElementById("update-tag").textContent = i.update;
-      update.hidden = false;
-      const now = document.getElementById("update-now");
+      if (!i.quit || !/^v\d/.test(i.version || "")) return;
+      const text = document.getElementById("update-text"), now = document.getElementById("update-now");
+      let ready = false;
+      const show = (said, button) => {
+        text.textContent = said;
+        now.hidden = !button;
+        now.disabled = false;
+        if (button) now.textContent = button;
+        update.hidden = false;
+      };
+      const follow = (j) => {
+        ready = Boolean(j.update);
+        if (j.update) return show(`Wersja ${j.update} wejdzie przy następnym starcie.`, "Zaktualizuj teraz");
+        if (j.check === "checking") {
+          show("Sprawdzam, czy jest nowa wersja…");
+          return setTimeout(() => fetch("api/info").then((r) => r.json()).then(follow).catch(() => follow({ check: "failed" })), 1500);
+        }
+        if (j.check === "failed") return show("Nie udało się sprawdzić aktualizacji.", "Sprawdź jeszcze raz");
+        if (j.check === "latest") return show(`Masz najnowszą wersję, ${i.version}.`, "Sprawdź jeszcze raz");
+        show(`Wersja ${i.version}.`, "Sprawdź aktualizacje");
+      };
       now.onclick = () => {
+        const restart = ready;
         now.disabled = true;
-        now.textContent = "Aktualizuję…";
         fetch("api/update", { method: "POST" }).then((r) => {
           if (!r.ok) throw new Error(r.status);
-          farewell("Ruszamy w nowej wersji", `Heurystyka ${i.update} za chwilę otworzy się sama.`);
-        }).catch(() => {
-          update.textContent = "Nie udało się zaktualizować teraz. Spróbuj przy następnym uruchomieniu; " +
-            "co poszło nie tak, zapisano w heurystyka-data/heurystyka.log.";
-        });
+          if (restart) return farewell("Ruszamy w nowej wersji", "Heurystyka za chwilę otworzy się sama.");
+          follow({ check: "checking" });
+        }).catch(() => show("Nie wyszło, szczegóły w heurystyka-data/heurystyka.log.", "Spróbuj jeszcze raz"));
       };
+      follow(i);
     });
 
     if (!host) return;

@@ -118,7 +118,7 @@ var Scenarios = []Scenario{
 		Study: "W oryginale: 5 maszyn, 5 części, 5 minut (Frederick, 2005)."},
 	{ID: "karawany", Kind: KindSunk, Title: "Rozstaje",
 		Story: "Trakt rozwidla się przy starym drogowskazie. Zatrzymujesz wóz i rozkładasz na kolanach pomiętą mapę.",
-		Text:  "Każda droga wiedzie na jarmark z twoim opłaconym stoiskiem, a zdążysz tylko na jeden. W Złotogrodzie stoisko kosztowało 100 monet, w Srebrnej Przystani 50, ale w Przystani handel idzie znacznie lepiej. Pieniędzy nikt nie zwróci.",
+		Text:  "Na obu jarmarkach masz opłacone stoisko, a zdążysz tylko na jeden. W Złotogrodzie stoisko kosztowało 100 monet, w Srebrnej Przystani 50, ale w Przystani handel idzie dużo lepiej. Pieniędzy nikt nie zwróci.",
 		Ask:   "Którą drogę wybierasz?",
 		Options: []Option{
 			{"keep", "Jadę do Złotogrodu (stoisko za 100 monet)", "Skręcasz na Złotogród. Droga jest szeroka i równa, a ty przez długą chwilę nie możesz przestać zerkać na mapę."},
