@@ -17,6 +17,7 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const host = window.chrome && window.chrome.webview;
   const send = (m) => host && host.postMessage("heurystyka:" + m);
+  const FRAME = { width: 660, height: 600 };
   const saved = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
   const save = (key, v) => { try { localStorage.setItem(key, v); } catch { /* not remembered */ } };
 
@@ -48,9 +49,9 @@
   // end of the road, the town of the fair with its tents. It has a zone of its own at the
   // bottom of the window, with the road; nothing is ever drawn under text.
   const HORIZON = `<svg viewBox="0 0 760 102" preserveAspectRatio="xMaxYMax slice">
-    <path class="o1" d="M0 40c18-11 34-21 46-22s20 8 30 9 28-24 42-25 34 24 50 29 24-9 36-10 36 13 52 19M424 40c60-16 120-19 176-9s110 3 160-9"/>
+    <path class="o1" d="M0 40c18-11 34-21 46-22s20 8 30 9 28-24 42-25 34 24 50 29 24-9 36-10 36 13 52 19 48-14 84-12 52 12 84 12c30-10 50-26 70-27s30 14 50 15 40-22 66-23 44 22 70 22 50-8 80-18"/>
     <path class="o2" d="M0 70c90-20 190-22 280-10s170 18 260 3 150-19 220-8"/>
-    <path class="o2" d="M0 98c60-14 150-17 232-4M330 101c80-14 160-14 240-4"/>
+    <path class="o2" d="M0 98c60-14 150-17 232-4s60 8 98 7c80-14 160-14 240-4s120-6 190-8"/>
     <g class="o3">
       <path d="M50 66v-7M61 64v-9M72 66v-6M40 67v-5"/>
       <circle cx="50" cy="55" r="4.5"/><circle cx="61" cy="52" r="5.5"/><circle cx="72" cy="56" r="4.5"/><circle cx="40" cy="58" r="3.5"/>
@@ -72,7 +73,15 @@
 
   const ORNAMENT = { land: LAND, horizon: HORIZON };
 
+  // Elsewhere than Windows the window is a browser's app window, opened at the
+  // frame's size; where the browser draws its own title bar inside that size,
+  // the page grows the window by what the bar took. A tab ignores this.
+  function fit() {
+    if (!host) resizeBy(FRAME.width - innerWidth, FRAME.height - innerHeight);
+  }
+
   function ready() {
+    fit();
     for (const el of document.querySelectorAll("[data-ornament]")) el.innerHTML = ORNAMENT[el.dataset.ornament];
 
     const themeButton = document.getElementById("theme");

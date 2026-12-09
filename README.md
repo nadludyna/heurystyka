@@ -26,7 +26,7 @@
 > At every crossroads there are two roads, fast and slow. The game watches which one you take.
 
 <p align="center">
-  <img src="docs/screenshot.png" width="660" alt="The game window, with the shortcut logo in the header, at stop 3 of 20: a dyke between ponds. On top the stop's number and its three steps, the first one lit; under them the stop's title and its story on the left with a tile of water on the right (the wagon creeping along and an old fisherman dozing by the water), and in the middle of the bottom a button to get to the point. Below it, hills, a windmill and the town of the fair drawn in thin lines; on the road at the bottom the wagon stands at its stop, held in a ring">
+  <img src="docs/screenshot.png" width="660" alt="The game window, with the shortcut logo in the header, at stop 3 of 20: a dyke between ponds. On top the stop's number and its three steps, the first one lit; under them the stop's title with a small tile of water beside it, and its story across the width (the wagon creeping along and an old fisherman dozing by the water), and in the middle of the bottom a button to get to the point. Below it, a line of mountains, hills, a windmill and the town of the fair drawn in thin lines; on the road at the bottom the wagon stands at its stop, held in a ring">
 </p>
 
 ---

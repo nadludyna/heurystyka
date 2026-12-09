@@ -14,7 +14,8 @@ changes the rule here in the same PR.
   - The road ends in the town of the fair, with no flag or goal mark of its own.
   - The world is never drawn behind text.
 - **The window fits the longest stop, no more.** The game's frame is 660×600: the tallest stop and every tab
-  of the fair just fit it without scrolling. In its own window the frame fills the window. Only in a browser tab, with room around it,
+  of the fair just fit it without scrolling. In its own window the frame fills the window: on Linux the page
+  grows its app window by whatever a title bar the browser draws itself takes, so the frame is 660×600 there too. Only in a browser tab, with room around it,
   does it float as a card. A longer text is cut before the window grows.
 - **Decoration doesn't fill emptiness.** Empty space is a layout problem, solved by the layout: by placing and
   sizing the content, never by adding a drawing to cover the space. A drawing belongs to the game's world or it
@@ -27,9 +28,9 @@ changes the rule here in the same PR.
   has one place on every screen, so nothing moves between the parts of a stop or between stops:
   - A top row with the kicker on the left, and on the right the stop's three steps (on a stop) or the tabs (at
     the fair).
-  - The title under it, on the left edge with the text.
-  - The text on the left edge, with the picture tile at the right; the text flows round the tile.
-  - Right under the text and the tile, across the whole width, the question and its answers, at the same
+  - The title under it, with the picture tile as its icon on the left edge, both centred on one line.
+  - The text under them across the whole width, on the same left edge as the tile.
+  - Right under the text, across the whole width, the question and its answers, at the same
     height on every stop.
   - The way on (*Ruszam w drogę*, *Do rzeczy*, *Odpowiadam*, *Ruszam dalej*, *Wyniki graczy*) in the middle of
     the bottom edge, one size, on every screen at the same point.
