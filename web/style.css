@@ -68,9 +68,9 @@ a { color: var(--tonal); }
   background: var(--bg);
   overflow: hidden;
 }
-@media (min-width: 700px) and (min-height: 620px) {
+@media (min-width: 760px) and (min-height: 700px) {
   html:not(.win) .frame {
-    width: min(760px, 100% - 48px); height: min(660px, 100% - 48px);
+    width: min(660px, 100% - 48px); height: min(600px, 100% - 48px);
     border: 1px solid var(--line); border-radius: 20px;
     box-shadow: 0 30px 80px -40px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0, 0, 0, .04);
   }
@@ -220,7 +220,7 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 .scroll.wide > .card:first-child { margin-top: 6px; }
 /* The game's own screens stand on the page, not on a panel: their text lines
    up with the logo. */
-#intro, #scene, #result { background: none; border-color: transparent; border-radius: 0; box-shadow: none; padding: 12px 1px 20px; }
+#intro, #scene, #result { background: none; border-color: transparent; border-radius: 0; box-shadow: none; padding: 12px 1px 8px; }
 .enter { animation: rise .3s var(--ease) backwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; font-weight: 650; letter-spacing: -.005em; text-wrap: balance; }

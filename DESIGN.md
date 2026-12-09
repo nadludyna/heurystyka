@@ -12,6 +12,9 @@ changes the rule here in the same PR.
     zone.
   - The world is 128 px tall, and 96 px below 520 px wide, where the content needs the room.
   - The world is never drawn behind text.
+- **The window fits the longest stop, no more.** The game's frame is 660×600: the tallest stop just fits it
+  without scrolling. In its own window the frame fills the window. Only in a browser tab, with room around it,
+  does it float as a card. A longer text is cut before the window grows.
 - **Decoration doesn't fill emptiness.** Empty space is a layout problem, solved by the layout: by placing and
   sizing the content, never by adding a drawing to cover the space. A drawing belongs to the game's world or it
   isn't there.
@@ -82,7 +85,7 @@ A test checks geometry: what moves, what fits, what overlaps. It says nothing ab
 is shown to anyone, look at it the way its owner will:
 
 - every screen and every part of a stop;
-- enlarged, in dark and light, at 760×660 and at 420 px;
+- enlarged, in dark and light, at 660×600 (the window) and at 420 px;
 - against every rule above.
 
 An empty band, two left edges, a fourth text size, a second icon style, text under a drawing or a picture that

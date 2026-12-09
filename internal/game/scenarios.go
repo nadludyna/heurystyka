@@ -118,7 +118,7 @@ var Scenarios = []Scenario{
 		Study: "W oryginale: 5 maszyn, 5 części, 5 minut (Frederick, 2005)."},
 	{ID: "karawany", Kind: KindSunk, Title: "Rozstaje",
 		Story: "Trakt rozwidla się przy starym drogowskazie. Zatrzymujesz wóz i rozkładasz na kolanach pomiętą mapę.",
-		Text:  "Na końcu każdej z dróg czeka jarmark i na obu masz już opłacone stoisko, ale zdążysz tylko na jeden. W Złotogrodzie miejsce kosztowało 100 monet, w Srebrnej Przystani 50, za to w Srebrnej Przystani handel idzie znacznie lepiej. Pieniędzy nikt nie zwróci.",
+		Text:  "Każda droga wiedzie na jarmark z twoim opłaconym stoiskiem, a zdążysz tylko na jeden. W Złotogrodzie stoisko kosztowało 100 monet, w Srebrnej Przystani 50, ale w Przystani handel idzie znacznie lepiej. Pieniędzy nikt nie zwróci.",
 		Ask:   "Którą drogę wybierasz?",
 		Options: []Option{
 			{"keep", "Jadę do Złotogrodu (stoisko za 100 monet)", "Skręcasz na Złotogród. Droga jest szeroka i równa, a ty przez długą chwilę nie możesz przestać zerkać na mapę."},
@@ -202,7 +202,7 @@ var Scenarios = []Scenario{
 			"1/3 szans, że nikt nie umrze, i 2/3, że umrą wszyscy", "Przewodnik zaciska usta i prowadzi ludzi w stronę doliny. Zjeżdżasz z przełęczy w drugą stronę i do wieczora zastanawiasz się, czy to była dobra podpowiedź.")},
 	{ID: "zboze", Kind: KindCRT, Title: "Zapas zboża",
 		Story:   "Przy trakcie stoi spichlerz, w którym co roku trzymasz zapas ziarna dla siebie i dla Siwka. Zaglądasz do środka, żeby sprawdzić, jak się trzyma.",
-		Text:    "Wiosną kupujesz zboże za 8000 monet. Pół roku później jest warte o 50% mniej. Przez kolejne trzy miesiące jego cena rośnie o 75%.",
+		Text:    "Kupujesz zboże za 8000 monet. Po pół roku jest warte o 50% mniej, a przez kolejne trzy miesiące drożeje o 75%.",
 		Ask:     "Jak teraz wychodzisz na tym zapasie?",
 		Then:    "Spichlerz skrzypi na wietrze, a ty nabierasz garść ziarna dla Siwka. Reszta poczeka do zimy.",
 		Options: []Option{{"even", "Wychodzę na zero", ""}, {"ahead", "Jestem na plusie", ""}, {"behind", "Jestem na minusie", ""}},

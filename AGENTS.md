@@ -55,7 +55,7 @@ go vet ./... && GOOS=windows go vet ./...   # part of the code is Windows-only
 go test ./...
 ```
 
-Then look at the result as a player: `go run ./cmd/heurystyka -serve` and Playwright at 760×660, the
+Then look at the result as a player: `go run ./cmd/heurystyka -serve` and Playwright at 660×600 (the window), the
 whole run, the result and `stats.html`, dark and light, narrow (~420 px), keyboard only. The
-Windows window's look is the same page with `window.chrome.webview` defined, in a 780×680 viewport. The
+Windows window's look is the same page with `window.chrome.webview` defined, in a 680×620 viewport. The
 Windows window can only be checked on Windows: say so in the PR when it wasn't.
