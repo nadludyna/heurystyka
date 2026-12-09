@@ -4,9 +4,9 @@
 // the wheels and the horse's walk all follow one number, how far the wagon
 // is (p, 0..1). A drive moves p frame by frame; everything else is read off
 // it, so the line ends where the wagon is, a stop lights up the moment the
-// wagon passes it (and goes dark when it passes back on the way home), the
-// wheels turn by the road they cover and each hoof stays put on the ground
-// while it carries the horse. A wagon that stands doesn't move a leg.
+// wagon passes it, the wheels turn by the road they cover and each hoof stays
+// put on the ground while it carries the horse. A wagon that stands doesn't
+// move a leg; at the fair it rests (rest): the merchant gets down, the horse grazes.
 // The stop the player is at is held in a ring; its dot fills once the stop
 // is answered, and the ring lets go before the wagon moves on.
 
@@ -98,13 +98,13 @@ const road = (() => {
   }
 
   // The wagon stands at stop done of n.
-  function place(done, n, { arrived = false, home = false } = {}) {
+  function place(done, n, { arrived = false } = {}) {
     ride = 0;
     end = null;
     total = n;
     dots(n);
     p = n ? done / n : 0;
-    el.classList.toggle("back", home);
+    el.classList.remove("rest");
     el.classList.toggle("arrived", arrived);
     steps = [];
     here = kept = -1;
@@ -112,21 +112,19 @@ const road = (() => {
   }
 
   // The wagon drives to stop done of n, and the promise keeps when it stands
-  // there. Speeding up and pulling up take the same time at both ends; the
-  // way home is one long ride with the wagon turned round.
-  function drive(done, n, { home = false, arrived = false } = {}) {
+  // there. Speeding up and pulling up take the same time at both ends.
+  function drive(done, n, { arrived = false } = {}) {
     total = n;
     dots(n);
     const from = p, to = n ? done / n : 0;
-    el.classList.toggle("back", home);
-    el.classList.remove("arrived");
+    el.classList.remove("rest", "arrived");
     if (from === to || calm.matches) {
-      place(done, n, { arrived, home });
+      place(done, n, { arrived });
       return Promise.resolve();
     }
     const id = ++ride;
     const units = Math.abs(to - from) * scale();
-    const span = home ? Math.max(4000, units * 14) : Math.max(900, units * 38);
+    const span = Math.max(900, units * 38);
     const ramp = Math.min(500, span * 0.35);
     const top = 1 / (span - ramp);
     const at = (t) => t < ramp ? top * t * t / (2 * ramp)
@@ -173,6 +171,11 @@ const road = (() => {
     end?.();
   }
 
+  // The wagon has arrived: the merchant gets down and the horse grazes.
+  function rest() {
+    el.classList.add("rest");
+  }
+
   addEventListener("resize", () => { if (!ride) draw(0); });
-  return { place, drive, hurry, hold, fill, release, hear, get moving() { return ride !== 0; } };
+  return { place, drive, hurry, rest, hold, fill, release, hear, get moving() { return ride !== 0; } };
 })();

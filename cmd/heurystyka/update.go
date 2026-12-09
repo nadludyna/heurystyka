@@ -1,10 +1,11 @@
 package main
 
 // Heurystyka updates itself, the way ТЯГА does. When the game's window opens,
-// the program asks GitHub once for its latest release; a newer one is
-// downloaded in the background into heurystyka-data/update, checked against the
-// SHA-256 GitHub lists for the file, and unpacked there. The start screen then
-// offers to restart into it; if the player doesn't, it goes in at the next
+// and again whenever the player asks on the start screen, the program asks
+// GitHub for its latest release; a newer one is downloaded in the background
+// into heurystyka-data/update, checked against the SHA-256 GitHub lists for the
+// file, and unpacked there. The page follows the check and then offers to
+// restart into the new version; if the player doesn't, it goes in at the next
 // start. A game served to a group (-serve) and a build without a version
 // (go run) never update.
 
@@ -40,8 +41,9 @@ type updater struct {
 	exe string // this program's file as it was at start: once moved aside, os.Executable would name the moved one
 	dir string
 
-	mu  sync.Mutex
-	tag string // a newer version is unpacked and waiting
+	mu    sync.Mutex
+	tag   string // a newer version is unpacked and waiting
+	state string // the last check: "checking", "ready", "latest", "failed"; "" before the first
 }
 
 // newUpdater is the updater for this program, its files in data/update; nil
@@ -86,6 +88,41 @@ func (u *updater) set(tag string) {
 	u.mu.Lock()
 	u.tag = tag
 	u.mu.Unlock()
+}
+
+// status is how the last check went, "" if there's no updater or no check yet.
+func (u *updater) status() string {
+	if u == nil {
+		return ""
+	}
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	return u.state
+}
+
+// look checks for a new version in the background, unless a check is running.
+func (u *updater) look() {
+	u.mu.Lock()
+	if u.state == "checking" {
+		u.mu.Unlock()
+		return
+	}
+	u.state = "checking"
+	u.mu.Unlock()
+	go func() {
+		err := u.check()
+		state := "latest"
+		switch {
+		case err != nil:
+			log.Printf("aktualizacja: %v", err)
+			state = "failed"
+		case u.ready() != "":
+			state = "ready"
+		}
+		u.mu.Lock()
+		u.state = state
+		u.mu.Unlock()
+	}()
 }
 
 // semver reads "v2.1.0" as {2, 1, 0}.

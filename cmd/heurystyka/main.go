@@ -64,11 +64,7 @@ func main() {
 		if upd.apply() && upd.start(false) == nil {
 			return
 		}
-		go func() {
-			if err := upd.check(); err != nil {
-				log.Printf("aktualizacja: %v", err)
-			}
-		}()
+		upd.look()
 	}
 	quit := make(chan struct{})
 	if err := runWindow(newServer(st, heurystyka.Web(), quit, upd), dir, quit); err != nil {
@@ -238,11 +234,12 @@ func (s *server) results(w http.ResponseWriter, r *http.Request) {
 }
 
 // info is what the page needs to know about the program: the version, how
-// many games were played here so far, whether the page may end the game and
-// the new version waiting for a restart, if any.
+// many games were played here so far, whether the page may end the game, the
+// new version waiting for a restart, if any, and how the last check for one
+// went.
 func (s *server) info(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"version": version, "games": len(s.store.snapshot()),
-		"quit": s.quit != nil, "update": s.update.ready()})
+		"quit": s.quit != nil, "update": s.update.ready(), "check": s.update.status()})
 }
 
 // end ends the game: the window closes and the program exits.
@@ -251,8 +248,14 @@ func (s *server) end(w http.ResponseWriter, _ *http.Request) {
 	s.once.Do(func() { close(s.quit) })
 }
 
-// renew puts the new version in place, starts it and ends this game.
+// renew puts the new version in place, starts it and ends this game; with
+// no new version waiting, it looks for one.
 func (s *server) renew(w http.ResponseWriter, r *http.Request) {
+	if s.update.ready() == "" {
+		s.update.look()
+		w.WriteHeader(http.StatusAccepted)
+		return
+	}
 	if err := s.update.restart(); err != nil {
 		log.Printf("aktualizacja: %v", err)
 		writeJSON(w, http.StatusConflict, map[string]string{"error": err.Error()})

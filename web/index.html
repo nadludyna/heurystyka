@@ -39,22 +39,21 @@
 
   <main id="app" class="scroll">
     <section id="intro" class="card">
-      <div class="stop-head"><p class="kicker">Zanim ruszysz</p></div>
-      <div class="view">
+      <div class="stop-head">
+        <p class="kicker">Zanim ruszysz</p>
+        <p class="version" id="update" aria-live="polite" hidden><span id="update-text"></span> <button class="link" id="update-now" type="button"></button></p>
+      </div>
+      <h2>Gra o&nbsp;tym, jak łatwo oszukać własną głowę</h2>
+      <div class="body">
         <div class="stage" id="intro-art"></div>
-        <div>
-          <h2>Gra o&nbsp;tym, jak łatwo oszukać własną głowę</h2>
-          <p class="lead">Jesteś wędrownym kupcem: zaprzęgasz Siwka i&nbsp;wieziesz sukno na jarmark.
-            Po drodze ktoś cię zaczepi, o&nbsp;coś zapyta albo poprosi o&nbsp;radę.</p>
-          <p class="lead">Głowa lubi podsuwać pierwszą odpowiedź z&nbsp;brzegu. To właśnie heurystyka: zwykle wystarcza,
-            czasem prowadzi na manowce. Odpowiadaj tak, jak naprawdę uważasz, a&nbsp;na jarmarku zobaczysz, kiedy trafiasz w&nbsp;punkt.</p>
-          <p class="fine">20&nbsp;przystanków, około 15&nbsp;minut. Wyniki zostają tylko na tym komputerze, bez imienia.</p>
-          <p class="fine" id="update" hidden>Czeka nowa wersja gry, <span id="update-tag"></span>: wejdzie sama przy następnym
-            uruchomieniu. <button class="link" id="update-now" type="button">Zaktualizuj teraz</button></p>
-          <div class="actions">
-            <button id="start" class="btn primary" type="button">Ruszam w drogę</button>
-          </div>
-        </div>
+        <p class="lead">Jesteś kupcem i&nbsp;wieziesz Siwkiem sukno na jarmark. Po drodze ktoś cię zaczepi,
+          o&nbsp;coś zapyta albo poprosi o&nbsp;radę.</p>
+        <p class="lead">Głowa lubi podsuwać pierwszą odpowiedź z&nbsp;brzegu. To heurystyka: zwykle wystarcza, czasem
+          prowadzi na manowce. Odpowiadaj szczerze, a&nbsp;na jarmarku zobaczysz, kiedy trafiasz.</p>
+        <p class="fine">20&nbsp;przystanków, około 15&nbsp;minut. Wyniki zostają tylko na tym komputerze, bez imienia.</p>
+      </div>
+      <div class="actions">
+        <button id="start" class="btn primary" type="button">Ruszam w drogę</button>
       </div>
     </section>
 
@@ -73,16 +72,14 @@
           <li data-phase="then"><i aria-hidden="true">3</i>Ciąg dalszy</li>
         </ol>
       </div>
-      <div class="view">
+      <h2 id="title" tabindex="-1"></h2>
+      <div class="body" id="body">
         <div class="stage" id="scene-art"></div>
-        <h2 id="title" tabindex="-1"></h2>
-        <div class="body" id="body">
-          <p class="tale" id="story"></p>
-          <p class="tale" id="text" hidden></p>
-          <div id="after" hidden>
-            <p class="echo">Twoja odpowiedź: <b id="echo"></b></p>
-            <p class="tale" id="then" aria-live="polite"></p>
-          </div>
+        <p class="tale" id="story"></p>
+        <p class="tale" id="text" hidden></p>
+        <div id="after" hidden>
+          <p class="echo">Twoja odpowiedź: <b id="echo"></b></p>
+          <p class="tale" id="then" aria-live="polite"></p>
         </div>
       </div>
       <div class="bottom" id="bottom">
@@ -91,37 +88,31 @@
         <form class="numeric" id="numeric" hidden autocomplete="off" novalidate>
           <label class="field">
             <input id="number" type="text" inputmode="decimal" placeholder="Twoja odpowiedź" aria-label="Twoja odpowiedź" aria-describedby="title text ask unit">
+            <span class="hint" id="hint" role="alert" hidden>Wpisz liczbę cyframi.</span>
             <span class="unit" id="unit"></span>
           </label>
           <button class="btn primary" id="next" type="submit">Odpowiadam</button>
-          <p class="hint" id="hint" role="alert" hidden>Wpisz liczbę cyframi.</p>
         </form>
         <div class="choices" id="choices" role="group" aria-labelledby="title" aria-describedby="text ask" hidden></div>
       </div>
     </section>
 
     <section id="result" class="card" hidden>
-      <div class="stop-head"><p class="kicker">Jarmark</p></div>
-      <div class="view fair-head">
-        <div class="stage" id="result-art"></div>
-        <div>
-          <h2 id="result-title" tabindex="-1">Towar sprzedany, czas na rachunek</h2>
-          <p class="lead">Wóz pusty, sakiewka cięższa. Teraz zobacz, jak szedł handel w&nbsp;twojej głowie.</p>
+      <div class="stop-head">
+        <h2 class="kicker" id="result-title" tabindex="-1">Jarmark</h2>
+        <div class="tabs" role="tablist" aria-label="Rachunek">
+          <button class="tab" role="tab" id="tab-score" aria-controls="pane-score" aria-selected="true" type="button">Wynik</button>
+          <button class="tab" role="tab" id="tab-peers" aria-controls="pane-peers" aria-selected="false" tabindex="-1" type="button">Na tle innych</button>
+          <button class="tab" role="tab" id="tab-riddles" aria-controls="pane-riddles" aria-selected="false" tabindex="-1" type="button">Zagadki</button>
+          <button class="tab" role="tab" id="tab-tricks" aria-controls="pane-tricks" aria-selected="false" tabindex="-1" type="button">Sztuczki</button>
         </div>
-      </div>
-      <div class="tabs" role="tablist" aria-label="Rachunek">
-        <button class="tab" role="tab" id="tab-score" aria-controls="pane-score" aria-selected="true" type="button">Wynik</button>
-        <button class="tab" role="tab" id="tab-riddles" aria-controls="pane-riddles" aria-selected="false" tabindex="-1" type="button">Zagadki</button>
-        <button class="tab" role="tab" id="tab-tricks" aria-controls="pane-tricks" aria-selected="false" tabindex="-1" type="button">Sztuczki</button>
       </div>
       <div class="reveal">
         <div class="pane" role="tabpanel" id="pane-score" aria-labelledby="tab-score"></div>
+        <div class="pane" role="tabpanel" id="pane-peers" aria-labelledby="tab-peers" hidden></div>
         <div class="pane" role="tabpanel" id="pane-riddles" aria-labelledby="tab-riddles" hidden></div>
         <div class="pane" role="tabpanel" id="pane-tricks" aria-labelledby="tab-tricks" hidden></div>
       </div>
-      <p class="home">Siwek sam zna drogę do domu. Na każdym rozstaju są dwie drogi: szybka, którą podsuwa pierwsza myśl,
-        i&nbsp;wolna, na której się sprawdza. Wolną bierz tam, gdzie ktoś zastawił haczyk.</p>
-      <p class="fine">Jedna gra to migawka, nie diagnoza: zmęczenie, pośpiech albo znajomość zagadek mocno zmieniają wynik.</p>
       <div class="actions">
         <a href="stats.html" class="btn primary">Wyniki graczy</a>
         <button id="quit" class="btn" type="button" hidden>Zakończ grę</button>
@@ -134,7 +125,6 @@
     <div class="road" id="road" data-stops="20" aria-hidden="true">
       <div class="track"></div><div class="done"></div>
       <div class="stops" id="stops"></div>
-      <svg class="goal" viewBox="0 0 16 26"><path d="M3 25V2"/><path class="flag" d="M3.5 2.5l10 3.5-10 3.5z"/></svg>
       <div class="wagon" id="wagon"></div>
     </div>
     <div class="land" data-ornament="land" aria-hidden="true"></div>

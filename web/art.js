@@ -80,30 +80,55 @@ function legPath(h, { dx = 0, lift = 0, flex = 0 } = {}) {
 }
 
 // The horse of the wagon, 33 × 31 in its own units, heading right, standing.
-// The far pair of legs (.b) is a shade behind the near one.
+// The far pair of legs (.b) is a shade behind the near one. In harness it
+// holds its head up (.up); at the fair it puts it down to the grass (.down).
 const HORSE = `
   <path d="M60.4 19C57.6 20 57 24 57.9 28"/>
   ${HOOVES.map((h) => `<path class="leg${h.far ? " b" : ""}" d="${legPath(h)}"/>`).join("")}
-  <path class="solid" d="M60.5 18.5C63 16.5 70 16.8 75 16.5C77.5 15 79.5 11 81 7.5L81.6 4.6L83 7C84.5 8 87.5 11.5 88.6 13.6C89 14.6 88.2 15.6 87 15.4C85.5 15 84.5 14 83.6 13.4C83 16 82.8 19 81.5 21.5C80.5 23.5 78 24.5 76 24.5L66 24.8C63 25 60.5 23.5 60 21C59.8 20 60 19 60.5 18.5Z"/>
-  <path class="mane" d="M76.4 15.4C78.1 13.4 79.5 10.6 80.6 8"/>
-  <path class="thin" d="M79.3 15.6C80.5 17.5 81 19.5 80.8 21.6"/>
-  <circle class="dot" cx="84.6" cy="10.6" r=".55"/>`;
+  <g class="up">
+    <path class="solid" d="M60.5 18.5C63 16.5 70 16.8 75 16.5C77.5 15 79.5 11 81 7.5L81.6 4.6L83 7C84.5 8 87.5 11.5 88.6 13.6C89 14.6 88.2 15.6 87 15.4C85.5 15 84.5 14 83.6 13.4C83 16 82.8 19 81.5 21.5C80.5 23.5 78 24.5 76 24.5L66 24.8C63 25 60.5 23.5 60 21C59.8 20 60 19 60.5 18.5Z"/>
+    <path class="mane" d="M76.4 15.4C78.1 13.4 79.5 10.6 80.6 8"/>
+    <path class="thin" d="M79.3 15.6C80.5 17.5 81 19.5 80.8 21.6"/>
+    <circle class="dot" cx="84.6" cy="10.6" r=".55"/>
+  </g>
+  <g class="down">
+    <path class="grass" d="M86.6 35.3L86 32.9M88.1 35.3L88.5 32.4M91.4 35.3L91.9 33.2M93 35.3L92.6 33.6"/>
+    <path class="solid" d="M60.5 18.5C63 16.5 70 16.8 75 16.5C78.5 16.3 81.5 18.5 83.6 22.4L85 25.3L85.1 23.2L86.4 25.9C87.6 27.6 88.8 30.6 89.7 33.4C90 34.5 89.4 35.2 88.5 35C87.6 34.7 87 33.9 86.4 33C85.4 31.4 84.2 29.6 83.2 27.5C82.4 25.8 81.2 24.4 79.6 24.4L66 24.8C63 25 60.5 23.5 60 21C59.8 20 60 19 60.5 18.5Z"/>
+    <path class="mane" d="M76.6 16.4C79.4 16.9 81.6 19.2 83.2 22.2"/>
+    <path class="thin" d="M78.8 18.4C79.8 20 80.3 21.6 80.4 23.2"/>
+    <circle class="dot" cx="87.1" cy="29.8" r=".55"/>
+  </g>`;
 
-// The merchant's wagon, horse and driver with a whip: the same drawing on the
-// road and on the start screen. 92 × 36, the ground at y = 35.5, heading
-// right. On the road the legs walk (road.js) and the whip cracks.
+// The merchant at the fair, down from the box and standing behind the wagon,
+// looking back along the road with a hand over the eyes.
+const WALKER = `
+  <g class="walker">
+    <path d="M-6 35.3L-5.4 27.6M-2.8 35.3L-3.4 27.6"/>
+    <path class="tint" d="M-7.2 28.4V20C-7.2 17.4 -5.9 16.1 -4.4 16.1S-1.6 17.4 -1.6 20V28.4Z"/>
+    <path d="M-3.6 18.4L-7.6 16.2L-7.4 12.9"/>
+    <circle class="solid" cx="-4.4" cy="13.2" r="2.4"/>
+    <path class="hat" d="M-6.6 11.2C-6.6 8.2 -5.7 6.9 -4.4 6.9S-2.2 8.2 -2.2 11.2Z"/>
+    <path d="M-8.8 11.3Q-4.4 10.2 -0.4 11.3"/>
+  </g>`;
+
+// The merchant's wagon, horse and driver with a whip, on the road. 92 × 36,
+// the ground at y = 35.5, heading right. The legs walk (road.js) and the whip
+// cracks; at the fair the driver is down (.walker) and the horse grazes.
 const RIG = `
   <g class="dust"><circle cx="5" cy="31" r="2.2"/><circle cx="1" cy="27.5" r="1.5"/><circle cx="8" cy="26.5" r="1.2"/></g>
-  <path class="rein" d="M51.6 18.6L86.8 14.4"/>
   <path class="tint" d="M10 23V14Q10 5 19 5H29Q38 5 38 14V23Z"/>
   <path class="thin" d="M17 6.4V23M24 5V23M31 6.4V23M10 11.5H5.5V14"/>
   <rect class="glow" x="3.8" y="14" width="3.4" height="4.6" rx="1.2"/>
-  <path class="tint" d="M41.4 23V17.6C41.4 14.9 42.8 13.6 44.5 13.6S47.6 14.9 47.6 17.6V23Z"/>
-  <path d="M46.8 16.6L51.6 18.6"/>
-  <g class="whip"><path d="M51.6 18.6L55.2 9.4"/><path class="thin" d="M55.2 9.4Q59.5 6.8 63.4 9.6"/></g>
-  <circle class="solid" cx="44.5" cy="10.6" r="2.5"/>
-  <path class="hat" d="M42.2 8.5C42.2 5.3 43.1 3.9 44.5 3.9S46.8 5.3 46.8 8.5Z"/>
-  <path d="M40 8.7Q44.5 7.5 49 8.7"/>
+  <g class="driver">
+    <path class="rein" d="M51.6 18.6L86.8 14.4"/>
+    <path class="tint" d="M41.4 23V17.6C41.4 14.9 42.8 13.6 44.5 13.6S47.6 14.9 47.6 17.6V23Z"/>
+    <path d="M46.8 16.6L51.6 18.6"/>
+    <g class="whip"><path d="M51.6 18.6L55.2 9.4"/><path class="thin" d="M55.2 9.4Q59.5 6.8 63.4 9.6"/></g>
+    <circle class="solid" cx="44.5" cy="10.6" r="2.5"/>
+    <path class="hat" d="M42.2 8.5C42.2 5.3 43.1 3.9 44.5 3.9S46.8 5.3 46.8 8.5Z"/>
+    <path d="M40 8.7Q44.5 7.5 49 8.7"/>
+  </g>
+${WALKER}
   <path class="solid" d="M7 23H48.5L50.5 21.2V28H7Z"/>
   <path d="M50.5 26L79.5 21.4"/>
 ${HORSE}  <g class="wheel"><circle cx="16" cy="29" r="6.5"/><path class="spokes" d="M16 22.5V35.5M10.37 25.75L21.63 32.25M10.37 32.25L21.63 25.75"/><circle class="hub" cx="16" cy="29" r="1.7"/></g>

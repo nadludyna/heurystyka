@@ -41,18 +41,19 @@ function enter(el) {
   el.classList.add("enter");
 }
 
-// Within a card, what changes fades out where it is and the new comes in
-// with a short rise; the rest of the card doesn't move.
+// Within a card, what changes fades out where it is and the new fades in in
+// the same place; nothing moves.
 const OUT = { duration: 140, easing: "ease-in", fill: "forwards" };
-const IN = { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" };
+const IN = { duration: 260, easing: "ease-out" };
 const fade = (els) => Promise.all(els.map((e) => calm.matches ? null : e.animate({ opacity: 0 }, OUT).finished.catch(() => {})));
+const show = (e) => {
+  e.getAnimations().forEach((x) => x.cancel());
+  if (!calm.matches) e.animate({ opacity: [0, 1] }, IN);
+};
 async function swap(els, change) {
   await fade(els);
   change();
-  for (const e of els) {
-    e.getAnimations().forEach((x) => x.cancel());
-    if (!calm.matches) e.animate({ opacity: [0, 1], transform: ["translateY(6px)", "none"] }, IN);
-  }
+  els.forEach(show);
 }
 
 function fail(message, again) {
@@ -78,8 +79,6 @@ async function start() {
   road.place(0, run.steps.length);
   approach(0);
   only("scene");
-  await document.fonts.ready;
-  size(0);
   steps("story");
   lay("story", "Do rzeczy", story(run.steps[0]));
   arrive();
@@ -118,11 +117,15 @@ function lay(name, label, fill) {
   $("onward").textContent = label || "Dalej";
 }
 
+// The words of a stop: what changes between its parts. The picture and the
+// title stay.
+const words = () => [$("story"), $("text"), $("after")];
+
 function phase(name, label, then, fill) {
   next = null;
   steps(name);
   $("onward").removeAttribute("aria-describedby");
-  return swap([$("body"), $("bottom")], () => {
+  return swap([...words(), $("bottom")], () => {
     lay(name, label, fill);
     $("app").scrollTop = 0;
   }).then(() => { next = then; });
@@ -151,56 +154,6 @@ function question(s) {
   };
 }
 
-// The block takes the height of stop k's tallest part, the situation, the
-// question or the longest scene that can follow, so nothing in it moves while
-// the stop lasts. Each part is put on in turn and measured before anything is
-// painted, then the part on show is put back as it was: each part's words
-// live in their own elements, so the part on show keeps its words, its answer
-// half typed and the focus.
-function size(k) {
-  const el = $("scene"), s = run.steps[k], now = el.dataset.phase;
-  const label = $("onward").textContent, focus = document.activeElement;
-  const said = [$("echo").textContent, $("then").textContent];
-  el.style.minHeight = "";
-  const ends = s.options?.length ? s.options.map((o) => [o.label, o.then || s.then])
-    : [[["0000", s.unit].filter(Boolean).join(" "), s.then]];
-  const parts = [["story", story(s)], ["question", question(s)], ...ends.map(([words, then]) => ["then", after(words, then)])];
-  let top = 0;
-  for (const [name, fill] of parts) {
-    lay(name, "Wjeżdżam na jarmark", name === now && name === "question" ? null : fill);
-    top = Math.max(top, el.getBoundingClientRect().height);
-  }
-  el.style.minHeight = `${Math.ceil(top)}px`;
-  [$("echo").textContent, $("then").textContent] = said;
-  lay(now, label);
-  if (focus !== document.activeElement) focus?.focus({ preventScroll: true });
-}
-
-// A window of another size wraps the words anew: once it stops changing, the
-// block is measured again for the stop it shows, or when the wagon stands.
-let stale = false;
-let resizing = 0;
-addEventListener("resize", () => {
-  clearTimeout(resizing);
-  resizing = setTimeout(() => {
-    stale = true;
-    refit();
-  }, 120);
-});
-function refit() {
-  const el = $("scene");
-  if (!run || el.hidden || "moving" in el.dataset || busy || i >= run.steps.length) return;
-  stale = false;
-  size(i);
-}
-
-// The card goes from its old height to its new one, so its bottom edge
-// slides instead of jumping.
-function grow(el, was) {
-  const now = el.offsetHeight;
-  if (now !== was && !calm.matches) el.animate({ height: [`${was}px`, `${now}px`] }, IN);
-}
-
 // The stop the wagon is heading for: its number, its picture, its name.
 function approach(k) {
   const s = run.steps[k];
@@ -224,9 +177,7 @@ function arrive() {
   busy = false;
   held = down;
   road.hold(i);
-  if (stale) refit();
-  bottom.getAnimations().forEach((x) => x.cancel());
-  if (!calm.matches) bottom.animate({ opacity: [0, 1], transform: ["translateY(6px)", "none"] }, IN);
+  show(bottom);
   next = ask;
   go.setAttribute("aria-describedby", "story");
   go.focus({ preventScroll: true });
@@ -315,18 +266,15 @@ async function travel(last) {
   next = null;
   steps("road");
   $("onward").removeAttribute("aria-describedby");
-  await Promise.all([road.release(), fade([$("body"), $("bottom")])]);
+  await Promise.all([road.release(), fade([...words(), $("bottom")])]);
   el.dataset.moving = "";
   lay("road");
   const ride = road.drive(i + 1, n, { arrived: last });
-  await swap([$("where"), $("scene-art"), $("title"), $("body")], () => {
+  await swap([$("where"), $("scene-art"), $("title"), ...words()], () => {
     if (last) return fair();
-    const was = el.offsetHeight;
     approach(i + 1);
-    size(i + 1);
     steps("story");
     lay("story", "Do rzeczy", story(run.steps[i + 1]));
-    grow(el, was);
   });
   await ride;
   delete el.dataset.moving;
@@ -342,9 +290,6 @@ function fair() {
   $("steps").hidden = true;
   $("scene-art").replaceChildren(art("turn"));
   $("title").textContent = "Siwek czuje już zapach pierników";
-  const was = $("scene").offsetHeight;
-  $("scene").style.minHeight = "";
-  grow($("scene"), was);
 }
 
 async function finish() {
@@ -374,10 +319,12 @@ async function peersFrom() {
   }
 }
 
-// The fair: the reckoning in three tabs on one card; the wagon turns for home.
+// The fair: the reckoning in four tabs, each on one screen. The wagon stays:
+// the merchant steps down and looks back along the road, and Siwek grazes.
 function ended(review) {
   const items = review;
   $("pane-score").replaceChildren(...diagnosis(items));
+  $("pane-peers").replaceChildren(...standing(items));
   $("pane-riddles").replaceChildren(...riddles(items));
   const t = tricks(items);
   $("pane-tricks").replaceChildren(...t);
@@ -387,12 +334,10 @@ function ended(review) {
   $("result-title").focus({ preventScroll: true });
   const n = Number($("road").dataset.stops);
   road.place(n, n, { arrived: true });
-  clearTimeout(homeward);
-  homeward = setTimeout(() => road.drive(0, n, { home: true }).then(() => road.place(0, n)), calm.matches ? 0 : 1500);
+  road.rest();
 }
-let homeward = 0;
 
-const PANES = { "tab-score": "pane-score", "tab-riddles": "pane-riddles", "tab-tricks": "pane-tricks" };
+const PANES = { "tab-score": "pane-score", "tab-peers": "pane-peers", "tab-riddles": "pane-riddles", "tab-tricks": "pane-tricks" };
 const TABS = Object.keys(PANES);
 function pick(tab) {
   for (const id of TABS) {
@@ -429,8 +374,8 @@ function calmPointer() {
   addEventListener("pointermove", arm);
 }
 
-// ---- the fair: the test's score, the riddles one by one, the three tricks,
-// each with the rule to take home ----
+// ---- the fair: the test's score, where it stands, the riddles one by one,
+// the three tricks, each with the rule to take home ----
 
 let group = null;    // every game on this computer, read once this one is saved
 const ENOUGH = 5;    // fewer answers than this say more about chance than about players
@@ -442,27 +387,23 @@ const tag = (t, cls, text) => {
   if (text != null) e.textContent = tidy(text);
   return e;
 };
-const num = (n) => {
-  const t = String(Math.round(n));
-  return t.length > 4 ? t.replace(/\B(?=(\d{3})+$)/g, String.fromCharCode(160)) : t;
-};
 
 // The four things the game shows, in the words the player meets them in at
 // the fair: the name, the rule that catches it, where it waits.
 const TRAPS = {
-  crt: { name: "Pierwsza myśl", effect: "refleksja poznawcza",
+  crt: { name: "Pierwsza myśl",
     rule: "Zanim odpowiesz, podstaw swój wynik z powrotem do treści zadania i sprawdź, czy wszystko się spina.",
     life: "Przydaje się przy promocjach, ratach i procentach." },
-  frame: { name: "Te same liczby, inne słowa", effect: "efekt ramowania",
-    what: "Ten sam wybór podany raz jako zysk, raz jako strata. Gdy w grze jest zysk, większość ludzi bierze pewnik, a gdy pojawia się strata, nagle ryzykuje.",
+  frame: { name: "Te same liczby, inne słowa",
+    what: "Efekt ramowania: ten sam wybór brzmi raz jak zysk, raz jak strata. Przy zysku większość bierze pewnik, przy stracie nagle ryzykuje.",
     rule: "Odwróć zdanie: zamień zysk na stratę, a stratę na zysk. Jeśli zmieniasz zdanie, decydowały słowa, nie liczby.",
     life: "„90% bez tłuszczu” to dokładnie to samo, co „10% tłuszczu”." },
-  sunk: { name: "Już zapłacone", effect: "efekt utopionych kosztów",
-    what: "Raz wydanych monet nie odzyskasz, ale głowa wciąż próbuje „ratować” starą decyzję kosztem nowej.",
+  sunk: { name: "Już zapłacone",
+    what: "Efekt utopionych kosztów: wydanych monet nie odzyskasz, a głowa wciąż „ratuje” starą decyzję kosztem nowej.",
     rule: "Pytaj, co zyskasz od tego momentu, a nie ile cię to już kosztowało.",
     life: "Działa przy nudnym filmie, nietrafionym kursie i skarbonce na kołach." },
-  anchor: { name: "Liczba w pytaniu", effect: "efekt zakotwiczenia",
-    what: "Przypadkowa liczba z pytania działa jak kotwica: wysoka ciągnie wycenę w górę, niska zbija ją w dół.",
+  anchor: { name: "Liczba w pytaniu",
+    what: "Efekt zakotwiczenia: przypadkowa liczba z pytania działa jak kotwica. Wysoka ciągnie wycenę w górę, niska w dół.",
     rule: "Wymyśl własną kwotę, zanim usłyszysz cudzą. Liczba rzucona przez sprzedawcę to jego interes, nie punkt odniesienia.",
     life: "Uważaj na ceny wyjściowe w negocjacjach i przekreślone metki." },
 };
@@ -503,7 +444,6 @@ function peers(right) {
 
 function diagnosis(items) {
   const s = scoreOf(items);
-  const fred = s.crt.filter((x) => FREDERICK.includes(x.id));
   const head = tag("p", "score");
   head.append(tag("b", null, String(s.right)), ` z ${s.n}`);
   const band = tag("p", "band");
@@ -514,98 +454,99 @@ function diagnosis(items) {
     s.first === 0 ? "Żaden z twoich błędów nie był typową pierwszą myślą: tym razem zawiodły inne rachunki."
       : s.first === wrong ? (wrong === 1 ? `Twój jedyny błąd to ${fast}.` : `Każdy z twoich ${wrong} błędów to ${fast}.`)
         : `Z ${wrong} błędów ${s.first} to ${fast}.`);
-  const compare = [
-    ...(fred.length === 3 ? [`W trzech zagadkach z oryginalnego testu Fredericka (miecz, kowale, rzęsa) masz ${fred.filter((x) => x.right).length} z 3. Średnia w jego badaniach: 1,24 z 3 (3428 osób).`] : []),
-    ...[peers(s.right)].filter(Boolean),
-  ];
+  return [head, band, tag("p", null, s.band.what), ...[first].filter(Boolean),
+    tag("p", "study", "Jedna gra to migawka, nie diagnoza: zmęczenie, pośpiech albo znajomość zagadek mocno zmieniają wynik.")];
+}
+
+// The score among others: Frederick's three riddles against his study, the
+// players on this computer, and what the score goes with in research.
+function standing(items) {
+  const s = scoreOf(items);
+  const fred = s.crt.filter((x) => FREDERICK.includes(x.id));
   return [
-    head, band,
-    tag("p", null, s.band.what),
-    ...[first].filter(Boolean),
-    ...(compare.length ? [tag("h3", "part", "Na tle innych"), ...compare.map((t) => tag("p", null, t))] : []),
-    tag("h3", "part", "Co z tego wynika"),
-    tag("p", null, "Wyższy wynik w tym teście idzie w parze z lepszym odróżnianiem fake newsów (Pennycook i Rand, 2019) i rzadszymi błędami poznawczymi, niezależnie od inteligencji (Toplak, West i Stanovich, 2011)."),
+    ...(fred.length === 3 ? [tag("p", null, `W trzech zagadkach z oryginalnego testu Fredericka (miecz, kowale, rzęsa) masz ${fred.filter((x) => x.right).length} z 3. Średnia w jego badaniach: 1,24 z 3 (3428 osób).`)] : []),
+    ...[peers(s.right)].filter(Boolean).map((t) => tag("p", null, t)),
+    tag("p", null, "Wyższy wynik idzie w parze z rzadszymi błędami myślenia, niezależnie od inteligencji (Toplak i in., 2011), i z trafniejszym odsiewaniem fake newsów (Pennycook i Rand, 2019)."),
+    tag("p", "home", "Szybka droga na co dzień, wolna tam, gdzie ktoś zastawił haczyk."),
   ];
 }
 
-// One line of the reckoning that opens to say more: a mark, the name, what
-// it came to; inside, the details.
-function fold(mark, name, value, valueCls, inside, open = false) {
-  const d = document.createElement("details");
-  d.className = "fold";
-  d.open = open;
-  const head = document.createElement("summary");
-  const m = tag("span", `mark ${mark}`);
-  m.setAttribute("aria-hidden", "true");
-  head.append(m, tag("span", "name", name), tag("b", valueCls, value));
-  const body = tag("div", "inside");
-  body.append(...inside);
-  d.append(head, body);
-  return d;
+// A row of buttons, one per thing, above one place that shows the picked
+// one, so the pane keeps its size whichever is picked. Before a pick it shows
+// what it was given, or the first thing.
+function picker(entries, first) {
+  const list = tag("div", "picks"), card = tag("div", "detail");
+  card.setAttribute("aria-live", "polite");
+  const buttons = entries.map((e, k) => {
+    const b = tag("button", "pick");
+    b.type = "button";
+    b.setAttribute("aria-pressed", "false");
+    const m = tag("span", `mark ${e.mark}`, e.n);
+    m.setAttribute("aria-hidden", "true");
+    b.append(m);
+    if (e.n) {
+      b.classList.add("num");
+      b.setAttribute("aria-label", e.name);
+      b.title = e.name;
+    } else b.append(tag("span", "name", e.name));
+    b.onclick = () => {
+      buttons.forEach((x, j) => x.setAttribute("aria-pressed", String(j === k)));
+      card.replaceChildren(...e.show());
+    };
+    return b;
+  });
+  list.append(...buttons);
+  if (first) card.replaceChildren(...first);
+  else buttons[0]?.click();
+  return [list, card];
 }
 
-// The riddles, wrong ones first: each shows what was given, and opens to the
-// question, the right answer and why.
+// The riddles in the order of the road, each a numbered button in the
+// colour of how it went: it shows the question, the player's answer, the
+// right one and why. Before a pick, the rule to take home.
 function riddles(items) {
-  const crt = scoreOf(items).crt;
-  const wrong = crt.filter((x) => !x.right), right = crt.filter((x) => x.right);
-  const head = tag("p", "tally");
-  head.append(tag("b", null, String(right.length)), " dobrze, ", tag("b", null, String(wrong.length)), " źle. Kliknij zagadkę, żeby zobaczyć rozwiązanie.");
-  const list = tag("div", "folds");
-  for (const x of [...wrong, ...right]) {
-    const inside = [tag("p", "q", x.ask)];
-    if (!x.right) inside.push(tag("p", "fix", `Prawidłowa odpowiedź: ${x.answer}${x.first ? ". Twoja to typowa pierwsza myśl." : "."}`));
-    inside.push(tag("p", "why", x.why));
-    list.append(fold(x.right ? "ok" : "no", x.title, x.said, x.right ? "good" : "bad", inside));
-  }
-  return [head, list, rule(TRAPS.crt),
-    tag("p", "study", "Źródła zagadek: Frederick (2005), Thomson i Oppenheimer (2016), Toplak, West i Stanovich (2014).")];
+  return picker(scoreOf(items).crt.map((x, k) => ({
+    mark: x.right ? "ok" : "no", name: x.title, n: String(k + 1),
+    show: () => {
+      const said = tag("p", "fix");
+      said.append("Twoja odpowiedź: ", tag("b", x.right ? "good" : "bad", x.said),
+        x.right ? "." : `. Prawidłowa: ${x.answer}${x.first ? ". Twoja to typowa pierwsza myśl." : "."}`);
+      return [tag("p", "q", `${x.title}. ${x.ask}`), said, tag("p", "why", x.why)];
+    },
+  })), [rule(TRAPS.crt), tag("p", "study", "Kliknij numer zagadki, żeby zobaczyć rozwiązanie. Źródła: Frederick (2005), Thomson i Oppenheimer (2016), Toplak, West i Stanovich (2014).")]);
 }
 
-// The three tricks: each says in one line how it went, and opens to what it
-// is, the situations one by one and the rule to take home.
+// The three tricks: each button shows how it went, what the trick is and the
+// rule to take home.
 function tricks(items) {
   const pairs = pairsOf(items), sunk = items.filter((x) => x.kind === "sunk");
   const prices = items.filter((x) => x.kind === "anchor");
   const body = [];
-  const section = (t, caught, outcome, rows, verdict) => {
-    const list = tag("div", "solved");
-    for (const [name, value, bad, note] of rows) {
-      const r = tag("div", "solved-row");
-      const v = tag("span", "v");
-      v.append(tag("b", bad ? "hit" : null, value), ...(note ? [tag("small", null, note)] : []));
-      r.append(tag("span", "q", name), v);
-      list.append(r);
-    }
-    const d = fold(caught ? "caught" : "free", t.name, verdict || (caught ? "złapało cię" : "nie dało rady"), caught ? "hit" : verdict ? "dim" : "good",
-      [tag("p", "summary", outcome), tag("p", "effect", t.effect), tag("p", "lead-in", t.what), list, rule(t)]);
-    d.classList.add("trick");
-    body.push(d);
+  const section = (t, caught, outcome, verdict) => {
+    const said = tag("p", "summary");
+    said.append(tag("b", caught ? "hit" : verdict ? "dim" : "good", verdict || (caught ? "Złapało cię." : "Nie dało rady.")), " ", outcome);
+    body.push({ mark: caught ? "caught" : "free", name: t.name, show: () => [said, tag("p", "lead-in", t.what), rule(t)] });
   };
   if (pairs.length) {
-    const changed = pairs.filter(([g, l]) => g.value !== l.value).length;
-    section(TRAPS.frame, changed > 0,
-      changed ? `Słowa zmieniły twoją decyzję w ${changed} z ${pairs.length} par.` : "W każdej parze wybierasz konsekwentnie tak samo. Opakowanie cię nie zmyliło.",
-      pairs.map(([g, l]) => [g.group, g.value !== l.value ? "zmiana decyzji" : "ten sam wybór", g.value !== l.value]));
+    const changed = pairs.filter(([g, l]) => g.value !== l.value);
+    section(TRAPS.frame, changed.length > 0,
+      changed.length ? `Słowa zmieniły twoją decyzję w ${changed.length} z ${pairs.length} par: ${changed.map(([g]) => g.group).join(", ")}.`
+        : "W każdej parze wybierasz tak samo, opakowanie cię nie zmyliło.");
   }
   if (sunk.length) {
-    const stayed = sunk.filter((x) => x.value === "keep").length;
-    section(TRAPS.sunk, stayed > 0,
-      stayed ? `Trzymasz się opłaconego w ${stayed} z ${sunk.length} sytuacji.` : "Ani razu nie trzymasz się wydanych pieniędzy na siłę.",
-      sunk.map((x) => [x.title, x.value === "keep" ? "trzymasz się opłaconego" : "odpuszczasz", x.value === "keep"]));
+    const kept = sunk.filter((x) => x.value === "keep");
+    section(TRAPS.sunk, kept.length > 0,
+      kept.length ? `Trzymasz się opłaconego w ${kept.length} z ${sunk.length} sytuacji: ${kept.map((x) => x.title).join(", ")}.`
+        : "Ani razu nie trzymasz się wydanych pieniędzy na siłę.");
   }
   if (prices.length) {
     const p = pull(prices);
-    const typical = new Map(p ? [[p.hi.id, p.hi.typical], [p.lo.id, p.lo.typical]] : []);
     section(TRAPS.anchor, Boolean(p?.pulled),
       !p ? "Na tym komputerze jest jeszcze za mało gier, żeby porównać twoje wyceny."
         : p.pulled ? "Liczba rzucona w pytaniu ściągnęła twoje wyceny." : "Twoje wyceny nie dały się zakotwiczyć na liczbie z pytania.",
-      prices.filter((y) => y.anchor != null).map((y) => [`${y.title}, w pytaniu\u00a0${y.question}`,
-        y.said, false, typical.has(y.id) ? `inni bez liczby: ${num(typical.get(y.id))}` : null]),
-      p ? null : "jeszcze nie wiadomo");
+      p ? null : "Jeszcze nie wiadomo.");
   }
-  if (body.length) body.unshift(tag("p", "tally", "Trzy sztuczki, które działają na prawie każdego. Kliknij, żeby zobaczyć, jak poszło i jak się bronić."));
-  return body;
+  return body.length ? picker(body) : [];
 }
 
 // The player's two prices asked with a number, each against the price
@@ -648,7 +589,6 @@ document.addEventListener("keydown", (e) => {
 
 road.place(0, Number($("road").dataset.stops));
 $("intro-art").replaceChildren(art("intro"));
-$("result-art").replaceChildren(art("turn"));
 
 $("start").onclick = start;
 $("onward").onclick = (e) => {

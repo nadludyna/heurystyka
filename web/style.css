@@ -96,17 +96,14 @@ html.win [data-win] { display: grid !important; }
   mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 12px), transparent);
 }
 .scroll > * { max-width: 760px; margin-inline: auto; width: 100%; }
-/* One card at a time sits in the middle; a long one scrolls from its top.
-   A stop starts at the same height every time, so its title doesn't jump. */
+/* The start, a stop and the fair fill the content zone: where you are on
+   top, what to do at the bottom, always in the same place. An error card sits
+   in the middle. */
 .scroll:not(.wide) { display: flex; flex-direction: column; }
 .scroll:not(.wide) > .card { flex: none; margin-block: auto; }
-/* A stop and the fair fill the height: what is said on top, what to do at
-   the bottom, always in the same place. */
-.scroll:not(.wide) > #result { flex: 1 0 auto; margin-block: 6px 0; display: flex; flex-direction: column; }
-/* A stop is one block as tall as its tallest part (game.js), in the middle of
-   the content zone; the start stands there the same way. */
-.scroll:not(.wide) > #scene, .scroll:not(.wide) > #intro { margin-block: auto; }
-#scene { display: flex; flex-direction: column; overflow: clip; }
+.scroll:not(.wide) > #intro, .scroll:not(.wide) > #scene, .scroll:not(.wide) > #result {
+  flex: 1 0 auto; margin-block: 0; display: flex; flex-direction: column;
+}
 .scroll.wide > * { max-width: 880px; }
 .scroll::-webkit-scrollbar { width: 10px; }
 .scroll::-webkit-scrollbar-thumb { background: var(--road); border: 2px solid transparent; border-radius: 6px; background-clip: padding-box; }
@@ -150,9 +147,9 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 .land { height: 14px; margin: 0 -24px; pointer-events: none; }
 
 /* --p is how far the journey has gone, 0..1. The wagon (--w wide) goes from the
-   start of the road to the flag at its end (--g); a stop is a dot on the way,
+   start of the road to its end, short of the edge by --g; a stop is a dot on the way,
    and the wagon stands with the horse just short of it (--a from its back). */
-.road { --p: 0; --w: 98px; --g: 30px; --a: calc(var(--w) + 8px); --run: calc(100% - var(--w) - var(--g)); position: relative; z-index: 1; height: 48px; }
+.road { --p: 0; --w: 98px; --g: 16px; --a: calc(var(--w) + 8px); --run: calc(100% - var(--w) - var(--g)); position: relative; z-index: 1; height: 48px; }
 .road .track, .road .done { position: absolute; bottom: 10px; height: 2px; border-radius: 1px; }
 .road .track { left: var(--a); right: calc(var(--g) - 3px); background: var(--road); }
 .road .done {
@@ -174,14 +171,10 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 }
 .road .stops i.here::after { opacity: 1; transform: none; }
 .road .stops i.here.leaving::after { opacity: 0; transform: scale(2); transition: opacity .32s ease-out, transform .32s ease-out; }
-.road .goal { position: absolute; right: 0; bottom: 10px; width: 16px; height: 26px; overflow: visible; }
-.road .goal path { fill: none; stroke: var(--dim); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.road .goal .flag { fill: color-mix(in srgb, var(--acc) 30%, transparent); stroke: var(--acc); }
 .road .wagon {
   position: absolute; bottom: 12px; left: calc(var(--p) * var(--run)); width: var(--w); height: 38.5px;
 }
 .road .wagon svg { width: 100%; height: 100%; overflow: visible; transition: transform .45s var(--ease); }
-.road.back .wagon svg { transform: scaleX(-1); }
 .rig path, .rig circle, .rig rect { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .rig .tint { fill: color-mix(in srgb, var(--acc) 18%, var(--bg)); }
 .rig .solid { fill: var(--bg); }
@@ -194,6 +187,14 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 .rig .wheel .spokes { stroke: var(--acc); stroke-width: 1.2; }
 .rig .wheel .hub { fill: var(--acc); stroke: none; }
 .rig .glow { fill: var(--acc); stroke: none; filter: drop-shadow(0 0 3px var(--acc)); }
+.rig .grass { stroke: var(--dim); stroke-width: 1; }
+/* At the fair the driver gets down, then the horse lowers its head to the grass. */
+.rig .driver, .rig .up { transition: opacity .35s ease-out .1s; }
+.rig .walker, .rig .down { opacity: 0; transition: opacity .35s ease-out; }
+.road.rest .driver, .road.rest .up { opacity: 0; transition-delay: 0s; }
+.road.rest .walker { opacity: 1; transition-delay: .4s; }
+.road.rest .down { opacity: 1; transition-delay: .9s; }
+.road.rest .up { transition-delay: .9s; }
 .rig .dust circle { fill: var(--dim); stroke: none; opacity: 0; }
 /* The legs and the wheels are drawn frame by frame from the road (road.js);
    the driver cracks the whip and the dust rises when a drive begins. */
@@ -220,9 +221,9 @@ h1 { margin: 0 -.38em 0 0; font-size: 20px; line-height: 1.1; font-weight: 800; 
 .scroll.wide > .card:first-child { margin-top: 6px; }
 /* The game's own screens stand on the page, not on a panel: their text lines
    up with the logo. */
-#intro, #scene, #result { background: none; border-color: transparent; border-radius: 0; box-shadow: none; padding: 12px 1px 8px; }
+#intro, #scene, #result { background: none; border-color: transparent; border-radius: 0; box-shadow: none; padding: 16px 1px 4px; }
 .enter { animation: rise .3s var(--ease) backwards; }
-@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes rise { from { opacity: 0; } }
 h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; font-weight: 650; letter-spacing: -.005em; text-wrap: balance; }
 h2:focus { outline: none; }
 p { margin: 0 0 14px; text-wrap: pretty; }
@@ -267,10 +268,12 @@ button { font: inherit; color: inherit; }
 .pointing :focus-visible { outline: none; }
 
 /* ---- answers ---- */
-.choices { display: grid; gap: 8px; margin-top: 16px; }
+.choices { display: grid; gap: 6px; margin-top: 16px; }
+.choices:has(> :nth-child(3)) { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.choices:has(> :nth-child(3)) .opt { gap: 8px; padding-inline: 10px; white-space: nowrap; }
 .opt {
-  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px;
-  padding: 12px 16px; text-align: left; cursor: pointer;
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 46px;
+  padding: 9px 16px; text-align: left; cursor: pointer;
   border: 1px solid var(--edge); border-radius: 14px; background: transparent;
   font-size: 17px; line-height: 1.4;
   transition: background .08s, border-color .08s, transform .06s, opacity .2s;
@@ -288,10 +291,12 @@ button { font: inherit; color: inherit; }
 .choices.done .opt:not(.picked) { opacity: .4; }
 .choices.done .opt { pointer-events: none; }
 
-.numeric { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-.hint { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--err); }
+/* The number goes in across the width; the button stands where every way on
+   stands, and a refused answer says so inside the field without moving anything. */
+.numeric { display: grid; justify-items: center; gap: 12px; margin-top: 16px; }
+.hint { flex: none; font-size: 13px; color: var(--err); white-space: nowrap; }
 .field {
-  flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px;
+  justify-self: stretch; min-width: 0; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px;
   border: 1px solid var(--edge); border-radius: 14px; background: color-mix(in srgb, var(--fg) 3%, transparent);
   transition: border-color .08s, box-shadow .08s;
 }
@@ -302,7 +307,7 @@ button { font: inherit; color: inherit; }
 }
 .field input::placeholder { color: var(--dim); font-weight: 400; font-size: 16px; }
 .field .unit { color: var(--dim); font-size: 15.5px; white-space: nowrap; }
-.numeric .btn { height: 52px; border-radius: 14px; min-width: 112px; }
+.numeric .btn { height: 52px; border-radius: 14px; min-width: 220px; }
 
 /* ---- drawings (art.js): beside the text, which flows around them ---- */
 .art svg { display: block; width: 100%; height: auto; aspect-ratio: 1; }
@@ -326,51 +331,44 @@ button { font: inherit; color: inherit; }
 .steps li.past + li::before { background: color-mix(in srgb, var(--acc) 60%, transparent); }
 .steps li.now { color: var(--fg); }
 .steps li.now i { background: var(--acc); color: var(--on-acc); box-shadow: 0 0 0 3px var(--glow); }
-.view { display: grid; grid-template-columns: 96px 1fr; grid-template-rows: auto 1fr; column-gap: 20px; }
 .stage {
-  grid-row: span 2; align-self: start; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 18px;
+  float: right; margin: 4px 0 4px 22px; display: grid; place-items: center; width: 112px; height: 112px; border-radius: 20px;
   background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 75%), color-mix(in srgb, var(--acc) 6%, transparent);
   box-shadow: inset 0 0 0 1px var(--line);
 }
-.stage .art { width: 60px; }
-#intro h2, #result h2, #scene h2 { font-size: 24px; }
-#scene h2 { margin: 2px 0 8px; }
+.stage .art { width: 70px; }
+#intro h2, #scene h2 { margin: 10px 0 14px; font-size: 24px; text-align: center; }
 #scene p { margin: 0; }
+.body { flex: none; }
 .tale { font-size: 17px; line-height: 1.6; max-width: 62ch; }
 #scene .echo { margin-bottom: 6px; font-size: 13px; color: var(--dim); }
 .echo b { color: var(--fg); font-weight: 650; }
-/* The question sits on its answers, at the bottom with every other button. */
-/* Everything that is read or done lines up on one edge, right of the picture. */
-.bottom { margin-top: auto; padding: 22px 0 0 116px; }
-#scene .ask { margin-bottom: 12px; font-size: 17px; line-height: 1.45; font-weight: 650; }
+/* The question sits on its answers, across the whole width, at the bottom
+   with every other button. */
+.bottom { margin-top: auto; padding-top: 12px; }
+#scene .ask { margin-bottom: 10px; font-size: 17px; line-height: 1.45; font-weight: 650; }
 #scene .actions, #scene .numeric, #scene .choices { margin-top: 0; }
-/* The way on is always at the right of the column, where "Odpowiadam" stands
-   and where the wagon goes. */
-#intro .actions, #scene .actions { justify-content: flex-end; }
-#result .actions { flex-direction: row-reverse; justify-content: flex-start; }
-#scene #go .btn, #intro .actions .btn { min-width: 168px; }
-#scene #go .btn { height: 52px; border-radius: 14px; }
-/* On the road the card says only where the wagon is heading. */
-#scene[data-phase="road"] .body, #scene[data-phase="road"] .bottom { display: none; }
-#scene[data-moving] .bottom { visibility: hidden; }
+/* The way on is always in the middle of the bottom edge, on every screen. */
+#intro > .actions, #scene .actions, #result > .actions { justify-content: center; margin-top: auto; padding-top: 18px; }
+#scene .actions { padding-top: 0; }
+#scene #go .btn, #scene .numeric .btn, #intro .actions .btn, #result > .actions .btn { min-width: 220px; height: 52px; border-radius: 14px; }
+/* Between the parts of a stop, and on the road, the bottom keeps its place. */
+#scene[data-phase="road"] .bottom, #scene[data-moving] .bottom { visibility: hidden; }
 .art .g { fill: var(--acc); stroke: none; }
 
 /* ---- start: one page before the road ---- */
-/* ---- start ---- */
 .lead { font-size: 17px; line-height: 1.6; }
 .lead + .fine { margin-top: 0; }
 .lead.secret { font-weight: 600; color: var(--tonal); }
 #intro .lead { margin-block: 0 10px; }
-#intro h2, #result h2 { margin: 2px 0 8px; }
 #intro .fine { margin-top: 10px; }
-#intro .actions { margin-top: 16px; }
 
-/* ---- the fair: the reckoning in three tabs, then the way home ---- */
-.fair-head .lead { margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--dim); }
-#result .reveal { flex: 1 0 auto; }
-#result > :not(.view, .stop-head) { margin-left: 116px; }
-.tabs { display: flex; width: fit-content; gap: 2px; margin: 16px 0 14px; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
-.tab { padding: 7px 18px; border: 0; border-radius: 9px; background: transparent; color: var(--dim); font-size: 15.5px; font-weight: 600; cursor: pointer; transition: background .12s, color .12s; }
+/* ---- the fair: the reckoning in four tabs on the top row; each fits ---- */
+#result .stop-head { margin-bottom: 18px; }
+#result .stop-head h2 { font: inherit; font-size: 13px; }
+#result .reveal { flex: 1 1 auto; min-height: 0; }
+.tabs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.tab { padding: 7px 18px; white-space: nowrap; border: 0; border-radius: 9px; background: transparent; color: var(--dim); font-size: 15.5px; font-weight: 600; cursor: pointer; transition: background .12s, color .12s; }
 .tab:hover { color: var(--fg); }
 .tab[aria-selected="true"] { background: var(--card); color: var(--fg); box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 0 0 1px var(--line); }
 .pane { animation: rise .25s var(--ease) backwards; }
@@ -381,39 +379,34 @@ button { font: inherit; color: inherit; }
 .kicker { margin: 0 0 2px; font-size: 13px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
 .reveal p { margin: 7px 0 0; font-size: 15.5px; line-height: 1.5; }
 .reveal .study { margin-top: 12px; color: var(--dim); font-size: 13px; }
-.reveal .tally { margin: 0 0 8px; color: var(--dim); }
-.reveal .tally b { color: var(--fg); }
 .reveal .summary { margin: 0; font-weight: 650; }
 .reveal .lead-in { color: var(--dim); }
 .reveal .score { margin: 0; font-size: 17px; color: var(--dim); }
 .reveal .score b { font-size: 40px; line-height: 1.1; color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
 .reveal .band { margin-top: 8px; color: var(--dim); }
 .reveal .band b { color: var(--fg); }
-.reveal .part { margin: 18px 0 0; font-size: 15.5px; font-weight: 650; }
 .reveal .bad, .reveal b.bad { color: var(--err); }
 .reveal b.good { color: var(--tonal); }
 .reveal b.hit { color: var(--tonal); }
 .reveal b.dim { color: var(--dim); font-weight: 500; }
-.reveal .effect { margin: 0; font-size: 13px; color: var(--dim); }
 /* A line of the reckoning that opens: a mark, the name, what it came to. */
-.folds { border-top: 1px solid var(--line); }
-.fold { border-bottom: 1px solid var(--line); }
-.trick { border-top: 1px solid var(--line); }
-.trick + .trick { border-top: 0; }
-.fold > summary {
-  display: grid; grid-template-columns: 20px 1fr auto 14px; align-items: center; gap: 12px;
-  padding: 10px 2px; list-style: none; cursor: pointer; border-radius: 8px;
-}
-.fold > summary::-webkit-details-marker { display: none; }
-.fold > summary::after { content: ""; width: 7px; height: 7px; border: solid var(--dim); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s; }
-.fold[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
-.fold > summary:hover { background: color-mix(in srgb, var(--fg) 4%, transparent); }
-.fold > summary .name { font-weight: 600; }
-.fold > summary b { text-align: right; }
-.fold .inside { padding: 0 2px 14px 34px; }
-.fold .inside > :first-child { margin-top: 0; }
-.fold .q { margin-top: 0; font-weight: 600; }
-.fold .fix { color: var(--tonal); font-weight: 600; }
+.picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#pane-riddles .picks { display: flex; justify-content: space-between; }
+#pane-riddles .detail { margin-top: 14px; }
+.pick.num { padding: 4px; border-radius: 50%; }
+.pick.num .mark { width: 32px; height: 32px; font-size: 15.5px; font-variant-numeric: tabular-nums; }
+.pick.num .mark::before { content: none; }
+.pick.num[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--fg); background: transparent; }
+.pick { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 5px 10px 5px 6px; border: 0; border-radius: 9px; background: transparent; color: var(--fg); font: inherit; font-size: 15.5px; text-align: left; cursor: pointer; }
+.pick .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.pick[aria-pressed="true"] { background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 0 0 1px var(--line); font-weight: 600; }
+.pick .mark { flex: none; }
+.detail > :first-child, .detail > .rule-box:first-child { margin-top: 0; }
+#pane-tricks .detail { margin-top: 12px; }
+.detail .q { font-weight: 600; }
+.detail .fix { color: var(--dim); }
+.reveal .home { margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 8%, transparent); font-weight: 650; }
 .mark { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; line-height: 1; }
 .mark.ok { background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--tonal); }
 .mark.ok::before { content: "✓"; }
@@ -421,15 +414,8 @@ button { font: inherit; color: inherit; }
 .mark.no::before { content: "✕"; }
 .mark.caught { background: var(--acc); }
 .mark.free { box-shadow: inset 0 0 0 2px var(--acc); }
-.home { clear: both; margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--line2); font-size: 15.5px; line-height: 1.55; }
-#result .fine { margin-top: 8px; }
-.solved { margin-top: 6px; }
-.solved-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; }
-.solved-row .q { color: var(--fg); }
-.solved-row .v { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
-.solved-row b { white-space: nowrap; }
-.solved-row small { font-size: 13px; color: var(--dim); white-space: nowrap; }
 .fine { margin: 18px 0 0; font-size: 13px; color: var(--dim); }
+.version { margin: 0; font-size: 13px; color: var(--dim); text-align: right; }
 .link { font: inherit; color: var(--tonal); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .link:disabled { color: var(--dim); text-decoration: none; cursor: default; }
 .error { border-color: color-mix(in srgb, var(--err) 55%, transparent); }
@@ -482,17 +468,17 @@ tr:last-child > * { border-bottom: 0; }
 @media (max-width: 520px) {
   .steps li:not(.now) { font-size: 0; gap: 0; }
   .steps li + li::before { width: 8px; margin: 0 5px; }
-  .view { grid-template-columns: 64px 1fr; grid-template-rows: none; column-gap: 14px; align-items: center; }
-  .view > div:not(.stage, .body) { display: contents; }
-  .view .stage { grid-row: auto; margin-bottom: 14px; }
-  #intro .view h2, #scene .view h2, #result .view h2 { margin: 0 0 14px; }
-  .view > :not(.stage, h2), .view > div > :not(h2) { grid-column: 1 / -1; }
-  .bottom { padding: 16px 0 0; }
-  #result > :not(.view, .stop-head) { margin-left: 0; }
-  .stage { width: 64px; height: 64px; border-radius: 14px; }
+  .bottom { padding-top: 14px; }
+  .stage { width: 64px; height: 64px; border-radius: 14px; margin-left: 14px; }
   .stage .art { width: 40px; }
+  .choices:has(> :nth-child(3)) { grid-template-columns: 1fr; gap: 6px; }
+  #result .stop-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #result .tabs { flex: 1; }
+  .tab { flex: 1 1 auto; padding: 7px 8px; }
+  #pane-riddles .picks { flex-wrap: wrap; justify-content: flex-start; gap: 4px; }
+    #pane-tricks .picks { grid-template-columns: 1fr; gap: 2px; }
   .tale, .lead { font-size: 16.5px; }
-  #intro h2, #result h2, #scene h2 { font-size: 21px; }
+  #intro h2, #scene h2 { font-size: 21px; }
   .top { padding: 14px 8px 8px 14px; gap: 8px; }
   .scroll { padding: 2px 4px 18px; }
   .foot { padding: 0 14px; }
